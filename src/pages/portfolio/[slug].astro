@@ -249,15 +249,26 @@ if (rest.length !== g1.length + g2.length) throw new Error(`Image accounting fai
     position: absolute;
     inset: 0;
     pointer-events: none;
+    /* top: holds the header; left: a wash behind the title column; bottom: the
+       ground the breadcrumb, title and facts stand on. Measured with
+       scripts/qa/text-over-image against every opening photograph. */
     background:
       linear-gradient(to bottom, rgba(9, 9, 9, 0.55) 0%, rgba(9, 9, 9, 0) 22%),
-      linear-gradient(to top, rgba(9, 9, 9, 0.86) 0%, rgba(9, 9, 9, 0.5) 30%, rgba(9, 9, 9, 0) 58%);
+      linear-gradient(to right, rgba(9, 9, 9, 0.42) 0%, rgba(9, 9, 9, 0.18) 40%, rgba(9, 9, 9, 0) 62%),
+      linear-gradient(
+        to top,
+        rgba(9, 9, 9, 0.88) 0%,
+        rgba(9, 9, 9, 0.64) 28%,
+        rgba(9, 9, 9, 0.34) 50%,
+        rgba(9, 9, 9, 0) 72%
+      );
   }
   .p-open__content {
     position: relative;
     height: 100%;
-    display: grid;
-    grid-template-rows: auto 1fr auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
     padding-top: calc(var(--header-h) + clamp(1rem, 2vh, 2rem));
     padding-bottom: clamp(1.5rem, 4vh, 3rem);
     pointer-events: none;
@@ -267,13 +278,21 @@ if (rest.length !== g1.length + g2.length) throw new Error(`Image accounting fai
   }
   .crumbs {
     display: flex;
-    justify-content: space-between;
-    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: baseline;
+    align-self: flex-start;
+    gap: 0.5rem 2.5rem;
+    margin-bottom: clamp(1.25rem, 3vh, 2.25rem);
     font-size: var(--step--1);
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--on-dark-muted);
+    /* white, not the muted grey: this sits on a photograph, so hierarchy comes from weight */
+    color: var(--on-dark);
+  }
+  .crumbs [aria-current],
+  .crumbs__pos {
+    font-weight: 400;
   }
   .crumbs ol {
     display: flex;
@@ -302,7 +321,6 @@ if (rest.length !== g1.length + g2.length) throw new Error(`Image accounting fai
     letter-spacing: 0.08em;
   }
   .p-open__title {
-    align-self: end;
     display: grid;
     gap: 0.3em;
     max-width: 13em;

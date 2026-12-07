@@ -11,13 +11,13 @@ in a clearly labelled demo mode until a delivery endpoint is configured (they ne
 
 | Document | What it covers |
 |---|---|
-| [docs/visual-direction.md](docs/visual-direction.md) | The design direction: typography, grid, colour, imagery, motion, and why |
+| [docs/visual-direction.md](docs/visual-direction.md) | The design direction ("architecture revealed"): the opening sequence, project showcase and craftsmanship panels, typography, colour, imagery, motion, and why |
 | [docs/content-inventory.md](docs/content-inventory.md) | Every source page and text block, and where it lives now (generated) |
 | [docs/asset-manifest.md](docs/asset-manifest.md) | Every source image: origin, status, alt text, where it is used (generated) |
 | [docs/source-issues.md](docs/source-issues.md) | Contradictions and gaps found in the source, unavailable assets, open integrations |
 | [docs/redirects.md](docs/redirects.md) | URL mapping from the WordPress site |
 | [docs/qa-report.md](docs/qa-report.md) | The checks that were run and their results |
-| [docs/screenshots/](docs/screenshots/) | Screenshots of the final build at 1440 px and 390 px, for review without running it |
+| [docs/screenshots/](docs/screenshots/) | Screenshots of the final build at 1440 px and 390 px, the opening sequence frame by frame, and `compare-*.jpg` before/after images against the first preview (kept in `screenshots/v1/`) |
 
 ## Quick start
 
@@ -129,11 +129,27 @@ npm run qa:audit
 npm run qa:interactions
 ```
 
+```bash
+npm run qa:intro
+```
+
+```bash
+npm run qa:text-over-image
+```
+
 - `qa:coverage` checks that every source text block and image appears on its destination page.
 - `qa:audit` loads every page at 390, 768, 1440 and 1920 px: console errors, failed requests, overflow,
   headings, images, text size, touch targets, skip link, internal links and anchors, and an axe-core scan.
-- `qa:interactions` exercises the menu, header, testimonials, image viewer, forms, section navigation,
-  reduced motion, parallax rules and no-JavaScript behaviour.
+- `qa:interactions` exercises the menu, header, homepage showcase and craftsmanship panels, Work index,
+  project pages (Back, next/previous, view-transition names), keyboard order, testimonials, image viewer,
+  forms, section navigation, reduced motion, parallax rules and no-JavaScript behaviour.
+- `qa:intro` checks the homepage opening sequence: first and repeat visits, skip (button, Escape, scroll),
+  replay, reduced motion, a slow or failed hero image, direct links and no JavaScript.
+- `qa:text-over-image` measures the contrast of white type over each opening photograph.
+- `qa:shots` rewrites the review screenshots in `docs/screenshots/`, the opening-sequence sheet and the
+  before/after comparisons.
+
+The Python checks need Pillow for the image-based ones (`qa:text-over-image`, `qa:shots`).
 
 Results are written to `qa-output/` (git-ignored). `npm run docs:generate` refreshes the generated documents.
 
@@ -143,8 +159,8 @@ Results are written to `qa-output/` (git-ignored). `npm run docs:generate` refre
 src/
   pages/            routes (index, about-us, work, construction, joinery, contact, [policy], portfolio/[slug], 404, robots.txt)
   layouts/Base.astro  document shell: meta, fonts, structured data, header, callback, footer
-  components/       Header, Footer, PageHeader, ProjectCard, Gallery, Viewer, SectionNav, ServiceSections, ...
-  scripts/          motion (reveals, header state, parallax), menu, viewer, forms
+  components/       Header, Footer, PageOpening, ProjectCard, Gallery, EnquiryBand, Viewer, SectionNav, ServiceSections, ...
+  scripts/          intro (opening sequence), showcase, motion (apertures, line reveals, header state, parallax), lines, menu, viewer, forms
   styles/global.css design tokens and base styles
   content/          all copy and data (JSON)
   assets/images/    original photography and logos

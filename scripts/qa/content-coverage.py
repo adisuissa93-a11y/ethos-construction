@@ -78,6 +78,12 @@ def image_name(url):
 ART_DIRECTION = {
     ('/', 'Ethos-Construction-Clink-12.jpg'): 'Homepage Victor Wharf card uses Clink-03 (same project, exterior); '
                                              'Clink-12 remains on /work/ and /portfolio/victor-wharf/',
+    ('/', 'Ethos-Construction-Kingstown-05.jpg'): 'Homepage showcase uses Kingstown-10 (same project, the whole facade, '
+                                                 'suited to the wide stage); Kingstown-05 remains on /work/ and '
+                                                 '/portfolio/kingstown-street/',
+    ('/', 'Ethos-Construction-Newspaper-09.jpg'): 'Homepage showcase uses Newspaper-07 (same project, balconies with the '
+                                                 'Shard, suited to the wide stage); Newspaper-09 remains on /work/ and '
+                                                 '/portfolio/newspaper-house/',
 }
 
 report = {}

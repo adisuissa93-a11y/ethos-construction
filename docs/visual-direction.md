@@ -1,105 +1,167 @@
-# Visual direction
+# Visual direction (version 2: creative elevation)
 
-## The idea
+This replaces the first preview's direction (an architecture publication: white pages, offset cards, quiet
+fades). Screenshots of that version are kept in [`screenshots/v1/`](screenshots/v1/); the side-by-side images
+`screenshots/compare-*.jpg` show the same screens before and after.
 
-Ethos is a specialist main contractor whose case is made by finished buildings and the joinery inside them.
-The redesign treats the site as an **architecture publication**: large, unhurried photographs; a serif voice
-for headings and quotations; small capitals labels; fine rules; generous white space; and a grid that is
-followed strictly enough that the deliberate departures from it register.
+## The idea: architecture revealed
 
-It keeps the identity the business already has rather than replacing it: the tree emblem and wordmark,
-Playfair Display, the theme's near-black and greys, and the company's own photography. What changes is how
-these are composed. The current site centres almost everything in a single column; the new one uses a
-12-column grid with offset columns and asymmetric image pairs, so pages read as edited spreads.
+Ethos builds things that are seen through openings: windows, doorways, courtyards, the frame of a camera.
+Version 2 makes that the language of the whole site. Photographs are **revealed through apertures** (a
+vertical slit that widens, a frame that rises, a panel that slides open); pages **start in the dark**, like
+arriving at a building at dusk, and alternate between near-black and white grounds; **scale changes** are
+abrupt and deliberate (a headline at 9 rem beside a 13 px label); and compositions are **asymmetric**,
+anchored to the left edge of a 12-column grid with large calm fields opposite.
 
-Positioning references were Size Group and Knight Harwood (both quiet, photography-led contractor sites);
-nothing was taken from them beyond that level of restraint.
+Everything else stays the business's own: the tree emblem and wordmark, Playfair Display, the theme's
+near-black and greys, every word of copy, and only Ethos photography.
+
+## Three signature moments
+
+### 1. The opening sequence (homepage, first homepage view of a session)
+
+A short directed sequence that ends exactly in the finished hero. Times are from navigation:
+
+| Time | What happens |
+|---|---|
+| 0–400 ms | Identity: the white logo on the near-black stage; a hairline frame draws itself around the centre. Pure CSS, so it appears with the first paint. |
+| 400–1080 ms | A narrow vertical slit opens in the frame onto the hero photograph; two side panels then open onto the adjacent parts of the **same** photograph, aligned in one coordinate space (a triptych seen through mullions). The photograph drifts from 1.10 to 1.06. |
+| 1080–1800 ms | The slit grows into the whole screen while the frame's hairlines withdraw to its edges; the photograph settles from 1.06 to 1.00; the centred logo crossfades into the header logo. |
+| 1500–2350 ms | The headline rises line by line behind masks; navigation, the project credit, the rule and "View our work" arrive. |
+
+- **Skip intro** is visible from the first frame. Escape, scrolling, a click, a key press or moving focus into
+  the page also skip. Skipping lands immediately in the finished hero.
+- It plays once per browser session, on the first homepage view (inner pages always open directly and do not
+  use it up). Back never restarts it. **Replay introduction** in the footer plays it again, for presenting.
+- Reduced motion: it never plays; the hero is simply there.
+- It fails open independently of the animation code: if the script has not taken over within 1.8 s, if the
+  photograph is not ready within about 1.6 s (slow or failed), or if anything still holds the page at 7 s,
+  the finished page is shown. Without JavaScript the overlay is never displayed.
+- No audio, no loading counter, no "Enter" button.
+
+### 2. The project showcase (homepage)
+
+Three projects on a sticky stage (250 vh of ordinary scrolling; the page is never hijacked). As the reader
+scrolls, each next photograph opens from a central slit over the previous one, which dims and recedes
+slightly. Title, location, value, "01 / 03" and "View project" change with the photograph behind line masks;
+the index (01–03) shows where you are, and its buttons scroll to each project. Only the active project's text
+is reachable by keyboard (the others are inert) and the photographs are not separate tab stops, so each
+project is one link. On phones, on small or short windows and with reduced motion, the stage becomes a simple
+vertical sequence.
+
+The other three selected projects follow as one wide and two intimate plates, then the link to all twelve.
+
+### 3. Construction and Joinery panels (homepage)
+
+Two tall photographic panels on near-black. On hover or keyboard focus (desktop, fine pointer) the active
+panel widens from 50/50 to 60/40 and its photograph settles inside the frame; the service text sits below in
+fixed columns, so nothing reflows while the panels move. On touch screens they are two full-width
+compositions, each followed by its text. The St James Interiors copy is unchanged.
 
 ## Typography
 
-| Role | Face | Notes |
+| Role | Face | Size |
 |---|---|---|
-| Display and headings, standfirsts, quotations | Playfair Display (OFL), self-hosted variable font, weight 400 | As on the current site. Set large and light, tight tracking on display sizes, never bold. |
-| Text, labels, interface | Freight Sans Pro where licensed (Adobe kit), otherwise Source Sans 3 (OFL), self-hosted | See below. |
+| Homepage headline | Playfair Display 400 | `--display-xl`, up to 9.25 rem, line height 0.98 |
+| Page titles, project names, closing statements | Playfair Display 400 | `--display-l`/`--display-xl`, up to about 11.5 rem on Work |
+| Section statements, standfirsts | Playfair Display 400 | `--step-4` / `--step-3` |
+| Body | Freight Sans Pro where licensed, otherwise Source Sans 3 | 17–19 px, 1.62 line height |
+| Labels, navigation, metadata | the same sans, capitals | 13 px, 0.14–0.18 em tracking |
 
-- One display size only appears on the homepage headline and page titles (`--step-5`/`--step-4`, fluid).
-- Labels are 13 px capitals with wide tracking, used for section names, metadata and navigation.
-- Body text is 17 to 19 px with a 1.62 line height and a 38 rem measure. Nothing that is read is smaller than 16 px.
-- The homepage headline keeps the exact source words in natural case and is set as three deliberate lines
-  with the last line indented, like a magazine opener.
+Display type is set tight (−0.022 to −0.03 em) and never bold. Large headings rise line by line behind masks
+when they enter; the original markup is restored once the motion has finished, so assistive technology and
+copy-and-paste see the plain heading. (Freight Sans: see the note in the README; the Adobe kit serves only to
+listed domains, so the preview uses the self-hosted Source Sans 3.)
 
-**Freight Sans.** The current theme asks for `freightsans`, but the site's Adobe kit (`vlt1eqo`) registers
-the family as `freight-sans-pro`, so the live site's body text actually renders in the visitor's system font.
-This build names `freight-sans-pro` first, so if the kit is enabled for the new domain
-(`PUBLIC_TYPEKIT_KIT_ID`), Freight Sans is used as intended. Adobe kits serve only to listed domains, so for
-the preview the self-hosted Source Sans 3 (similar proportions, open licence) is used. Both serif and sans
-are self-hosted, Latin subset, preloaded, with `font-display: swap`.
+## Colour and tone
 
-## Colour
-
-Only the palette the current site already uses (verified in the live theme CSS):
+The palette is still the one the current site uses; what changes is how much near-black there is.
 
 | Token | Value | Use |
 |---|---|---|
-| `--ink` | `#090909` | headings, links, the near-black sections (Values, testimonials, footer, project call to action) |
-| `--heading` | `#343434` | secondary headings |
-| `--body` | `#3d4547` | body text |
-| `--muted` | `#5e6568` | metadata and captions (the body grey darkened slightly to pass AA contrast, 6.1:1) |
-| `--grey-source` | `#94969b` | the source's secondary grey, kept for rules and non-text only (2.9:1 is too light for text) |
-| `--paper-2` | `#f7f7f7` | the callback band and recruitment note |
+| `--ink` | `#090909` | page openings, the header band, dark chapters, the enquiry block, the footer |
+| `--on-dark` / `--on-dark-muted` | `#f4f4f4` / `#a9adaf` | text on near-black (the muted grey is 8.6:1) |
+| `--paper` / `--paper-2` | `#ffffff` / `#f4f4f2` | reading sections; stone bands (testimonials, recruitment, the project call to action) |
+| `--body`, `--muted` | `#3d4547`, `#5e6568` | text on white (muted 6.1:1) |
 
-No accent colour, gradient or tint was added: photography supplies the colour. The pages are mostly white,
-with near-black used sparingly as punctuation (testimonials, values, the enquiry band, footer).
+Pages alternate tone and density on purpose: dark photographic opening, white reading, dark chapter, stone
+quotation, dark close. The header is white over every opening and becomes a solid near-black band as soon as
+the page's headline would pass under it.
 
-## Grid and composition
+**Type over photographs** is always white (`--on-dark`), never the muted grey, which only holds on solid
+near-black. Each opening carries a shade built from three soft gradients (a short one under the header, a
+wash behind the title column, a longer one rising from the foot) so that every word set over a photograph
+meets WCAG contrast (3:1 for display type, 4.5:1 for small text) against the brighter parts of the image
+behind it. This is measured, not judged by eye: `npm run qa:text-over-image` checks 154 regions across all
+16 openings at desktop and phone sizes. That measurement is why the project breadcrumb sits just above the
+title rather than at the top of the photograph, where it fell on open sky.
 
-- 12 columns, gutters that scale from 20 to 72 px, content up to 1560 px wide.
-- **Opening of each page:** title on the left, the source introduction on the right as a serif standfirst.
-- **Selected work and Work:** cards of different sizes and proportions on an offset rhythm
-  (wide, offset narrow, narrow, offset wide), titles and location/value always visible under the image.
-- **Project pages:** full-bleed hero, then "Project info" with the source tagline and text in an offset
-  column, then photographs as an editorial sequence (full plate, offset pair, inset plate, reversed pair),
-  each photograph uncropped at its own proportions.
-- **Construction and Joinery:** numbered sections alternate image left and right, with an unobtrusive
-  section bar that sticks under the header on desktop and becomes a plain list on phones.
-- **Mobile** is composed, not just stacked: the first project card runs edge to edge, the following cards
-  alternate between left- and right-aligned 86 % widths, and long headings are sized so the homepage
-  headline holds its three lines on a 390 px phone.
+## Page by page
 
-## Photography
+- **Home:** opening sequence and full-viewport hero; a white introduction with one detail photograph; the
+  showcase; three further plates; the Construction/Joinery panels; testimonials at a large serif scale with a
+  vertical mask between quotes (full quotes, changed only by the visitor); the enquiry as a closing statement
+  beside the logo on thin rules.
+- **Work:** a dark opening with the title at its largest scale and an **index** of all twelve projects (one
+  ruled line each: number, name, location, value) for fast browsing. On large screens a fixed frame beside it
+  opens onto the project under the pointer or keyboard focus (it changes only when a different line is
+  entered; no pointer tracking). Then every project again as large plates in varied proportions.
+- **Project pages:** an immersive full-viewport opening (in browsers with cross-document view transitions, the
+  photograph you clicked grows into it); breadcrumb and position ("02 / 12") directly above the name; the name at display scale with
+  the place in italics; value and architect on a rule; the story on white; photographs as an edited sequence
+  (full-bleed plates, offset pairs, inset plates) opening as apertures; a dark chapter for the source's
+  numbered sections and the remaining photographs; testimonial; project team; the source's "Talk to us / About
+  your project" as a closing line; and a full-bleed **next project** passage with the previous project and all
+  projects beneath it.
+- **About:** photographic opening, standfirst, the family history in the director's words, Values on
+  near-black, wide and inset photographs between, Ethos, and an explore list. There are no team portraits, so
+  the human side is carried by the family story itself, set large, not by invented imagery.
+- **Construction and Joinery:** photographic openings; the numbered services as tall photographic panels that
+  alternate side and ground (white, near-black), each with a drawn rule and a masked heading; the sticky
+  section bar; the external St James Interiors link.
+- **Contact:** one continuous dark composition: title, the source introduction as a standfirst, the form beside
+  the address and direct lines on thin rules; the recruitment note on stone.
+- **Policies and 404:** dark typographic openings; policy text on white.
 
-- Only Ethos's own photographs, downloaded from the original uploads (not the CDN's recompressed copies),
-  each kept with the project it belongs to. No stock, competitor or generated images.
-- One strong still hero (Harford Manor at dusk) instead of a slider.
-- Crops are art-directed with explicit focal points so buildings are not decapitated at any width;
-  galleries show every photograph uncropped.
-- The six 2022 portfolio entries have one image each, some of which look like styled or marketing
-  imagery (see `source-issues.md`). They keep their associations but are not used as headline images.
+## Photography and art direction
 
-## Motion
+- Only Ethos's own photographs. The hero is the dusk photograph of Harford Manor, now at full viewport and
+  cropped to the facade (focal point 50% 64%; 44% 50% on phones). The alternatives were reviewed: it is the
+  only image with a dark, even sky for the white logo and navigation and a dark foreground for the headline,
+  without heavy overlays. A second, detail photograph in the hero was tried and removed because it covered the
+  roofline.
+- The showcase uses wider exteriors of the same projects where the listing photograph is a tight crop
+  (Victor Wharf: Clink-03; Kingstown Street: Kingstown-10; Newspaper House: Newspaper-07). The listing
+  photographs remain on the Work page and the project pages. These are recorded as art-direction exceptions in
+  `scripts/qa/content-coverage.py`.
+- Darkening is local: a low gradient where text sits and a faint wash at the top for the header, never a flat
+  grey veil over the architecture.
 
-Quiet, architectural, never decorative. One easing curve throughout: `cubic-bezier(0.22, 1, 0.36, 1)`.
+## Motion system
 
-| Element | Behaviour | Timing |
+One module (`src/scripts/motion.ts`) and four primitives shared by every page, the opening sequence
+(`intro.ts`) and the showcase (`showcase.ts`):
+
+| Primitive | Behaviour | Timing |
 |---|---|---|
-| Opening headline and hero | lines rise 16 px and fade in, staggered; the hero image settles from 1.035 to 1 | 820 ms / 1.4 s |
-| Content reveals | fade and rise 18 px as they enter the viewport, staggered by 80 ms | 650 ms |
-| Image hover | scale to 1.025 within its frame | 620 ms |
-| Links | underline draws from the left; arrows move 4 px | 220 ms |
-| Header | compacts (logo scale 0.9, hairline) after scrolling; height never changes, so nothing shifts | 300 ms |
-| Mobile menu | panel fades and drops 8 px; links stagger | 300 ms |
-| Parallax | homepage hero and About plate drift by up to 3.5 % of the frame height | desktop with a fine pointer only |
+| `data-aperture` | a frame opens from a central slit (or rises, or slides from the side); the photograph settles from 1.12 to 1 inside it | 1200 ms, `cubic-bezier(0.76, 0, 0.24, 1)` |
+| `data-lines` | words are grouped into lines that rise behind masks, 95 ms apart | 1050 ms, `cubic-bezier(0.22, 1, 0.36, 1)` |
+| `data-rule` | hairlines draw from the left | 1100 ms |
+| `data-reveal` | body copy fades in (opacity only, no movement) | 1100 ms |
 
-Scrolling is native (no scroll hijacking). Everything is visible without JavaScript: the reveal styles are
-applied only after the script has started and has marked what is already on screen. With
-`prefers-reduced-motion: reduce`, all animation and smooth scrolling are switched off and parallax does not run.
-Parallax never runs on touch devices.
+Micro-interactions: arrow shafts extend on hover; photographs move inside their frames (never the frames);
+underlines draw from the left. Parallax is limited to ±3.5% of a frame, desktop with a fine pointer only.
+Scrolling is always native. Animations use transforms, opacity and clip-path only, never layout properties,
+so nothing shifts (CLS 0 measured, including during the opening sequence).
 
-## Interaction details
+Fail-safes: hidden states exist only while `html.js` is set and `html.no-reveal` is not; if the motion script
+has not started within 3 s, `no-reveal` shows everything. With `prefers-reduced-motion: reduce` there are no
+reveals, no sequence, no sticky stage, no parallax and no view transitions.
 
-- Desktop navigation is always visible; the header stays at the top with a constant height.
-- Testimonials: all six with full attribution, changed only by the visitor (buttons or arrow keys), never
-  rotating on their own; without JavaScript they simply appear one after another.
-- Project photographs open in a full-screen viewer with a count, keyboard and swipe navigation, focus kept
-  inside and returned on close.
-- Forms label every field, explain errors specifically, and tell the truth about what happened.
+## Navigation
+
+- Fixed header: white logo, navigation and a framed Contact over each opening; a solid near-black band after.
+- Mobile menu: a full-screen near-black panel that opens and closes like a blind, with numbered serif links
+  rising behind masks and contact details beneath. Escape and the toggle close it, focus stays inside and
+  returns to the toggle, and the page behind cannot scroll. Without JavaScript the toggle is replaced by a
+  link to the footer navigation.

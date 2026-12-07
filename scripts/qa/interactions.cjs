@@ -17,6 +17,14 @@ const active = (page) => page.evaluate(() => {
 
 (async () => {
   const browser = await chromium.launch();
+  // The opening sequence has its own checks (scripts/qa/intro.cjs); here every context starts
+  // as a repeat visit so the homepage opens directly.
+  const newContext = browser.newContext.bind(browser);
+  browser.newContext = async (opts) => {
+    const ctx = await newContext(opts);
+    await ctx.addInitScript(() => { try { sessionStorage.setItem('ethos-intro', 'seen'); } catch (e) {} });
+    return ctx;
+  };
 
   // ---------------------------------------------------------------- mobile menu (390)
   {
@@ -30,7 +38,7 @@ const active = (page) => page.evaluate(() => {
     check('menu: opens with aria-expanded=true', (await toggle.getAttribute('aria-expanded')) === 'true');
     check('menu: panel visible', await page.locator('#menu-panel').isVisible());
     check('menu: focus moves to first link', (await active(page)).includes('About'), await active(page));
-    check('menu: current page marked', (await page.locator('#menu-panel a[aria-current="page"]').textContent()).trim() === 'About');
+    check('menu: current page marked', (await page.locator('#menu-panel a[aria-current="page"]').textContent()).replace(/\s+/g, ' ').trim().endsWith('About'));
     check('menu: page scroll locked', (await page.evaluate(() => getComputedStyle(document.documentElement).overflow)) === 'hidden');
     // Tab through: focus must stay within the toggle + panel
     const seen = new Set();
@@ -40,7 +48,7 @@ const active = (page) => page.evaluate(() => {
     }
     check('menu: Tab focus stays inside the menu', !seen.has(false));
     await page.keyboard.press('Escape');
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(900); // the panel's closing blind
     check('menu: Escape closes', (await toggle.getAttribute('aria-expanded')) === 'false' && !(await page.locator('#menu-panel').isVisible()));
     check('menu: focus returns to toggle', (await active(page)).includes('Menu'), await active(page));
     check('menu: scroll unlocked', (await page.evaluate(() => getComputedStyle(document.documentElement).overflow)) !== 'hidden');
@@ -64,7 +72,7 @@ const active = (page) => page.evaluate(() => {
     const st = await page.locator('[data-header]').evaluate((e) => ({ h: e.getBoundingClientRect().height, top: e.getBoundingClientRect().top, cls: e.className }));
     const mainTop1 = await page.locator('main').evaluate((e) => e.getBoundingClientRect().top + window.scrollY);
     check('header: stays at top when scrolled', st.top === 0, `top=${st.top}`);
-    check('header: compact state applied on scroll', st.cls.includes('is-scrolled'));
+    check('header: solid band once past the opening photograph', st.cls.includes('is-solid'));
     check('header: height constant (no layout shift)', h0 === st.h && mainTop0 === mainTop1, `${h0} -> ${st.h}`);
     // layout shift measured by the browser
     const cls = await page.evaluate(() => new Promise((res) => {
@@ -118,7 +126,7 @@ const active = (page) => page.evaluate(() => {
     const page = await ctx.newPage();
     await page.goto(base + '/portfolio/harford-manor/', { waitUntil: 'networkidle' });
     const total = await page.locator('dialog[data-viewer] [data-viewer-data]').evaluate((e) => JSON.parse(e.textContent).length);
-    const opener = page.locator('.p-hero__bar a[data-viewer-open]');
+    const opener = page.locator('.p-open__all');
     await opener.click();
     await page.waitForTimeout(500);
     const dlg = page.locator('dialog[data-viewer]');
@@ -171,6 +179,212 @@ const active = (page) => page.evaluate(() => {
     await ctx.close();
   }
 
+
+  // ---------------------------------------------------------------- project showcase (1440)
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto(base + '/', { waitUntil: 'networkidle' });
+    const geo = await page.evaluate(() => {
+      const s = document.querySelector('[data-showcase]');
+      const r = s.getBoundingClientRect();
+      return { top: r.top + scrollY, height: r.height, staged: s.classList.contains('is-stage') };
+    });
+    check('showcase: sticky stage on large screens', geo.staged && geo.height > 900 * 2, `height=${Math.round(geo.height)}`);
+    // The visible state at a scroll position: which figure is open, which text is active.
+    const state = () =>
+      page.evaluate(() => {
+        const items = [...document.querySelectorAll('[data-showcase-item]')];
+        const open = items.map((it) => {
+          const f = it.querySelector('[data-showcase-figure]');
+          const m = /inset\(\s*0(?:px)?\s+([\d.]+)%/.exec(getComputedStyle(f).clipPath);
+          return m ? Math.max(0, 100 - 2 * parseFloat(m[1])) : 100; // percentage of width open
+        });
+        // The frontmost (highest index) figure that is more than half open is what the reader sees.
+        let seen = 0;
+        open.forEach((o, k) => { if (o >= 50) seen = k; });
+        const active = items.findIndex((it) => it.classList.contains('is-active'));
+        const title = items[active]?.querySelector('.sc-title')?.textContent.trim();
+        const figTitle = items[seen]?.querySelector('.sc-title')?.textContent.trim();
+        const idx = [...document.querySelectorAll('[data-showcase-go]')].findIndex((b) => b.getAttribute('aria-current') === 'true');
+        const inertOthers = items.every((it, k) => (k === active) === !it.querySelector('.sc-text').closest('[inert]'));
+        return { open: open.map(Math.round), seen, active, idx, title, figTitle, inertOthers };
+      });
+    const range = geo.height - 900;
+    let matched = true;
+    const notes = [];
+    for (const f of [0, 0.15, 0.3, 0.45, 0.5, 0.62, 0.75, 0.9, 1]) {
+      await page.evaluate((y) => window.scrollTo(0, y), Math.round(geo.top + range * f));
+      await page.waitForTimeout(250);
+      const st = await state();
+      const ok = st.active === st.seen && st.idx === st.active && st.title === st.figTitle;
+      if (!ok) matched = false;
+      notes.push(`${f}:${st.seen}/${st.active}/${st.idx}`);
+    }
+    check('showcase: visible photograph, title and index always match', matched, notes.join(' '));
+    // Rapid scrolling: thirty jumps with no settling, then rest.
+    for (let i = 0; i < 30; i++) {
+      await page.evaluate((y) => window.scrollTo(0, y), Math.round(geo.top + range * ((i * 37) % 100) / 100));
+      await page.waitForTimeout(16);
+    }
+    await page.evaluate((y) => window.scrollTo(0, y), Math.round(geo.top + range * 0.55));
+    await page.waitForTimeout(400);
+    const rest = await state();
+    check('showcase: rapid scrolling settles into a matched state', rest.active === rest.seen && rest.title === rest.figTitle && rest.inertOthers, JSON.stringify(rest));
+    // Index buttons scroll to their project (normal scrolling, no hijack).
+    await page.locator('[data-showcase-go]').nth(2).click();
+    await page.waitForTimeout(1400);
+    const s3 = await state();
+    check('showcase: index button 03 brings Newspaper House forward', s3.active === 2 && s3.seen === 2 && /Newspaper/.test(s3.title), JSON.stringify(s3));
+    check('showcase: inactive project texts are inert (no hidden tab stops)', s3.inertOthers);
+    const figLinks = await page.locator('[data-showcase-figure] a').evaluateAll((as) => as.every((a) => a.getAttribute('tabindex') === '-1' && a.getAttribute('aria-hidden') === 'true'));
+    check('showcase: image links are out of the tab order (one link per project)', figLinks);
+    await ctx.close();
+  }
+
+  // ---------------------------------------------------------------- showcase + craft on phones
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    await page.goto(base + '/', { waitUntil: 'networkidle' });
+    const m = await page.evaluate(() => {
+      const s = document.querySelector('[data-showcase]');
+      const items = [...document.querySelectorAll('[data-showcase-item]')];
+      return {
+        staged: s.classList.contains('is-stage'),
+        inert: document.querySelectorAll('[data-showcase] [inert]').length,
+        indexHidden: document.querySelector('[data-showcase-index]').hidden || getComputedStyle(document.querySelector('[data-showcase-index]')).display === 'none',
+        links: items.map((it) => [...it.querySelectorAll('a')].filter((a) => a.tabIndex >= 0).length),
+        clips: items.map((it) => getComputedStyle(it.querySelector('[data-showcase-figure]')).clipPath),
+      };
+    });
+    check('showcase@390: vertical sequence (no sticky stage, nothing inert)', !m.staged && m.inert === 0, JSON.stringify(m));
+    check('showcase@390: one tab stop per project', m.links.every((n) => n === 1), JSON.stringify(m.links));
+    const panels = await page.locator('.craft__panel').evaluateAll((ps) => ps.map((p) => Math.round(p.getBoundingClientRect().width)));
+    check('craft@390: two full-width compositions', panels.length === 2 && panels.every((w) => w >= 340), JSON.stringify(panels));
+    await ctx.close();
+  }
+
+  // ---------------------------------------------------------------- craft panels (1440)
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto(base + '/', { waitUntil: 'networkidle' });
+    const panels = page.locator('.craft__panel');
+    await panels.first().scrollIntoViewIfNeeded();
+    await page.waitForTimeout(400);
+    const widths = () => panels.evaluateAll((ps) => ps.map((p) => p.getBoundingClientRect().width));
+    const textBox = () => page.locator('.craft__copy').first().evaluate((e) => Math.round(e.getBoundingClientRect().height));
+    const w0 = await widths();
+    const t0 = await textBox();
+    const b = await panels.nth(1).boundingBox();
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.waitForTimeout(1200);
+    const w1 = await widths();
+    const ratio = w1[1] / (w1[0] + w1[1]);
+    check('craft: balanced at rest', Math.abs(w0[0] - w0[1]) < 2, w0.map(Math.round).join('/'));
+    check('craft: hover expands the panel to about 60/40', ratio > 0.57 && ratio < 0.63, `${Math.round(ratio * 100)}%`);
+    check('craft: the text below does not reflow during expansion', t0 === (await textBox()), `${t0}px`);
+    await page.mouse.move(2, 2);
+    await page.locator('.craft__link').first().focus();
+    await page.waitForTimeout(1200);
+    const w2 = await widths();
+    check('craft: keyboard focus expands the focused panel', w2[0] / (w2[0] + w2[1]) > 0.57);
+    await ctx.close();
+  }
+
+  // ---------------------------------------------------------------- work index (1440)
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto(base + '/work/', { waitUntil: 'networkidle' });
+    const rows = page.locator('.wk-row');
+    check('work: index lists all 12 projects', (await rows.count()) === 12);
+    const hrefs = await rows.evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    const cards = await page.locator('.work__grid .card__link').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    check('work: plates list the same 12 projects in the same order', JSON.stringify(hrefs) === JSON.stringify(cards));
+    await rows.nth(4).hover();
+    await page.waitForTimeout(900);
+    const pv = await page.evaluate(() => ({
+      active: [...document.querySelectorAll('[data-preview]')].findIndex((p) => p.classList.contains('is-active')),
+      name: document.querySelector('[data-preview-name]').textContent.trim(),
+    }));
+    check('work: preview frame follows the line under the pointer', pv.active === 4 && pv.name === 'Waterloo Road', JSON.stringify(pv));
+    await page.mouse.move(1430, 5); // pointer away, so scrolling to the focused line cannot hover another
+    await rows.nth(7).focus();
+    await page.waitForTimeout(200);
+    const pf = await page.evaluate(() => document.querySelector('[data-preview-name]').textContent.trim());
+    check('work: preview frame follows keyboard focus', pf === 'Old Police Station', pf);
+    check('work: preview frame hidden from assistive technology', (await page.locator('.wk-index__frame').getAttribute('aria-hidden')) === 'true');
+    await ctx.close();
+  }
+
+  // ---------------------------------------------------------------- project pages, transitions, Back
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto(base + '/work/', { waitUntil: 'networkidle' });
+    const vt = await page.locator('.work__grid .card__link').evaluateAll((as) => as.every((a) => a.querySelector('[data-vt-project]')?.getAttribute('data-vt-project') === a.getAttribute('href')));
+    check('transition: every plate names its own project as the transition target', vt);
+    // Scroll down, open a project, come back: same place.
+    const card = page.locator('.work__grid .card__link').nth(6);
+    await card.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    const y0 = await page.evaluate(() => Math.round(window.scrollY));
+    const href = await card.getAttribute('href');
+    await Promise.all([page.waitForURL('**' + href), card.click()]);
+    await page.waitForLoadState('load');
+    const pr = await page.evaluate(() => ({
+      h1: document.querySelector('h1').textContent.replace(/\s+/g, ' ').trim(),
+      self: !!document.querySelector('.p-open [data-vt-self]'),
+      header: document.querySelector('[data-header]').classList.contains('is-solid'),
+      top: Math.round(window.scrollY),
+    }));
+    check('project page: opens at the top with its title', pr.top === 0 && pr.h1.length > 3, JSON.stringify(pr));
+    check('project page: opening photograph is the transition destination', pr.self);
+    check('project page: header transparent over the opening photograph', !pr.header);
+    await page.goBack({ waitUntil: 'load' });
+    await page.waitForTimeout(600);
+    const y1 = await page.evaluate(() => Math.round(window.scrollY));
+    check('Back: returns to the same place in the Work page', Math.abs(y1 - y0) < 40, `${y0} -> ${y1}`);
+    check('Back: no opening sequence on return', !(await page.evaluate(() => document.documentElement.classList.contains('intro-on'))));
+    // Next project passage follows the listing order and wraps.
+    await page.goto(base + '/portfolio/station-house/', { waitUntil: 'networkidle' });
+    const next = await page.locator('.p-next__link').getAttribute('href');
+    check('project page: next project after the last one wraps to the first', next === '/portfolio/victor-wharf/', next);
+    await page.goto(base + '/portfolio/victor-wharf/', { waitUntil: 'networkidle' });
+    const n2 = await page.locator('.p-next__link').getAttribute('href');
+    const prev = await page.locator('.arrow-link--back').getAttribute('href');
+    check('project page: next and previous follow the Work order', n2 === '/portfolio/harford-manor/' && prev === '/portfolio/station-house/', `${n2} ${prev}`);
+    await ctx.close();
+  }
+
+  // ---------------------------------------------------------------- keyboard traversal (1440)
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto(base + '/', { waitUntil: 'networkidle' });
+    const seen = [];
+    let hiddenFocus = 0;
+    for (let i = 0; i < 60; i++) {
+      await page.keyboard.press('Tab');
+      const f = await page.evaluate(() => {
+        const a = document.activeElement;
+        if (!a || a === document.body) return null;
+        const r = a.getBoundingClientRect();
+        const st = getComputedStyle(a);
+        return { t: (a.textContent || a.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 40), visible: r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && !a.closest('[inert]') };
+      });
+      if (!f) continue;
+      if (!f.visible) hiddenFocus++;
+      seen.push(f.t);
+    }
+    check('keyboard: 60 Tab stops on the homepage, none on hidden or inert content', hiddenFocus === 0, `${hiddenFocus} hidden of ${seen.length}`);
+    const dupes = seen.filter((t, i) => /View project/i.test(t) && seen.indexOf(t) !== i);
+    check('keyboard: no project link repeated in sequence', dupes.length === 0, dupes.join(' | '));
+    await ctx.close();
+  }
+
   // ---------------------------------------------------------------- forms (demo mode)
   {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -210,12 +424,13 @@ const active = (page) => page.evaluate(() => {
     await page.locator('.section-nav a[href="#health-safety"]').click();
     await page.waitForTimeout(1200);
     const r = await page.evaluate(() => ({
+      headerBottom: document.querySelector('[data-header]').getBoundingClientRect().bottom,
       navTop: document.querySelector('.section-nav').getBoundingClientRect().top,
       sectionTop: document.getElementById('health-safety').getBoundingClientRect().top,
       navBottom: document.querySelector('.section-nav').getBoundingClientRect().bottom,
       current: document.querySelector('.section-nav [aria-current]')?.textContent.replace(/\s+/g, ' ').trim(),
     }));
-    check('section nav: sticks below the header', Math.round(r.navTop) === 92, `top=${r.navTop}`);
+    check('section nav: sticks directly below the header', Math.abs(r.navTop - r.headerBottom) <= 1, `top=${r.navTop} header=${r.headerBottom}`);
     check('section nav: anchored section clears header and bar', r.sectionTop >= r.navBottom - 1, `section ${Math.round(r.sectionTop)} vs bar bottom ${Math.round(r.navBottom)}`);
     check('section nav: marks the current section', (r.current || '').includes('Health'), r.current);
     // Homepage anchor link lands on the right section
@@ -251,7 +466,8 @@ const active = (page) => page.evaluate(() => {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
     await page.goto(base + '/', { waitUntil: 'networkidle' });
-    await page.mouse.wheel(0, 300);
+    await page.evaluate(() => document.querySelector('[data-parallax]').closest('.media').scrollIntoView({ block: 'end' }));
+    await page.mouse.wheel(0, 200);
     await page.waitForTimeout(300);
     const py = await page.evaluate(() => document.querySelector('[data-parallax]')?.style.getPropertyValue('--py'));
     check('parallax: applied on desktop (fine pointer) and small', !!py && Math.abs(parseFloat(py)) < 40, `--py=${py}`);

@@ -13,6 +13,9 @@
     "qa:coverage": "python3 -I scripts/qa/content-coverage.py",
     "qa:audit": "node scripts/qa/audit.cjs http://127.0.0.1:4321",
     "qa:interactions": "node scripts/qa/interactions.cjs http://127.0.0.1:4321",
+    "qa:intro": "node scripts/qa/intro.cjs http://127.0.0.1:4321",
+    "qa:text-over-image": "node scripts/qa/text-over-image.cjs http://127.0.0.1:4321 && python3 -I scripts/qa/text-over-image.py",
+    "qa:shots": "node scripts/qa/review-shots.cjs http://127.0.0.1:4321 docs/screenshots && python3 -I scripts/qa/compose-shots.py",
     "docs:generate": "python3 -I scripts/audit/write-docs.py"
   },
   "dependencies": {

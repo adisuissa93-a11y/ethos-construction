@@ -27,7 +27,11 @@ Read this with the notes on wording and presentation changes at the top of the f
 - **Added interface wording** (navigation, not claims): "Selected work", "All 12 projects",
   "Construction and joinery", "Explore", "More projects", "Project info"/"Project team" (source labels in
   natural case), "View all images (n)", "Open in Google Maps", "Policies", form validation messages, the
-  preview notes on forms and policies, and the 404 page.
+  preview notes on forms and policies, and the 404 page. The second design pass added: "Skip intro",
+  "Replay introduction", "Index" (Work page), "View project", "Next project" / "Previous", the project
+  position ("03 / 12"), the accessible name "Working with us" on the Contact page's recruitment note, and
+  the section numbers ("01", "02"…). The project pages' closing band ("Talk to us / About your project. /
+  Get in touch") is the source's own call to action, re-set. None of these states a fact about Ethos.
 
 ## Page map
 

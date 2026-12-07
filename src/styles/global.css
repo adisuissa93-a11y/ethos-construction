@@ -220,6 +220,7 @@ a:hover .media--zoom img, a:focus-visible .media--zoom img, button:hover .media-
 .field { display: grid; gap: 0.45rem; }
 .field label { font-size: var(--step--1); font-weight: 600; letter-spacing: 0.06em; color: var(--heading); }
 .field .req { color: var(--muted); font-weight: 400; }
+.on-dark .field .req, .enquiry--dark .field .req { color: var(--on-dark-muted); }
 .field input, .field textarea {
   width: 100%; min-height: 52px; padding: 0.8rem 0.95rem;
   border: 1px solid var(--line-strong); border-radius: 0; background: var(--paper); color: var(--ink);

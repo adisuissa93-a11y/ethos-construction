@@ -105,9 +105,19 @@ visibly thinner than the others.
   pixel-identical; only one copy ships.
 - **Victor Wharf's Work card** uses Clink-12, which is also the **Quality** image on `/construction/`.
   Two places in the preview use a different Victor Wharf photograph from the same project to avoid showing
-  the same frame twice on one screen: the homepage card (Clink-03) and the Construction page's "Selected
+  the same frame twice on one screen: the homepage (Clink-03) and the Construction page's "Selected
   work" card (Clink-06). Both are in `src/pages/index.astro` and `src/pages/construction.astro` and can be
   reverted in one line each. The Work listing and the project page are unchanged.
+- **The homepage showcase** (the three large projects) shows each project on a wide, full-height stage. Two
+  of the source's card photographs are tight or vertical crops that do not survive that format, so the
+  showcase uses another photograph of the same project: **Kingstown Street** shows Kingstown-10 (the whole
+  facade) instead of Kingstown-05, and **Newspaper House** shows Newspaper-07 (the balconies with the Shard)
+  instead of Newspaper-09. The source photographs remain on `/work/` and on each project page. The three
+  homepage exceptions are recorded, with these reasons, in `scripts/qa/content-coverage.py`, and each is one
+  line in `src/pages/index.astro`.
+- **Every caption names the project it shows.** The QA scripts check that the photograph, title and index
+  number in the showcase always belong to the same project while scrolling, and that every Work plate and
+  project opening carries its own project's name.
 - No photograph was cropped destructively. Crops in the layout are CSS `object-fit` with a set focal point;
   the full frame opens in the image viewer.
 
@@ -229,7 +239,7 @@ ratings markup, even though testimonials are shown.
 3. Approve the spelling corrections (2).
 4. Confirm the rights and project association of the seven single-image project photographs (3.1); supply
    more images if available.
-5. Keep or revert the two Victor Wharf art-direction swaps (3.2).
+5. Keep or revert the homepage and Construction art-direction swaps (3.2).
 6. Rewrite or confirm the cookie policy; decide on analytics and consent (4, 6.3).
 7. Confirm the registered company details for the footer (4).
 8. Choose a form endpoint and update the privacy policy to match (6.1).

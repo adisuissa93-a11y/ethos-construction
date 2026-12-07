@@ -210,15 +210,20 @@ async function play() {
   /* ---- the reveal: the slit becomes the whole stage, the frame withdraws to its edges */
   const R = P + 680;
   anim(aperture, [{ clipPath: slitOpen }, { clipPath: inset(0, 0, 0, 0) }], { duration: 720, delay: R, easing: FRAME, fill: 'forwards' });
-  if (frameEl) {
-    anim(
-      frameEl,
-      [
-        { left: px(g.left), top: px(g.top), width: px(g.fw), height: px(g.fh), opacity: 1 },
-        { left: '0px', top: '0px', width: px(g.w), height: px(g.h), opacity: 0 },
-      ],
-      { duration: 720, delay: R, easing: FRAME, fill: 'forwards' },
-    );
+  // The frame withdraws to the stage's edges. Each hairline moves and stretches with transforms
+  // only (never left/top/width/height), so the withdrawal causes no layout shift.
+  {
+    const [lineT, lineR, lineB, lineL] = Array.from(frameEl.children);
+    const sx = g.w / g.fw;
+    const sy = g.h / g.fh;
+    const o = { duration: 720, delay: R, easing: FRAME, fill: 'forwards' as FillMode };
+    const move = (el: Element | undefined, to: string) =>
+      anim(el ?? null, [{ transform: 'none', transformOrigin: '0 0' }, { transform: to, transformOrigin: '0 0' }], o);
+    move(lineT, `translate(${px(-g.left)}, ${px(-g.top)}) scaleX(${sx})`);
+    move(lineB, `translate(${px(-g.left)}, ${px(g.bottom)}) scaleX(${sx})`);
+    move(lineL, `translate(${px(-g.left)}, ${px(-g.top)}) scaleY(${sy})`);
+    move(lineR, `translate(${px(g.right)}, ${px(-g.top)}) scaleY(${sy})`);
+    anim(frameEl, [{ opacity: 1 }, { opacity: 0 }], o);
   }
   // Logo: a matched crossfade into the header rather than a flight across the screen.
   anim(logo, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-10px) scale(0.97)' }], { duration: 360, delay: R + 100, easing: EASE, fill: 'forwards' });
