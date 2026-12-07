@@ -9,7 +9,7 @@ import site from '../content/site.json';
 interface Field {
   name: string;
   label: string;
-  type: string;
+  type: 'text' | 'email' | 'tel' | 'textarea' | string;
   required?: boolean;
   autocomplete?: string;
 }
@@ -57,7 +57,7 @@ const errorMessage = `Sorry, your request could not be sent. Please try again, o
             {f.type === 'textarea' ? (
               <textarea id={fid} name={f.name} rows="4" data-label={f.label} aria-describedby={`${fid}-error`} required={required} />
             ) : (
-              <input id={fid} name={f.name} type={f.type} autocomplete={f.autocomplete} data-label={f.label} aria-describedby={`${fid}-error`} required={required} />
+              <input id={fid} name={f.name} type={f.type as astroHTML.JSX.HTMLInputTypeAttribute} autocomplete={f.autocomplete} data-label={f.label} aria-describedby={`${fid}-error`} required={required} />
             )}
             <p class="error" id={`${fid}-error`} aria-live="polite" />
           </div>

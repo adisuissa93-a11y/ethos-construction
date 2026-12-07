@@ -11,6 +11,6 @@ export default defineConfig({
   // Preserve the existing WordPress URL shapes: /about-us/, /portfolio/harford-manor/ ...
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'auto' },
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (page) => !/\/404\/?$/.test(page) })],
   devToolbar: { enabled: false },
 });

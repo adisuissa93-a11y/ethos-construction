@@ -17,11 +17,15 @@ for (const w of widths) {
   for (const p of paths) {
     await page.goto(base + p, { waitUntil: 'networkidle' });
     const name = (p.replace(/\//g, '_').replace(/^_|_$/g, '') || 'home') + `-${w}`;
+    await page.waitForTimeout(1600); // let the opening animation finish
     await page.screenshot({ path: `${out}/${name}-fold.png` });
     await page.evaluate(async () => {
       for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 90)); }
     });
     await page.waitForTimeout(900);
+    // Back to the top so fixed and sticky elements sit where a reader first sees them.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(400);
     await page.screenshot({ path: `${out}/${name}-full.png`, fullPage: true });
     console.log('shot', name, errors.length ? 'ERRORS: ' + errors.join(' | ') : '');
     errors.length = 0;

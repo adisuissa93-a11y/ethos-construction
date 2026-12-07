@@ -1,0 +1,446 @@
+---
+/**
+ * Project case study. Every word comes from the project's source page (via its content file);
+ * headings appear only where the source has them. All of a project's photographs appear on
+ * the page and in the viewer.
+ */
+import Base from '../../layouts/Base.astro';
+import Img from '../../components/Img.astro';
+import Gallery from '../../components/Gallery.astro';
+import Viewer from '../../components/Viewer.astro';
+import Quote from '../../components/Quote.astro';
+import EnquiryBand from '../../components/EnquiryBand.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import Rich from '../../components/Rich.astro';
+import { inline } from '../../lib/inline';
+import { displayValue, projectImages, projects, relatedProjects, splitHeading, taglineIsLabel } from '../../lib/content';
+import type { Project } from '../../lib/types';
+import { viewerImage } from '../../lib/images';
+
+export function getStaticPaths() {
+  return projects.map((p) => ({ params: { slug: p.slug }, props: { project: p } }));
+}
+
+interface Props {
+  project: Project;
+}
+const { project: p } = Astro.props;
+const { name, place } = splitHeading(p);
+const all = projectImages(p);
+const rest = all.slice(1); // the hero opens the page; everything else follows in source order
+const g1 = p.galleries[0]?.filter((n) => n !== p.hero) ?? [];
+const g2 = p.galleries.slice(1).flat().filter((n) => n !== p.hero && !g1.includes(n));
+const architect = p.credits.find((c) => /^architect$/i.test(c.role));
+const viewerId = `viewer-${p.slug}`;
+const position = projects.findIndex((x) => x.slug === p.slug) + 1;
+const related = relatedProjects(p, 3);
+const smallTagline = taglineIsLabel(p);
+// The source's "VALUE £8M" line, shown as a labelled value in the project team list.
+const valueLine = p.value ? p.value.replace(/^value\s+/i, '') : null;
+// Without JavaScript the viewer links open the large photograph itself.
+const heroLarge = (await viewerImage(p.hero)).src;
+if (rest.length !== g1.length + g2.length) throw new Error(`Image accounting failed for ${p.slug}`);
+---
+
+<Base
+  title={p.seo.title}
+  description={p.seo.description}
+  ogImage={p.hero}
+  ogType="article"
+  breadcrumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Work', href: '/work/' },
+    { name, href: `/portfolio/${p.slug}/` },
+  ]}
+>
+  <article class="project">
+    <header class="container p-head">
+      <nav class="crumbs hero-in" aria-label="Breadcrumb" style="--i:0">
+        <ol role="list">
+          <li><a href="/work/">Work</a></li>
+          <li><span aria-current="page">{name}</span></li>
+        </ol>
+        <span class="crumbs__pos num" aria-hidden="true">{String(position).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
+      </nav>
+      <h1 class="p-head__title hero-in" style="--i:1">
+        <span class="p-head__name">{name}</span><span class="visually-hidden">, </span>
+        {place && <span class="p-head__place">{place}</span>}
+      </h1>
+      <dl class="p-head__facts hero-in" style="--i:2">
+        <div>
+          <dt>Value</dt>
+          <dd class="num">{displayValue(p)}</dd>
+        </div>
+        {
+          architect && (
+            <div>
+              <dt>{architect.role}</dt>
+              <dd>{architect.name}</dd>
+            </div>
+          )
+        }
+      </dl>
+    </header>
+
+    <figure class="p-hero">
+      <a class="p-hero__link" href={heroLarge} data-viewer-open={viewerId} data-viewer-index="0" tabindex="-1" aria-hidden="true">
+        <Img name={p.hero} priority focus={p.heroFocus} ratio="16 / 9" sizes="100vw" class="p-hero__media" />
+      </a>
+      {
+        all.length > 1 && (
+          <figcaption class="container p-hero__bar">
+            <a class="arrow-link" href={heroLarge} data-viewer-open={viewerId} data-viewer-index="0">
+              View all images ({all.length}) <span class="arrow" aria-hidden="true" />
+            </a>
+          </figcaption>
+        )
+      }
+    </figure>
+
+    <section class="section p-info" aria-labelledby="project-info">
+      <div class="container grid">
+        <p class="label p-info__label" data-reveal>Project info</p>
+        <div class="p-info__body">
+          <h2 id="project-info" class:list={['p-info__tagline', { 'p-info__tagline--label': smallTagline }]} data-reveal>{p.tagline}</h2>
+          <div class="prose p-info__intro">
+            {p.intro.map((para, i) => <p class:list={{ lead: i === 0 }} data-reveal style={`--i:${i + 1}`} set:html={inline(para)} />)}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {g1.length > 0 && <Gallery images={g1} startIndex={1} viewer={viewerId} start="pair" label={`${name}: photographs`} />}
+
+    {
+      p.sections.length > 0 && (
+        <section class="section p-sections" aria-label={`${name}: about the project`}>
+          <div class="container">
+            {p.sections.map((s, i) => (
+              <div class="p-section grid" data-reveal>
+                <p class="p-section__num num label label--muted" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </p>
+                <h2 class="p-section__title">{s.heading}</h2>
+                <Rich paragraphs={s.body} class="p-section__body" />
+              </div>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {g2.length > 0 && <Gallery images={g2} startIndex={1 + g1.length} viewer={viewerId} start="full" label={`${name}: more photographs`} />}
+
+    {
+      p.testimonial && (
+        <section class="section p-quote" aria-label="Testimonial">
+          <div class="container grid">
+            <div class="p-quote__inner">
+              <Quote quote={p.testimonial.quote} name={p.testimonial.name} title={p.testimonial.title} />
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      (p.credits.length > 0 || valueLine) && (
+        <section class="section section--tight p-team" aria-labelledby="project-team">
+          <div class="container grid">
+            <h2 id="project-team" class="label p-team__label" data-reveal>
+              Project team
+            </h2>
+            <dl class="p-team__list" data-reveal style="--i:1">
+              {p.credits.map((c) => (
+                <div>
+                  <dt>{c.role}</dt>
+                  <dd>
+                    {c.href ? (
+                      <a class="link link--external" href={c.href} rel="noopener">
+                        {c.name}
+                        <span class="visually-hidden"> (external site)</span>
+                      </a>
+                    ) : (
+                      c.name
+                    )}
+                  </dd>
+                </div>
+              ))}
+              {valueLine && (
+                <div class="p-team__value">
+                  <dt>Value</dt>
+                  <dd class="num">{valueLine}</dd>
+                </div>
+              )}
+            </dl>
+          </div>
+        </section>
+      )
+    }
+  </article>
+
+  {p.cta && <EnquiryBand cta={p.cta} />}
+
+  <section class="section related" aria-labelledby="related-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2 id="related-title" class="label">More projects</h2>
+        <a class="arrow-link" href="/work/">All {projects.length} projects <span class="arrow" aria-hidden="true"></span></a>
+      </div>
+      <div class="related__grid">
+        {related.map((r) => <ProjectCard project={r} ratio="4 / 3" sizes="(min-width: 960px) 30vw, (min-width: 600px) 45vw, 100vw" />)}
+      </div>
+    </div>
+  </section>
+
+  <Viewer id={viewerId} images={all} title={name} />
+</Base>
+
+<style>
+  /* ------------------------------------------------ header */
+  .p-head {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    row-gap: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+    align-items: end;
+    padding-top: clamp(1.75rem, 1rem + 2.5vw, 3.5rem);
+    padding-bottom: clamp(1.75rem, 1rem + 2.5vw, 3.25rem);
+  }
+  .crumbs {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .crumbs li + li::before {
+    content: '/';
+    margin: 0 0.75em;
+    color: var(--line-strong);
+  }
+  .crumbs a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .crumbs__pos {
+    letter-spacing: 0.08em;
+  }
+  .p-head__title {
+    grid-column: 1 / span 9;
+    display: grid;
+    gap: 0.35em;
+    color: var(--ink);
+  }
+  .p-head__name {
+    font-size: var(--step-5);
+    line-height: 0.98;
+    letter-spacing: -0.022em;
+  }
+  .p-head__place {
+    font-family: var(--font-sans);
+    font-size: var(--step-1);
+    letter-spacing: 0.01em;
+    color: var(--muted);
+  }
+  .p-head__facts {
+    grid-column: 10 / span 3;
+    display: grid;
+    gap: 0.9rem;
+    margin: 0;
+    padding-bottom: 0.3rem;
+  }
+  .p-head__facts div {
+    display: grid;
+    gap: 0.15rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+  }
+  .p-head__facts dt,
+  .p-team__list dt {
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .p-head__facts dd,
+  .p-team__list dd {
+    margin: 0;
+    color: var(--ink);
+  }
+
+  /* ------------------------------------------------ hero */
+  .p-hero {
+    margin: 0;
+  }
+  .p-hero__link {
+    display: block;
+    cursor: zoom-in;
+  }
+  .p-hero :global(.p-hero__media) {
+    max-height: calc(100svh - var(--header-h) - 3rem);
+    min-height: 320px;
+    aspect-ratio: auto !important;
+    height: min(56.25vw, calc(100svh - var(--header-h) - 3rem));
+  }
+  .p-hero__bar {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 0.9rem;
+  }
+
+  /* ------------------------------------------------ project info */
+  .p-info__label {
+    grid-column: 1 / span 3;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--ink);
+    align-self: start;
+  }
+  .p-info__body {
+    grid-column: 5 / span 7;
+    display: grid;
+    gap: var(--space-m);
+  }
+  .p-info__tagline {
+    font-size: var(--step-3);
+    color: var(--ink);
+  }
+  .p-info__tagline--label {
+    font-family: var(--font-sans);
+    font-size: var(--step-1);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--heading);
+  }
+  .p-info__intro {
+    max-width: 40rem;
+  }
+
+  /* ------------------------------------------------ sections */
+  .p-sections .container {
+    display: grid;
+  }
+  .p-section {
+    padding-block: var(--space-l);
+    border-top: 1px solid var(--line);
+    align-items: start;
+  }
+  .p-section:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .p-section__num {
+    grid-column: 1 / span 1;
+    padding-top: 0.55rem;
+  }
+  .p-section__title {
+    grid-column: 2 / span 4;
+    font-size: var(--step-2);
+    color: var(--ink);
+  }
+  .p-section :global(.p-section__body) {
+    grid-column: 7 / span 6;
+  }
+
+  /* ------------------------------------------------ testimonial + team */
+  .p-quote__inner {
+    grid-column: 2 / span 9;
+  }
+  .p-team__label {
+    grid-column: 1 / span 3;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--ink);
+    align-self: start;
+  }
+  .p-team__list {
+    grid-column: 5 / span 8;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--col-gap);
+    margin: 0;
+  }
+  .p-team__list div {
+    display: grid;
+    gap: 0.2rem;
+    padding-block: 0.9rem;
+    border-top: 1px solid var(--line);
+  }
+
+  /* ------------------------------------------------ related */
+  .related__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--col-gap);
+  }
+
+  @media (max-width: 1099px) {
+    .p-head__title {
+      grid-column: 1 / -1;
+    }
+    .p-head__facts {
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(2, minmax(0, 14rem));
+      column-gap: var(--col-gap);
+    }
+    .p-info__body,
+    .p-team__list {
+      grid-column: 4 / -1;
+    }
+    .p-quote__inner {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 767px) {
+    .p-info__label,
+    .p-team__label {
+      grid-column: 1 / -1;
+      margin-bottom: var(--space-s);
+    }
+    .p-info__body,
+    .p-team__list {
+      grid-column: 1 / -1;
+    }
+    .p-section__num {
+      grid-column: 1 / -1;
+      padding-top: 0;
+    }
+    .p-section__title,
+    .p-section :global(.p-section__body) {
+      grid-column: 1 / -1;
+    }
+    .p-section__title {
+      margin-bottom: var(--space-s);
+    }
+    .related__grid {
+      grid-template-columns: 1fr;
+      gap: var(--space-l);
+    }
+    .p-hero :global(.p-hero__media) {
+      height: auto;
+      aspect-ratio: 4 / 3 !important;
+    }
+  }
+  @media (max-width: 599px) {
+    .p-team__list {
+      grid-template-columns: 1fr;
+    }
+    .p-head__facts {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

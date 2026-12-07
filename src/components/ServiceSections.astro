@@ -1,0 +1,164 @@
+---
+/**
+ * The numbered sections of the Construction and Joinery pages: image and text alternate sides,
+ * each section anchored for the section bar (and the homepage links into it).
+ */
+import Img from './Img.astro';
+import Rich from './Rich.astro';
+import { inline } from '../lib/inline';
+
+interface Section {
+  id: string;
+  heading: string;
+  body: string[];
+  image: string;
+  imageAlt?: string;
+  categories?: { term: string; detail: string }[];
+  externalLink?: { label: string; href: string };
+}
+interface Props {
+  sections: Section[];
+}
+const { sections } = Astro.props;
+---
+
+<div class="svc">
+  {
+    sections.map((s, i) => (
+      <section class:list={['svc__section', { 'svc__section--flip': i % 2 === 1 }]} id={s.id} data-anchor aria-labelledby={`${s.id}-title`}>
+        <div class="container svc__grid">
+          <div class="svc__media" data-reveal>
+            <Img name={s.image} alt={s.imageAlt} ratio="4 / 5" sizes="(min-width: 960px) 46vw, 100vw" zoom={false} />
+          </div>
+          <div class="svc__text">
+            <p class="svc__num num" data-reveal aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </p>
+            <h2 class="svc__title" id={`${s.id}-title`} data-reveal style="--i:1">
+              {s.heading}
+            </h2>
+            <div data-reveal style="--i:2">
+              <Rich paragraphs={s.body} />
+            </div>
+            {s.categories && (
+              <dl class="svc__cats" data-reveal style="--i:3">
+                {s.categories.map((c) => (
+                  <div>
+                    <dt>{c.term}</dt>
+                    <dd set:html={inline(c.detail)} />
+                  </div>
+                ))}
+              </dl>
+            )}
+            {s.externalLink && (
+              <a class="arrow-link svc__external" href={s.externalLink.href} rel="noopener" data-reveal style="--i:4">
+                {s.externalLink.label}
+                <span class="visually-hidden"> (external site)</span>
+                <span class="arrow" aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        </div>
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .svc__section {
+    padding-block: var(--space-xl);
+  }
+  .svc__section + .svc__section {
+    padding-top: 0;
+  }
+  .svc__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    align-items: center;
+  }
+  .svc__media {
+    grid-column: 1 / span 6;
+    grid-row: 1;
+  }
+  .svc__text {
+    grid-column: 8 / span 5;
+    grid-row: 1;
+    display: grid;
+    gap: 1.1rem;
+    justify-items: start;
+  }
+  .svc__section--flip .svc__media {
+    grid-column: 7 / span 6;
+  }
+  .svc__section--flip .svc__text {
+    grid-column: 1 / span 5;
+  }
+  .svc__num {
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--ink);
+    min-width: 6rem;
+  }
+  .svc__title {
+    font-size: var(--step-4);
+    line-height: 1;
+    color: var(--ink);
+    margin-bottom: 0.4rem;
+  }
+  .svc__cats {
+    width: 100%;
+    margin: 0.25rem 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .svc__cats div {
+    display: grid;
+    grid-template-columns: minmax(7rem, 9rem) 1fr;
+    gap: 0.5rem 1.5rem;
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .svc__cats dt {
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    color: var(--ink);
+  }
+  .svc__cats dd {
+    margin: 0;
+  }
+  .svc__external {
+    margin-top: 0.75rem;
+  }
+  @media (max-width: 959px) {
+    .svc__grid {
+      align-items: start;
+    }
+    .svc__media,
+    .svc__section--flip .svc__media {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      margin-bottom: var(--space-m);
+    }
+    .svc__text,
+    .svc__section--flip .svc__text {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      max-width: 40rem;
+    }
+    .svc__media :global(.media) {
+      aspect-ratio: 3 / 2 !important;
+    }
+  }
+  @media (max-width: 599px) {
+    .svc__media :global(.media) {
+      aspect-ratio: 4 / 3 !important;
+    }
+    .svc__cats div {
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
+  }
+</style>

@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SectionNav from '../components/SectionNav.astro';
+import ServiceSections from '../components/ServiceSections.astro';
+import Img from '../components/Img.astro';
+import page from '../content/pages/joinery.json';
+---
+
+<Base title={page.seo.title} description={page.seo.description} ogImage={page.openingImage}>
+  <div class="has-section-nav">
+    <PageHeader title={page.title} intro={page.intro} />
+    <figure class="container plate">
+      <Img name={page.openingImage} priority ratio="21 / 9" focus="50% 45%" sizes="(min-width: 1700px) 1560px, 92vw" />
+    </figure>
+    <SectionNav items={page.sections.map((s) => ({ id: s.id, label: s.heading }))} label="Joinery sections" />
+    <ServiceSections sections={page.sections} />
+  </div>
+</Base>
+
+<style>
+  .plate {
+    margin-block: 0 var(--space-l);
+  }
+  @media (max-width: 767px) {
+    .plate :global(.media) {
+      aspect-ratio: 4 / 3 !important;
+    }
+  }
+</style>

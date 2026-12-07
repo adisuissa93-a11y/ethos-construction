@@ -1,0 +1,125 @@
+---
+/**
+ * Work: all twelve projects in the source's listing order. No filters: the source categories
+ * are location/value tags (one per project), not reliable types of work.
+ */
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import work from '../content/pages/work.json';
+import { getProject } from '../lib/content';
+import { inline } from '../lib/inline';
+
+const list = work.order.map((slug) => getProject(slug));
+// Editorial rhythm, repeated every four projects: wide, offset narrow, narrow, wide-offset.
+const layout = [
+  { ratio: '4 / 3', cls: 'w-a', sizes: '(min-width: 960px) 56vw, 100vw' },
+  { ratio: '4 / 5', cls: 'w-b', sizes: '(min-width: 960px) 32vw, 100vw' },
+  { ratio: '4 / 5', cls: 'w-c', sizes: '(min-width: 960px) 32vw, 100vw' },
+  { ratio: '3 / 2', cls: 'w-d', sizes: '(min-width: 960px) 48vw, 100vw' },
+];
+const focusFor: Record<string, string> = { 'victor-wharf': '50% 40%' };
+---
+
+<Base title={work.seo.title} description={work.seo.description} ogImage="Ethos-Construction-Clink-03.jpg">
+  <PageHeader title={work.title} intro={work.intro} />
+
+  <section class="section section--tight work" aria-label="Projects">
+    <div class="container">
+      <ol role="list" class="work__grid">
+        {
+          list.map((p, i) => {
+            const l = layout[i % layout.length];
+            return (
+              <li class:list={['work__item', l.cls]}>
+                <ProjectCard
+                  project={p}
+                  ratio={l.ratio}
+                  focus={focusFor[p.slug]}
+                  index={i + 1}
+                  headingLevel="h2"
+                  size={l.cls === 'w-a' ? 'large' : 'default'}
+                  sizes={l.sizes}
+                />
+              </li>
+            );
+          })
+        }
+      </ol>
+      <p class="work__outro" data-reveal set:html={inline(work.outro)} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .work__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    row-gap: var(--space-xl);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    align-items: start;
+  }
+  .w-a {
+    grid-column: 1 / span 7;
+  }
+  .w-b {
+    grid-column: 9 / span 4;
+    margin-top: clamp(4rem, 14vw, 14rem);
+  }
+  .w-c {
+    grid-column: 2 / span 4;
+  }
+  .w-d {
+    grid-column: 7 / span 6;
+    margin-top: clamp(3rem, 10vw, 10rem);
+  }
+  .work__outro {
+    max-width: 40rem;
+    margin: var(--space-xl) 0 0 auto;
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--line);
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.35;
+    color: var(--ink);
+  }
+  .work__outro :global(a) {
+    color: inherit;
+  }
+  @media (max-width: 959px) {
+    .work__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: var(--space-l);
+    }
+    .work__item {
+      grid-column: auto;
+      margin-top: 0;
+    }
+    .work__item:first-child {
+      grid-column: 1 / -1;
+    }
+    .work__item:nth-child(odd):not(:first-child) {
+      margin-top: var(--space-xl);
+    }
+  }
+  @media (max-width: 599px) {
+    .work__grid {
+      grid-template-columns: 1fr;
+    }
+    .work__item,
+    .work__item:nth-child(odd):not(:first-child) {
+      grid-column: 1 / -1;
+      margin-top: 0;
+    }
+    .work__item:nth-child(3n + 2) {
+      width: 86%;
+      justify-self: end;
+    }
+    .work__item:nth-child(3n) {
+      width: 86%;
+    }
+  }
+</style>

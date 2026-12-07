@@ -91,3 +91,5 @@ for (const form of document.querySelectorAll<HTMLFormElement>('[data-enquiry-for
     }
   });
 }
+
+export {};

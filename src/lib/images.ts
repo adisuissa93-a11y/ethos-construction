@@ -34,3 +34,28 @@ export function widthsFor(meta: ImageMetadata, max = 2400): number[] {
   out.push(limit);
   return out;
 }
+
+export interface ViewerImage {
+  src: string;
+  srcset: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+
+/** A large rendition for the image viewer (and the no-JS link target). */
+export async function viewerImage(name: string): Promise<ViewerImage> {
+  const { getImage } = await import('astro:assets');
+  const meta = getAsset(name);
+  const widths = widthsFor(meta, 2400).filter((w) => w >= 960);
+  const set = await getImage({ src: meta, widths, format: 'webp', quality: 80 });
+  const largest = widths[widths.length - 1];
+  const full = await getImage({ src: meta, width: Math.min(meta.width, 2000), format: 'webp', quality: 80 });
+  return {
+    src: full.src,
+    srcset: set.srcSet.attribute,
+    width: largest,
+    height: Math.round((meta.height / meta.width) * largest),
+    alt: altFor(name),
+  };
+}

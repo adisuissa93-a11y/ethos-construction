@@ -1,0 +1,58 @@
+---
+/**
+ * The source's project-page call to action ("Talk to us / About your project. / GET IN TOUCH"),
+ * set as a near-black band linking to the contact page.
+ */
+interface Props {
+  cta: string;
+}
+const { cta } = Astro.props;
+// "Talk to us About your project." → the source's two lines.
+const at = cta.indexOf(' About ');
+const first = at > 0 ? cta.slice(0, at) : cta;
+const second = at > 0 ? cta.slice(at + 1) : '';
+---
+
+<section class="band section--dark" aria-labelledby="band-title">
+  <div class="container band__inner">
+    <h2 id="band-title" class="band__title" data-reveal>
+      <span>{first}</span>
+      {second && ' '}
+      {second && <em>{second}</em>}
+    </h2>
+    <a class="button button--light band__button" href="/contact/" data-reveal style="--i:1">Get in touch</a>
+  </div>
+</section>
+
+<style>
+  .band {
+    padding-block: clamp(3.5rem, 2rem + 6vw, 8rem);
+  }
+  .band__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-l);
+  }
+  .band__title {
+    font-size: var(--step-4);
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+    color: var(--on-dark);
+  }
+  .band__title span,
+  .band__title em {
+    display: block;
+  }
+  .band__title em {
+    font-style: italic;
+    color: var(--on-dark-muted);
+    padding-left: 1.1em;
+  }
+  @media (max-width: 599px) {
+    .band__title em {
+      padding-left: 0;
+    }
+  }
+</style>

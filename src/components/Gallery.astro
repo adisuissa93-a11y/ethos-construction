@@ -1,0 +1,126 @@
+---
+/**
+ * Editorial photo sequence. Every image is shown uncropped at its own proportions; rhythm
+ * comes from varying the measure: a full plate, an offset pair, an inset plate, a reversed pair.
+ * Each image links to its large rendition (works without JavaScript) and, with JavaScript,
+ * opens the project's image viewer at that photograph.
+ */
+import Img from './Img.astro';
+import { viewerImage } from '../lib/images';
+
+interface Props {
+  images: string[];
+  /** Position of the first image within the project's viewer sequence. */
+  startIndex: number;
+  viewer: string;
+  start?: 'full' | 'pair';
+  label?: string;
+}
+
+const { images, startIndex, viewer, start = 'full', label } = Astro.props;
+type Kind = 'full' | 'pair' | 'inset' | 'pair-rev';
+const pattern: Kind[] = ['full', 'pair', 'inset', 'pair-rev'];
+let p = pattern.indexOf(start);
+const rows: { kind: Kind; items: { name: string; index: number }[] }[] = [];
+for (let i = 0; i < images.length; ) {
+  let kind = pattern[p % pattern.length];
+  const need = kind === 'pair' || kind === 'pair-rev' ? 2 : 1;
+  if (need === 2 && i + 1 >= images.length) kind = rows.at(-1)?.kind === 'inset' ? 'full' : 'inset';
+  const take = kind === 'pair' || kind === 'pair-rev' ? 2 : 1;
+  rows.push({ kind, items: images.slice(i, i + take).map((name, k) => ({ name, index: startIndex + i + k })) });
+  i += take;
+  p++;
+}
+const large = await Promise.all(images.map((n) => viewerImage(n)));
+const sizesFor = (kind: Kind, k: number) =>
+  kind === 'full'
+    ? '(min-width: 1700px) 1560px, 92vw'
+    : kind === 'inset'
+      ? '(min-width: 960px) 62vw, 92vw'
+      : (kind === 'pair' ? k === 0 : k === 1)
+        ? '(min-width: 960px) 54vw, 92vw'
+        : '(min-width: 960px) 30vw, 92vw';
+---
+
+<div class="gallery container" role="group" aria-label={label}>
+  {
+    rows.map((row) => (
+      <div class:list={['gallery__row', `gallery__row--${row.kind}`]}>
+        {row.items.map((item, k) => (
+          <a
+            class="gallery__item"
+            href={large[item.index - startIndex].src}
+            data-viewer-open={viewer}
+            data-viewer-index={item.index}
+            data-reveal
+            style={`--i:${k}`}
+          >
+            <Img name={item.name} sizes={sizesFor(row.kind, k)} zoom />
+            <span class="visually-hidden">(view larger)</span>
+          </a>
+        ))}
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .gallery {
+    display: grid;
+    gap: clamp(2rem, 1rem + 4vw, 6.5rem);
+  }
+  .gallery__row {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    align-items: start;
+  }
+  .gallery__item {
+    display: block;
+    cursor: zoom-in;
+    color: inherit;
+  }
+  .gallery__item:focus-visible {
+    outline-offset: 4px;
+  }
+  .gallery__row--full .gallery__item {
+    grid-column: 1 / -1;
+  }
+  .gallery__row--inset .gallery__item {
+    grid-column: 4 / span 8;
+  }
+  .gallery__row--pair .gallery__item:first-child {
+    grid-column: 1 / span 7;
+  }
+  .gallery__row--pair .gallery__item:last-child {
+    grid-column: 9 / span 4;
+    margin-top: clamp(3rem, 12vw, 12rem);
+  }
+  .gallery__row--pair-rev .gallery__item:first-child {
+    grid-column: 2 / span 4;
+    margin-top: clamp(3rem, 10vw, 10rem);
+  }
+  .gallery__row--pair-rev .gallery__item:last-child {
+    grid-column: 7 / span 6;
+  }
+  @media (max-width: 767px) {
+    .gallery {
+      gap: var(--space-m);
+    }
+    .gallery__row {
+      row-gap: var(--space-m);
+    }
+    .gallery__row .gallery__item {
+      grid-column: 1 / -1 !important;
+      margin-top: 0 !important;
+    }
+    .gallery__row--pair .gallery__item:last-child,
+    .gallery__row--pair-rev .gallery__item:first-child {
+      width: 78%;
+      justify-self: end;
+    }
+    .gallery__row--inset .gallery__item {
+      width: 88%;
+    }
+  }
+</style>

@@ -71,6 +71,9 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 16px); }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+/* Anchored sections clear the sticky header (and the section bar where there is one). */
+:target, [data-anchor] { scroll-margin-top: calc(var(--header-h) + 1.5rem); }
+@media (min-width: 960px) { .has-section-nav [data-anchor] { scroll-margin-top: calc(var(--header-h) + 5rem); } }
 body {
   margin: 0;
   background: var(--paper);

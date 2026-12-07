@@ -242,6 +242,12 @@ home = {
 }
 json.dump(home, open(f'{OUT}/pages/home.json', 'w', encoding='utf-8'), indent=2, ensure_ascii=False)
 
+def natural(source, display):
+    """Natural-case text for a label the source sets in capitals (shown in capitals by CSS)."""
+    assert display.upper() == source.upper(), (source, display)
+    return display
+
+
 about = {
     'seo': {'title': INV['about-us']['title'], 'description': INV['about-us']['meta']['description']},
     'title': 'About',
@@ -250,7 +256,8 @@ about = {
     'who': {
         'id': 'who-we-are', 'heading': T('about-us', 'Who we are', ['h3']),
         'body': [T('about-us', 'We are a third-generation construction business')],
-        'director': {'label': T('about-us', 'PRITESH LAD, DIRECTOR', ['h6']),
+        'director': {'label': natural(T('about-us', 'PRITESH LAD, DIRECTOR', ['h6']), 'Pritesh Lad, Director'),
+                     'sourceLabel': T('about-us', 'PRITESH LAD, DIRECTOR', ['h6']),
                      'body': [T('about-us', 'In 2009, Pritesh Lad established'), T('about-us', 'As a child, during holidays and weekends')]},
     },
     'values': {
@@ -305,7 +312,9 @@ joinery = {
          'image': img('Ethos-Construction-Harford-14.jpg')},
         {'id': 'installation', 'heading': T('joinery', 'Installation', ['h3']),
          'body': [T('joinery', 'Our installation teams are proactive'), T('joinery', 'Deliveries are undertaken')],
-         'externalLink': {'label': strip_md(re.sub(r'^\[(.*)\]\(.*\)$', r'\1', T('joinery', '[VISIT THE ST JAMES INTERIORS WEBSITE]'))),
+         'externalLink': {'label': natural(strip_md(re.sub(r'^\[(.*)\]\(.*\)$', r'\1', T('joinery', '[VISIT THE ST JAMES INTERIORS WEBSITE]'))),
+                                           'Visit the St James Interiors website'),
+                          'sourceLabel': strip_md(re.sub(r'^\[(.*)\]\(.*\)$', r'\1', T('joinery', '[VISIT THE ST JAMES INTERIORS WEBSITE]'))),
                           'href': 'https://www.stjamesinteriors.com/'},
          'image': img('Ethos-projects-6.jpg')},
     ],

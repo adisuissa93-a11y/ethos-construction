@@ -1,0 +1,41 @@
+# Redirects from the current WordPress site to this build (Netlify / Cloudflare Pages format).
+# Every page URL is preserved, so only WordPress-specific paths need mapping. See docs/redirects.md.
+
+# Portfolio categories: each source category tags exactly one project (verified on /work/),
+# so it redirects to that project. Anything else under the category path goes to Work.
+/portfolio-category/london-bridge/   /portfolio/victor-wharf/   301
+/portfolio-category/windsor-8m/   /portfolio/harford-manor/   301
+/portfolio-category/regents-park-1m/   /portfolio/kingstown-street/   301
+/portfolio-category/london-bridge-4-5m/   /portfolio/newspaper-house/   301
+/portfolio-category/waterloo-12-4m/   /portfolio/waterloo-road/   301
+/portfolio-category/ruislip-5-6m/   /portfolio/ruislip-library/   301
+/portfolio-category/harrow-6-6m/   /portfolio/preston-waye/   301
+/portfolio-category/muswell-hill-3-3m/   /portfolio/old-police-station/   301
+/portfolio-category/southwark-4-2m/   /portfolio/long-lane/   301
+/portfolio-category/westminster-8-7m/   /portfolio/regency-street/   301
+/portfolio-category/south-bank-3-8m/   /portfolio/lant-street/   301
+/portfolio-category/station-house-912k/   /portfolio/station-house/   301
+/portfolio-category/*   /work/   301
+/portfolio/             /work/   301
+
+# WordPress feeds, author and system paths
+/feed/                  /        301
+/comments/feed/         /        301
+/*/feed/                /:splat/ 301
+/author/*               /about-us/ 301
+/wp-login.php           /        301
+
+# Old sitemaps -> the new sitemap index
+/sitemap_index.xml      /sitemap-index.xml 301
+/sitemap.xml            /sitemap-index.xml 301
+/page-sitemap.xml       /sitemap-index.xml 301
+/portfolio-sitemap.xml  /sitemap-index.xml 301
+/portfolio-category-sitemap.xml /sitemap-index.xml 301
+/wp-sitemap.xml         /sitemap-index.xml 301
+
+# Common URL variants without a trailing slash
+/about-us               /about-us/     301
+/work                   /work/         301
+/construction           /construction/ 301
+/joinery                /joinery/      301
+/contact                /contact/      301

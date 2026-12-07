@@ -54,7 +54,8 @@
         "Deliveries are undertaken by our installation team working directly with our site and project managers."
       ],
       "externalLink": {
-        "label": "VISIT THE ST JAMES INTERIORS WEBSITE",
+        "label": "Visit the St James Interiors website",
+        "sourceLabel": "VISIT THE ST JAMES INTERIORS WEBSITE",
         "href": "https://www.stjamesinteriors.com/"
       },
       "image": "Ethos-projects-6.jpg"

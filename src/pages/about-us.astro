@@ -1,0 +1,306 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Img from '../components/Img.astro';
+import Rich from '../components/Rich.astro';
+import about from '../content/pages/about.json';
+import { inline } from '../lib/inline';
+
+const { images, who, values, ethos } = about;
+const [ethosFirst, ...ethosRest] = ethos.body;
+const explore = [
+  { label: 'Work', href: '/work/' },
+  { label: 'Construction', href: '/construction/' },
+  { label: 'Joinery', href: '/joinery/' },
+];
+---
+
+<Base title={about.seo.title} description={about.seo.description} ogImage={images.opening}>
+  <PageHeader title={about.title} intro={about.intro} />
+
+  <figure class="container about-plate">
+    <Img name={images.opening} priority sizes="(min-width: 1700px) 1560px, 92vw" />
+  </figure>
+
+  <!-- Who we are, and the family history in the director's words -->
+  <section class="section who" aria-labelledby={`${who.id}-title`} id={who.id} data-anchor>
+    <div class="container grid">
+      <h2 class="who__title" id={`${who.id}-title`} data-reveal>{who.heading}</h2>
+      <div class="who__body" data-reveal style="--i:1">
+        {who.body.map((p) => <p class="who__lead" set:html={inline(p)} />)}
+      </div>
+      <div class="director" data-reveal style="--i:2">
+        <h3 class="label director__label">{who.director.label}</h3>
+        <Rich paragraphs={who.director.body} />
+      </div>
+    </div>
+  </section>
+
+  <figure class="container about-inset about-inset--right">
+    <Img name={images.afterWho} sizes="(min-width: 960px) 62vw, 92vw" />
+  </figure>
+
+  <!-- Values -->
+  <section class="section section--dark values" aria-labelledby={`${values.id}-title`} id={values.id} data-anchor>
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2 id={`${values.id}-title`} class="values__title">{values.heading}</h2>
+      </div>
+      <ol role="list" class="values__list">
+        {
+          values.items.map((v, i) => (
+            <li class="value" data-reveal style={`--i:${i}`}>
+              <p class="value__num num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+              <h3 class="value__name">{v.name}</h3>
+              <Rich paragraphs={v.body} />
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <figure class="about-wide">
+    <Img name={images.afterValues} sizes="100vw" ratio="21 / 9" focus="50% 55%" parallax />
+  </figure>
+
+  <!-- Ethos -->
+  <section class="section ethos" aria-labelledby={`${ethos.id}-title`} id={ethos.id} data-anchor>
+    <div class="container grid">
+      <h2 id={`${ethos.id}-title`} class="ethos__title" data-reveal>{ethos.heading}</h2>
+      <div class="ethos__body">
+        <p class="ethos__standfirst" data-reveal set:html={inline(ethosFirst)} />
+        <div class="prose ethos__rest" data-reveal style="--i:1">
+          {ethosRest.map((p) => <p set:html={inline(p)} />)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <figure class="container about-inset about-inset--left">
+    <Img name={images.closing} sizes="(min-width: 960px) 62vw, 92vw" />
+  </figure>
+
+  <nav class="section explore" aria-label="Explore">
+    <div class="container">
+      <p class="label explore__label" aria-hidden="true">Explore</p>
+      <ul role="list" class="explore__list">
+        {
+          explore.map((x, i) => (
+            <li data-reveal style={`--i:${i}`}>
+              <a href={x.href} class="explore__link">
+                <span class="explore__num num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span class="explore__text">{x.label}</span>
+                <span class="explore__arrow" aria-hidden="true" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </nav>
+</Base>
+
+<style>
+  .about-plate {
+    margin-block: 0;
+  }
+  .about-inset {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    margin-block: 0 var(--space-xl);
+  }
+  .about-inset > :global(.media) {
+    grid-column: 5 / span 8;
+  }
+  .about-inset--left > :global(.media) {
+    grid-column: 1 / span 8;
+  }
+  .about-wide {
+    margin: 0;
+  }
+
+  /* Who we are */
+  .who__title,
+  .ethos__title {
+    grid-column: 1 / span 4;
+    font-size: var(--step-4);
+    line-height: 1;
+    color: var(--ink);
+    align-self: start;
+  }
+  .who__body {
+    grid-column: 6 / span 7;
+  }
+  .who__lead {
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.35;
+    color: var(--ink);
+    max-width: 40rem;
+    text-wrap: pretty;
+  }
+  .director {
+    grid-column: 6 / span 6;
+    margin-top: var(--space-l);
+    display: grid;
+    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+    gap: var(--col-gap);
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--line);
+  }
+  .director__label {
+    color: var(--ink);
+    line-height: 1.6;
+  }
+
+  /* Values */
+  .values__title {
+    font-size: var(--step-4);
+    line-height: 1;
+  }
+  .values__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--col-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .value {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--on-dark-line);
+  }
+  .value:nth-child(2) {
+    margin-top: var(--space-l);
+  }
+  .value:nth-child(3) {
+    margin-top: calc(var(--space-l) * 2);
+  }
+  .value__num {
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--on-dark-muted);
+  }
+  .value__name {
+    font-size: var(--step-3);
+    color: var(--on-dark);
+  }
+
+  /* Ethos */
+  .ethos__body {
+    grid-column: 6 / span 7;
+    display: grid;
+    gap: var(--space-m);
+  }
+  .ethos__standfirst {
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.35;
+    color: var(--ink);
+    max-width: 40rem;
+  }
+
+  /* Explore */
+  .explore {
+    padding-top: 0;
+  }
+  .explore__label {
+    padding-bottom: var(--space-s);
+  }
+  .explore__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--ink);
+  }
+  .explore__link {
+    display: grid;
+    grid-template-columns: 4rem 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding-block: clamp(1rem, 0.6rem + 1.4vw, 1.9rem);
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .explore__num {
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+  .explore__text {
+    font-family: var(--font-serif);
+    font-size: var(--step-3);
+    line-height: 1.1;
+    transition: transform var(--dur-ui) var(--ease);
+  }
+  .explore__arrow {
+    width: 2.6rem;
+    height: 1px;
+    background: currentColor;
+    position: relative;
+    transition: transform var(--dur-fast) var(--ease);
+  }
+  .explore__arrow::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: -4px;
+    width: 9px;
+    height: 9px;
+    border-top: 1px solid currentColor;
+    border-right: 1px solid currentColor;
+    transform: rotate(45deg);
+  }
+  .explore__link:hover .explore__text {
+    transform: translateX(0.5rem);
+  }
+  .explore__link:hover .explore__arrow {
+    transform: translateX(4px);
+  }
+
+  @media (max-width: 1099px) {
+    .who__title,
+    .ethos__title {
+      grid-column: 1 / -1;
+      margin-bottom: var(--space-m);
+    }
+    .who__body,
+    .director,
+    .ethos__body {
+      grid-column: 2 / -1;
+    }
+  }
+  @media (max-width: 767px) {
+    .who__body,
+    .director,
+    .ethos__body {
+      grid-column: 1 / -1;
+    }
+    .director {
+      grid-template-columns: 1fr;
+      gap: var(--space-s);
+    }
+    .about-inset > :global(.media),
+    .about-inset--left > :global(.media) {
+      grid-column: 1 / -1;
+    }
+    .values__list {
+      grid-template-columns: 1fr;
+      gap: var(--space-l);
+    }
+    .value:nth-child(n) {
+      margin-top: 0;
+    }
+    .about-wide :global(.media) {
+      aspect-ratio: 4 / 3 !important;
+    }
+  }
+</style>

@@ -1,0 +1,153 @@
+---
+/**
+ * Cookie, disclaimer and privacy policies, migrated word for word from the source pages.
+ * Bold-only source paragraphs became headings and bullet runs became lists; nothing else changed.
+ */
+import Base from '../layouts/Base.astro';
+import { policies } from '../lib/content';
+import { inline } from '../lib/inline';
+import site from '../content/site.json';
+import type { Policy } from '../lib/types';
+
+export function getStaticPaths() {
+  return policies.map((p) => ({ params: { policy: p.slug }, props: { policy: p } }));
+}
+interface Props {
+  policy: Policy;
+}
+const { policy } = Astro.props;
+const preview = import.meta.env.PUBLIC_INDEXING !== 'true';
+---
+
+<Base title={policy.seo.title} description={policy.seo.description}>
+  <article class="policy">
+    <header class="container policy__head">
+      <p class="label hero-in" style="--i:0">Policies</p>
+      <h1 class="policy__title hero-in" style="--i:1">{policy.title}</h1>
+      <nav class="policy__nav hero-in" aria-label="Policies" style="--i:2">
+        <ul role="list">
+          {
+            site.policyLinks.map((l) => (
+              <li>
+                <a href={l.href} aria-current={l.href === `/${policy.slug}/` ? 'page' : undefined}>
+                  {l.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </header>
+    <div class="container policy__grid">
+      {
+        preview && (
+          <aside class="policy__note" aria-label="Preview note">
+            <p>
+              <strong>Preview note.</strong> This text is reproduced unchanged from the current website for review. This preview sets no cookies and
+              loads no analytics, and its forms are not connected, so any statements about cookies, analytics, consent or form handling need to be
+              checked before launch.
+            </p>
+          </aside>
+        )
+      }
+      <div class="prose policy__body">
+        {
+          policy.blocks.map((b) =>
+            b.type === 'heading' ? (
+              <h2 set:html={inline(b.text ?? '')} />
+            ) : b.type === 'list' ? (
+              <ul>
+                {(b.items ?? []).map((item) => (
+                  <li set:html={inline(item)} />
+                ))}
+              </ul>
+            ) : (
+              <p set:html={inline(b.text ?? '')} />
+            ),
+          )
+        }
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .policy__head {
+    display: grid;
+    gap: 1.25rem;
+    padding-top: clamp(2.5rem, 1.5rem + 4vw, 6rem);
+    padding-bottom: var(--space-l);
+    border-bottom: 1px solid var(--line);
+  }
+  .policy__title {
+    font-size: var(--step-4);
+    line-height: 1;
+    color: var(--ink);
+  }
+  .policy__nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .policy__nav a {
+    display: inline-block;
+    padding-block: 0.6rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .policy__nav a:hover,
+  .policy__nav a[aria-current] {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 0.4em;
+  }
+  .policy__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    row-gap: var(--space-l);
+    padding-block: var(--space-l) var(--space-xl);
+    align-items: start;
+  }
+  .policy__note {
+    grid-column: 1 / span 3;
+    padding: 1rem 0 0;
+    border-top: 1px solid var(--ink);
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  .policy__note strong {
+    color: var(--ink);
+  }
+  .policy__body {
+    grid-column: 5 / span 7;
+    max-width: 42rem;
+  }
+  .policy__body h2 {
+    font-size: var(--step-2);
+    color: var(--ink);
+    margin-top: 2.2em;
+  }
+  .policy__body ul {
+    padding-left: 1.2em;
+  }
+  .policy__body li + li {
+    margin-top: 0.4em;
+  }
+  .policy__body :global(a) {
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 959px) {
+    .policy__note,
+    .policy__body {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
