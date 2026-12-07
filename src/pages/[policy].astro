@@ -4,6 +4,7 @@
  * Bold-only source paragraphs became headings and bullet runs became lists; nothing else changed.
  */
 import Base from '../layouts/Base.astro';
+import PageOpening from '../components/PageOpening.astro';
 import { policies } from '../lib/content';
 import { inline } from '../lib/inline';
 import site from '../content/site.json';
@@ -21,10 +22,8 @@ const preview = import.meta.env.PUBLIC_INDEXING !== 'true';
 
 <Base title={policy.seo.title} description={policy.seo.description}>
   <article class="policy">
-    <header class="container policy__head">
-      <p class="label hero-in" style="--i:0">Policies</p>
-      <h1 class="policy__title hero-in" style="--i:1">{policy.title}</h1>
-      <nav class="policy__nav hero-in" aria-label="Policies" style="--i:2">
+    <PageOpening title={policy.title} eyebrow="Policies">
+      <nav class="policy__nav" aria-label="Policies" slot="aside" data-reveal style="--i:2">
         <ul role="list">
           {
             site.policyLinks.map((l) => (
@@ -37,7 +36,7 @@ const preview = import.meta.env.PUBLIC_INDEXING !== 'true';
           }
         </ul>
       </nav>
-    </header>
+    </PageOpening>
     <div class="container policy__grid">
       {
         preview && (
@@ -72,18 +71,6 @@ const preview = import.meta.env.PUBLIC_INDEXING !== 'true';
 </Base>
 
 <style>
-  .policy__head {
-    display: grid;
-    gap: 1.25rem;
-    padding-top: clamp(2.5rem, 1.5rem + 4vw, 6rem);
-    padding-bottom: var(--space-l);
-    border-bottom: 1px solid var(--line);
-  }
-  .policy__title {
-    font-size: var(--step-4);
-    line-height: 1;
-    color: var(--ink);
-  }
   .policy__nav ul {
     display: flex;
     flex-wrap: wrap;
@@ -99,12 +86,12 @@ const preview = import.meta.env.PUBLIC_INDEXING !== 'true';
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--muted);
+    color: var(--on-dark-muted);
     text-decoration: none;
   }
   .policy__nav a:hover,
   .policy__nav a[aria-current] {
-    color: var(--ink);
+    color: var(--on-dark);
     text-decoration: underline;
     text-underline-offset: 0.4em;
   }
@@ -113,7 +100,7 @@ const preview = import.meta.env.PUBLIC_INDEXING !== 'true';
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: var(--col-gap);
     row-gap: var(--space-l);
-    padding-block: var(--space-l) var(--space-xl);
+    padding-block: clamp(3rem, 2rem + 4vw, 6rem) var(--space-xl);
     align-items: start;
   }
   .policy__note {

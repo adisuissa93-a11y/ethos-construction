@@ -666,7 +666,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     z-index: 14;
     left: var(--gutter);
     bottom: 6vh;
-    width: min(50vw, 820px);
+    width: calc(39vw - var(--gutter) - 2.5rem); /* the column left of the photograph: titles wrap, never overlap it */
     gap: 0.75rem;
     visibility: hidden;
     transition: visibility 0s linear 420ms;
@@ -676,7 +676,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     transition-delay: 0s;
   }
   :global(.is-stage) .sc-title {
-    font-size: min(var(--display-l), 12.5vh);
+    font-size: min(var(--display-l), 12.5vh, 6.4vw);
     text-shadow: 0 2px 40px rgba(9, 9, 9, 0.35);
   }
   :global(.is-stage) .sc-mask {

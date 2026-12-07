@@ -3,6 +3,11 @@
  * Project case study. Every word comes from the project's source page (via its content file);
  * headings appear only where the source has them. All of a project's photographs appear on
  * the page and in the viewer.
+ *
+ * Composition: an immersive photographic opening (the destination of the image transition
+ * from cards), the story on white, the first photographs, then a dark chapter for the
+ * source's sections and the remaining photographs, the testimonial, the project team, the
+ * source's call to action and a full-bleed passage to the next project.
  */
 import Base from '../../layouts/Base.astro';
 import Img from '../../components/Img.astro';
@@ -10,10 +15,9 @@ import Gallery from '../../components/Gallery.astro';
 import Viewer from '../../components/Viewer.astro';
 import Quote from '../../components/Quote.astro';
 import EnquiryBand from '../../components/EnquiryBand.astro';
-import ProjectCard from '../../components/ProjectCard.astro';
 import Rich from '../../components/Rich.astro';
 import { inline } from '../../lib/inline';
-import { displayValue, projectImages, projects, relatedProjects, splitHeading, taglineIsLabel } from '../../lib/content';
+import { displayValue, projectImages, projects, splitHeading, taglineIsLabel } from '../../lib/content';
 import type { Project } from '../../lib/types';
 import { viewerImage } from '../../lib/images';
 
@@ -33,7 +37,11 @@ const g2 = p.galleries.slice(1).flat().filter((n) => n !== p.hero && !g1.include
 const architect = p.credits.find((c) => /^architect$/i.test(c.role));
 const viewerId = `viewer-${p.slug}`;
 const position = projects.findIndex((x) => x.slug === p.slug) + 1;
-const related = relatedProjects(p, 3);
+const pad = (n: number) => String(n).padStart(2, '0');
+const next = projects[position % projects.length];
+const prev = projects[(position - 2 + projects.length) % projects.length];
+const nextName = splitHeading(next).name;
+const prevName = splitHeading(prev).name;
 const smallTagline = taglineIsLabel(p);
 // The source's "VALUE £8M" line, shown as a labelled value in the project team list.
 const valueLine = p.value ? p.value.replace(/^value\s+/i, '') : null;
@@ -54,87 +62,99 @@ if (rest.length !== g1.length + g2.length) throw new Error(`Image accounting fai
   ]}
 >
   <article class="project">
-    <header class="container p-head">
-      <nav class="crumbs hero-in" aria-label="Breadcrumb" style="--i:0">
-        <ol role="list">
-          <li><a href="/work/">Work</a></li>
-          <li><span aria-current="page">{name}</span></li>
-        </ol>
-        <span class="crumbs__pos num" aria-hidden="true">{String(position).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
-      </nav>
-      <h1 class="p-head__title hero-in" style="--i:1">
-        <span class="p-head__name">{name}</span><span class="visually-hidden">, </span>
-        {place && <span class="p-head__place">{place}</span>}
-      </h1>
-      <dl class="p-head__facts hero-in" style="--i:2">
-        <div>
-          <dt>Value</dt>
-          <dd class="num">{displayValue(p)}</dd>
-        </div>
-        {
-          architect && (
+    <!-- ======================================================== opening -->
+    <header class="p-open on-dark" data-opening>
+      <a class="p-open__photo" href={heroLarge} data-viewer-open={viewerId} data-viewer-index="0" tabindex="-1" aria-hidden="true">
+        <Img name={p.hero} priority focus={p.heroFocus} sizes="100vw" class="p-open__media" vtSelf />
+      </a>
+      <div class="p-open__shade" aria-hidden="true"></div>
+      <div class="container p-open__content">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol role="list">
+            <li><a href="/work/">Work</a></li>
+            <li><span aria-current="page">{name}</span></li>
+          </ol>
+          <span class="crumbs__pos num" aria-hidden="true">{pad(position)} / {pad(projects.length)}</span>
+        </nav>
+        <h1 class="p-open__title" data-lines>
+          <span class="p-open__name">{name}</span><span class="visually-hidden">, </span>
+          {place && <span class="p-open__place">{place}</span>}
+        </h1>
+        <div class="p-open__foot" data-reveal style="--i:2">
+          <dl class="p-open__facts">
             <div>
-              <dt>{architect.role}</dt>
-              <dd>{architect.name}</dd>
+              <dt>Value</dt>
+              <dd class="num">{displayValue(p)}</dd>
             </div>
-          )
-        }
-      </dl>
+            {
+              architect && (
+                <div>
+                  <dt>{architect.role}</dt>
+                  <dd>{architect.name}</dd>
+                </div>
+              )
+            }
+          </dl>
+          {
+            all.length > 1 && (
+              <a class="arrow-link p-open__all" href={heroLarge} data-viewer-open={viewerId} data-viewer-index="0">
+                View all images ({all.length}) <span class="arrow" aria-hidden="true" />
+              </a>
+            )
+          }
+        </div>
+      </div>
     </header>
 
-    <figure class="p-hero">
-      <a class="p-hero__link" href={heroLarge} data-viewer-open={viewerId} data-viewer-index="0" tabindex="-1" aria-hidden="true">
-        <Img name={p.hero} priority focus={p.heroFocus} ratio="16 / 9" sizes="100vw" class="p-hero__media" />
-      </a>
-      {
-        all.length > 1 && (
-          <figcaption class="container p-hero__bar">
-            <a class="arrow-link" href={heroLarge} data-viewer-open={viewerId} data-viewer-index="0">
-              View all images ({all.length}) <span class="arrow" aria-hidden="true" />
-            </a>
-          </figcaption>
-        )
-      }
-    </figure>
-
-    <section class="section p-info" aria-labelledby="project-info">
-      <div class="container grid">
-        <p class="label p-info__label" data-reveal>Project info</p>
-        <div class="p-info__body">
-          <h2 id="project-info" class:list={['p-info__tagline', { 'p-info__tagline--label': smallTagline }]} data-reveal>{p.tagline}</h2>
-          <div class="prose p-info__intro">
-            {p.intro.map((para, i) => <p class:list={{ lead: i === 0 }} data-reveal style={`--i:${i + 1}`} set:html={inline(para)} />)}
-          </div>
+    <!-- ======================================================== story -->
+    <section class="section p-story" aria-labelledby="project-info">
+      <div class="container p-story__grid">
+        <p class="label p-story__label"><span class="p-story__rule" data-rule aria-hidden="true"></span>Project info</p>
+        <h2 id="project-info" class:list={['p-story__tagline', { 'p-story__tagline--label': smallTagline }]} data-lines={smallTagline ? undefined : ''} data-reveal={smallTagline ? '' : undefined}>{p.tagline}</h2>
+        <div class="p-story__intro">
+          {p.intro.map((para, i) => <p class:list={{ lead: i === 0 }} data-reveal style={`--i:${i + 1}`} set:html={inline(para)} />)}
         </div>
       </div>
     </section>
 
     {g1.length > 0 && <Gallery images={g1} startIndex={1} viewer={viewerId} start="pair" label={`${name}: photographs`} />}
 
+    <!-- ======================================================== the dark chapter -->
     {
-      p.sections.length > 0 && (
-        <section class="section p-sections" aria-label={`${name}: about the project`}>
-          <div class="container">
-            {p.sections.map((s, i) => (
-              <div class="p-section grid" data-reveal>
-                <p class="p-section__num num label label--muted" aria-hidden="true">
-                  {String(i + 1).padStart(2, '0')}
-                </p>
-                <h2 class="p-section__title">{s.heading}</h2>
-                <Rich paragraphs={s.body} class="p-section__body" />
+      (p.sections.length > 0 || g2.length > 0) && (
+        <div class="p-chapter section--dark on-dark">
+          {p.sections.length > 0 && (
+            <section class="p-sections" aria-label={`${name}: about the project`}>
+              <div class="container">
+                {p.sections.map((s, i) => (
+                  <div class="p-section">
+                    <p class="p-section__num num" aria-hidden="true">
+                      {pad(i + 1)}
+                      <span class="p-section__rule" data-rule />
+                    </p>
+                    {s.heading && (
+                      <h2 class="p-section__title" data-lines>
+                        {s.heading}
+                      </h2>
+                    )}
+                    <div class="p-section__body" data-reveal style="--i:1">
+                      <Rich paragraphs={s.body} />
+                    </div>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </section>
+            </section>
+          )}
+          {g2.length > 0 && <Gallery images={g2} startIndex={1 + g1.length} viewer={viewerId} start="full" label={`${name}: more photographs`} tone="dark" />}
+        </div>
       )
     }
-
-    {g2.length > 0 && <Gallery images={g2} startIndex={1 + g1.length} viewer={viewerId} start="full" label={`${name}: more photographs`} />}
 
     {
       p.testimonial && (
         <section class="section p-quote" aria-label="Testimonial">
-          <div class="container grid">
+          <div class="container p-quote__grid">
+            <span class="p-quote__mark" aria-hidden="true">“</span>
             <div class="p-quote__inner">
               <Quote quote={p.testimonial.quote} name={p.testimonial.name} title={p.testimonial.title} />
             </div>
@@ -145,14 +165,15 @@ if (rest.length !== g1.length + g2.length) throw new Error(`Image accounting fai
 
     {
       (p.credits.length > 0 || valueLine) && (
-        <section class="section section--tight p-team" aria-labelledby="project-team">
-          <div class="container grid">
-            <h2 id="project-team" class="label p-team__label" data-reveal>
+        <section class="section p-team" aria-labelledby="project-team">
+          <div class="container p-team__grid">
+            <h2 id="project-team" class="label p-team__label">
+              <span class="p-story__rule" data-rule aria-hidden="true" />
               Project team
             </h2>
-            <dl class="p-team__list" data-reveal style="--i:1">
-              {p.credits.map((c) => (
-                <div>
+            <dl class="p-team__list">
+              {p.credits.map((c, i) => (
+                <div data-reveal style={`--i:${i % 4}`}>
                   <dt>{c.role}</dt>
                   <dd>
                     {c.href ? (
@@ -167,7 +188,7 @@ if (rest.length !== g1.length + g2.length) throw new Error(`Image accounting fai
                 </div>
               ))}
               {valueLine && (
-                <div class="p-team__value">
+                <div class="p-team__value" data-reveal style={`--i:${p.credits.length % 4}`}>
                   <dt>Value</dt>
                   <dd class="num">{valueLine}</dd>
                 </div>
@@ -181,34 +202,70 @@ if (rest.length !== g1.length + g2.length) throw new Error(`Image accounting fai
 
   {p.cta && <EnquiryBand cta={p.cta} />}
 
-  <section class="section related" aria-labelledby="related-title">
-    <div class="container">
-      <div class="section-head" data-reveal>
-        <h2 id="related-title" class="label">More projects</h2>
-        <a class="arrow-link" href="/work/">All {projects.length} projects <span class="arrow" aria-hidden="true"></span></a>
-      </div>
-      <div class="related__grid">
-        {related.map((r) => <ProjectCard project={r} ratio="4 / 3" sizes="(min-width: 960px) 30vw, (min-width: 600px) 45vw, 100vw" />)}
-      </div>
+  <!-- ======================================================== next project -->
+  <nav class="p-next on-dark" aria-labelledby="next-label">
+    <a class="p-next__link" href={`/portfolio/${next.slug}/`}>
+      <Img name={next.hero} focus={next.heroFocus} sizes="100vw" class="p-next__media" aperture vtProject={`/portfolio/${next.slug}/`} />
+      <span class="p-next__shade" aria-hidden="true"></span>
+      <span class="container p-next__text">
+        <span class="label p-next__label" id="next-label">Next project <span class="num">{pad(position % projects.length + 1)} / {pad(projects.length)}</span></span>
+        <span class="p-next__name">{nextName}</span>
+        <span class="p-next__meta">
+          {next.card.location} <span class="num">{next.card.value}</span>
+        </span>
+        <span class="arrow-link p-next__go">View project <span class="arrow" aria-hidden="true"></span></span>
+      </span>
+    </a>
+    <div class="container p-next__bar">
+      <a class="arrow-link arrow-link--back" href={`/portfolio/${prev.slug}/`}>
+        <span class="arrow" aria-hidden="true"></span> Previous: {prevName}
+      </a>
+      <a class="arrow-link" href="/work/">All {projects.length} projects <span class="arrow" aria-hidden="true"></span></a>
     </div>
-  </section>
+  </nav>
 
   <Viewer id={viewerId} images={all} title={name} />
 </Base>
 
 <style>
-  /* ------------------------------------------------ header */
-  .p-head {
+  /* ================================================================ opening */
+  .p-open {
+    position: relative;
+    height: clamp(560px, 100svh, 1300px);
+    overflow: hidden;
+    background: var(--ink);
+    color: var(--on-dark);
+  }
+  .p-open__photo {
+    position: absolute;
+    inset: 0;
+    cursor: zoom-in;
+  }
+  .p-open :global(.p-open__media) {
+    position: absolute;
+    inset: 0;
+  }
+  .p-open__shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(to bottom, rgba(9, 9, 9, 0.55) 0%, rgba(9, 9, 9, 0) 22%),
+      linear-gradient(to top, rgba(9, 9, 9, 0.86) 0%, rgba(9, 9, 9, 0.5) 30%, rgba(9, 9, 9, 0) 58%);
+  }
+  .p-open__content {
+    position: relative;
+    height: 100%;
     display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--col-gap);
-    row-gap: clamp(1.5rem, 1rem + 2vw, 2.75rem);
-    align-items: end;
-    padding-top: clamp(1.75rem, 1rem + 2.5vw, 3.5rem);
-    padding-bottom: clamp(1.75rem, 1rem + 2.5vw, 3.25rem);
+    grid-template-rows: auto 1fr auto;
+    padding-top: calc(var(--header-h) + clamp(1rem, 2vh, 2rem));
+    padding-bottom: clamp(1.5rem, 4vh, 3rem);
+    pointer-events: none;
+  }
+  .p-open__content > * {
+    pointer-events: auto;
   }
   .crumbs {
-    grid-column: 1 / -1;
     display: flex;
     justify-content: space-between;
     gap: 1rem;
@@ -216,7 +273,7 @@ if (rest.length !== g1.length + g2.length) throw new Error(`Image accounting fai
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--muted);
+    color: var(--on-dark-muted);
   }
   .crumbs ol {
     display: flex;
@@ -228,13 +285,13 @@ if (rest.length !== g1.length + g2.length) throw new Error(`Image accounting fai
   .crumbs li + li::before {
     content: '/';
     margin: 0 0.75em;
-    color: var(--line-strong);
+    opacity: 0.6;
   }
   .crumbs a {
     display: inline-block;
     padding-block: 0.45rem;
     margin-block: -0.45rem;
-    color: var(--ink);
+    color: var(--on-dark);
     text-decoration: none;
   }
   .crumbs a:hover {
@@ -244,208 +301,361 @@ if (rest.length !== g1.length + g2.length) throw new Error(`Image accounting fai
   .crumbs__pos {
     letter-spacing: 0.08em;
   }
-  .p-head__title {
-    grid-column: 1 / span 9;
+  .p-open__title {
+    align-self: end;
     display: grid;
-    gap: 0.35em;
-    color: var(--ink);
+    gap: 0.3em;
+    max-width: 13em;
+    padding-bottom: clamp(1.25rem, 3vh, 2.25rem);
+    color: var(--on-dark);
+    text-shadow: 0 2px 40px rgba(9, 9, 9, 0.3);
   }
-  .p-head__name {
-    font-size: var(--step-5);
-    line-height: 0.98;
-    letter-spacing: -0.022em;
+  .p-open__name {
+    font-size: var(--display-xl);
+    line-height: 0.96;
+    letter-spacing: -0.025em;
   }
-  .p-head__place {
-    font-family: var(--font-sans);
-    font-size: var(--step-1);
-    letter-spacing: 0.01em;
-    color: var(--muted);
+  .p-open__place {
+    font-size: var(--step-2);
+    line-height: 1.2;
+    font-style: italic;
+    color: rgba(244, 244, 244, 0.86);
   }
-  .p-head__facts {
-    grid-column: 10 / span 3;
-    display: grid;
-    gap: 0.9rem;
+  .p-open__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.25rem 3rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+  }
+  .p-open__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 3.5rem;
     margin: 0;
-    padding-bottom: 0.3rem;
   }
-  .p-head__facts div {
+  .p-open__facts div {
     display: grid;
-    gap: 0.15rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--line);
+    gap: 0.2rem;
   }
-  .p-head__facts dt,
+  .p-open__facts dt,
   .p-team__list dt {
     font-size: var(--step--1);
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--muted);
   }
-  .p-head__facts dd,
-  .p-team__list dd {
+  .p-open__facts dt {
+    color: var(--on-dark-muted);
+  }
+  .p-open__facts dd {
     margin: 0;
-    color: var(--ink);
+    font-size: 1.05rem;
+    color: var(--on-dark);
   }
 
-  /* ------------------------------------------------ hero */
-  .p-hero {
-    margin: 0;
-  }
-  .p-hero__link {
-    display: block;
-    cursor: zoom-in;
-  }
-  .p-hero :global(.p-hero__media) {
-    max-height: calc(100svh - var(--header-h) - 3rem);
-    min-height: 320px;
-    aspect-ratio: auto !important;
-    height: min(56.25vw, calc(100svh - var(--header-h) - 3rem));
-  }
-  .p-hero__bar {
-    display: flex;
-    justify-content: flex-end;
-    padding-top: 0.9rem;
-  }
-
-  /* ------------------------------------------------ project info */
-  .p-info__label {
-    grid-column: 1 / span 3;
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--ink);
-    align-self: start;
-  }
-  .p-info__body {
-    grid-column: 5 / span 7;
+  /* ================================================================ story */
+  .p-story__grid {
     display: grid;
-    gap: var(--space-m);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    row-gap: var(--space-l);
   }
-  .p-info__tagline {
-    font-size: var(--step-3);
+  .p-story__label {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .p-story__rule {
+    display: inline-block;
+    width: 3rem;
+    height: 1px;
+    background: currentColor;
+    transform-origin: left center;
+  }
+  .p-story__tagline {
+    grid-column: 1 / span 9;
+    font-size: var(--step-4);
+    line-height: 1.02;
+    letter-spacing: -0.018em;
     color: var(--ink);
+    text-wrap: balance;
   }
-  .p-info__tagline--label {
+  .p-story__tagline--label {
     font-family: var(--font-sans);
     font-size: var(--step-1);
     font-weight: 600;
-    letter-spacing: 0.02em;
-    color: var(--heading);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 1.4;
   }
-  .p-info__intro {
-    max-width: 40rem;
-  }
-
-  /* ------------------------------------------------ sections */
-  .p-sections .container {
+  .p-story__intro {
+    grid-column: 6 / span 7;
     display: grid;
+    gap: var(--space-s);
+    max-width: 44rem;
   }
-  .p-section {
-    padding-block: var(--space-l);
-    border-top: 1px solid var(--line);
-    align-items: start;
+  .p-story__intro :global(p) {
+    color: var(--body);
+    font-size: 1.0625rem;
+    line-height: 1.7;
   }
-  .p-section:last-child {
-    border-bottom: 1px solid var(--line);
-  }
-  .p-section__num {
-    grid-column: 1 / span 1;
-    padding-top: 0.55rem;
-  }
-  .p-section__title {
-    grid-column: 2 / span 4;
-    font-size: var(--step-2);
+  .p-story__intro :global(p.lead) {
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    line-height: 1.5;
     color: var(--ink);
   }
-  .p-section :global(.p-section__body) {
-    grid-column: 7 / span 6;
+
+  /* ================================================================ the dark chapter */
+  .p-chapter {
+    padding-block: clamp(4.5rem, 3rem + 7vw, 10rem);
+    margin-top: clamp(4.5rem, 3rem + 7vw, 10rem);
+    display: grid;
+    gap: clamp(4rem, 2.5rem + 6vw, 9rem);
+  }
+  .p-sections .container {
+    display: grid;
+    gap: clamp(3.5rem, 2rem + 5vw, 7rem);
+  }
+  .p-section {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    row-gap: var(--space-m);
+    align-items: start;
+  }
+  .p-section__num {
+    grid-column: 1 / span 2;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 0.9rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--on-dark-muted);
+  }
+  .p-section__rule {
+    flex: 1;
+    max-width: 4rem;
+    height: 1px;
+    background: var(--on-dark-line);
+    transform-origin: left center;
+  }
+  .p-section__title {
+    grid-column: 3 / span 5;
+    font-size: var(--step-3);
+    line-height: 1.06;
+    letter-spacing: -0.012em;
+    color: var(--on-dark);
+    text-wrap: balance;
+  }
+  .p-section__body {
+    grid-column: 8 / span 5;
+    padding-top: 0.6rem;
+  }
+  .p-section__body :global(p) {
+    color: var(--on-dark-muted);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+  .p-section__body :global(p + p) {
+    margin-top: var(--space-s);
+  }
+  .p-section__body :global(a) {
+    color: var(--on-dark);
+  }
+  /* A section without a heading: its words take the heading's place. */
+  .p-section__num + .p-section__body {
+    grid-column: 3 / span 8;
+    padding-top: 0;
   }
 
-  /* ------------------------------------------------ testimonial + team */
+  /* ================================================================ testimonial */
+  .p-quote {
+    background: var(--paper-2);
+  }
+  .p-quote__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+  }
+  .p-quote__mark {
+    grid-column: 1 / span 2;
+    font-family: var(--font-serif);
+    font-size: clamp(6rem, 4rem + 8vw, 13rem);
+    line-height: 0.8;
+    color: rgba(9, 9, 9, 0.12);
+  }
   .p-quote__inner {
-    grid-column: 2 / span 9;
+    grid-column: 3 / span 9;
+  }
+
+  /* ================================================================ team */
+  .p-team__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    row-gap: var(--space-m);
   }
   .p-team__label {
-    grid-column: 1 / span 3;
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--ink);
+    grid-column: 1 / span 4;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
     align-self: start;
+    padding-top: 1.35rem;
   }
   .p-team__list {
     grid-column: 5 / span 8;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 var(--col-gap);
+    column-gap: var(--col-gap);
     margin: 0;
   }
   .p-team__list div {
     display: grid;
-    gap: 0.2rem;
-    padding-block: 0.9rem;
+    gap: 0.45rem;
+    padding-block: 1.35rem;
     border-top: 1px solid var(--line);
   }
-
-  /* ------------------------------------------------ related */
-  .related__grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--col-gap);
+  .p-team__list dt {
+    color: var(--muted);
+  }
+  .p-team__list dd {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .p-team__list dd a {
+    color: inherit;
   }
 
+  /* ================================================================ next project */
+  .p-next {
+    background: var(--ink);
+  }
+  .p-next__link {
+    position: relative;
+    display: block;
+    height: clamp(480px, 82svh, 980px);
+    overflow: hidden;
+    color: var(--on-dark);
+    text-decoration: none;
+  }
+  .p-next__link :global(.p-next__media) {
+    position: absolute;
+    inset: 0;
+  }
+  .p-next__link :global(.p-next__media img) {
+    transition: transform 1400ms var(--ease);
+  }
+  .p-next__link:hover :global(.p-next__media img),
+  .p-next__link:focus-visible :global(.p-next__media img) {
+    transform: scale(1.035);
+  }
+  .p-next__shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(9, 9, 9, 0.82) 0%, rgba(9, 9, 9, 0.35) 40%, rgba(9, 9, 9, 0.12) 100%);
+    transition: background-color 600ms var(--ease);
+  }
+  .p-next__link:hover .p-next__shade {
+    background-color: rgba(9, 9, 9, 0.12);
+  }
+  .p-next__text {
+    position: absolute;
+    inset: auto 0 0 0;
+    display: grid;
+    justify-items: start;
+    gap: 0.9rem;
+    padding-bottom: clamp(2rem, 6vh, 4.5rem);
+  }
+  .p-next__label {
+    display: flex;
+    gap: 1rem;
+    color: var(--on-dark);
+  }
+  .p-next__label .num {
+    color: var(--on-dark-muted);
+  }
+  .p-next__name {
+    font-family: var(--font-serif);
+    font-size: var(--display-l);
+    line-height: 0.98;
+    letter-spacing: -0.022em;
+  }
+  .p-next__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1rem;
+    color: var(--on-dark-muted);
+  }
+  .p-next__link:hover .arrow,
+  .p-next__link:focus-visible .arrow {
+    width: 3.1em;
+  }
+  .p-next__bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-block: 1.6rem;
+    border-bottom: 1px solid var(--on-dark-line);
+  }
+
+  /* ================================================================ responsive */
   @media (max-width: 1099px) {
-    .p-head__title {
+    .p-story__tagline {
       grid-column: 1 / -1;
     }
-    .p-head__facts {
-      grid-column: 1 / -1;
-      grid-template-columns: repeat(2, minmax(0, 14rem));
-      column-gap: var(--col-gap);
+    .p-story__intro {
+      grid-column: 3 / -1;
     }
-    .p-info__body,
+    .p-section__title {
+      grid-column: 3 / -1;
+    }
+    .p-section__body,
+    .p-section__num + .p-section__body {
+      grid-column: 3 / -1;
+    }
+    .p-team__label,
     .p-team__list {
-      grid-column: 4 / -1;
-    }
-    .p-quote__inner {
       grid-column: 1 / -1;
     }
   }
   @media (max-width: 767px) {
-    .p-info__label,
-    .p-team__label {
-      grid-column: 1 / -1;
-      margin-bottom: var(--space-s);
+    .p-open__place {
+      font-size: var(--step-1);
     }
-    .p-info__body,
-    .p-team__list {
-      grid-column: 1 / -1;
+    .p-open__facts {
+      gap: 0.75rem 2rem;
     }
-    .p-section__num {
-      grid-column: 1 / -1;
-      padding-top: 0;
-    }
+    .p-story__intro,
+    .p-section__num,
     .p-section__title,
-    .p-section :global(.p-section__body) {
+    .p-section__body,
+    .p-section__num + .p-section__body,
+    .p-quote__mark,
+    .p-quote__inner {
       grid-column: 1 / -1;
     }
-    .p-section__title {
-      margin-bottom: var(--space-s);
+    .p-quote__mark {
+      font-size: 6rem;
+      height: 3.25rem;
     }
-    .related__grid {
-      grid-template-columns: 1fr;
-      gap: var(--space-l);
-    }
-    .p-hero :global(.p-hero__media) {
-      width: 100%;
-      height: auto;
-      min-height: 0;
-      aspect-ratio: 4 / 3 !important;
-    }
-  }
-  @media (max-width: 599px) {
     .p-team__list {
       grid-template-columns: 1fr;
     }
-    .p-head__facts {
-      grid-template-columns: 1fr 1fr;
+    .crumbs__pos {
+      display: none;
     }
   }
 </style>

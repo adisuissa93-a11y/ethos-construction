@@ -3,7 +3,9 @@
  * Editorial photo sequence. Every image is shown uncropped at its own proportions; rhythm
  * comes from varying the measure: a full plate, an offset pair, an inset plate, a reversed pair.
  * Each image links to its large rendition (works without JavaScript) and, with JavaScript,
- * opens the project's image viewer at that photograph.
+ * opens the project's image viewer at that photograph. Frames open as apertures: full plates
+ * from a central slit, the larger of a pair rising, the smaller and inset plates from the side.
+ * Full plates run to the edges of the window. `tone="dark"` sets it inside a dark chapter.
  */
 import Img from './Img.astro';
 import { viewerImage } from '../lib/images';
@@ -15,9 +17,10 @@ interface Props {
   viewer: string;
   start?: 'full' | 'pair';
   label?: string;
+  tone?: 'light' | 'dark';
 }
 
-const { images, startIndex, viewer, start = 'full', label } = Astro.props;
+const { images, startIndex, viewer, start = 'full', label, tone = 'light' } = Astro.props;
 type Kind = 'full' | 'pair' | 'inset' | 'pair-rev';
 const pattern: Kind[] = ['full', 'pair', 'inset', 'pair-rev'];
 let p = pattern.indexOf(start);
@@ -31,10 +34,12 @@ for (let i = 0; i < images.length; ) {
   i += take;
   p++;
 }
+const apertureFor = (kind: Kind, k: number): true | 'rise' | 'side' =>
+  kind === 'full' ? true : kind === 'inset' ? 'side' : (kind === 'pair' ? k === 0 : k === 1) ? 'rise' : 'side';
 const large = await Promise.all(images.map((n) => viewerImage(n)));
 const sizesFor = (kind: Kind, k: number) =>
   kind === 'full'
-    ? '(min-width: 1700px) 1560px, 92vw'
+    ? '100vw'
     : kind === 'inset'
       ? '(min-width: 960px) 62vw, 92vw'
       : (kind === 'pair' ? k === 0 : k === 1)
@@ -42,7 +47,7 @@ const sizesFor = (kind: Kind, k: number) =>
         : '(min-width: 960px) 30vw, 92vw';
 ---
 
-<div class="gallery container" role="group" aria-label={label}>
+<div class:list={['gallery container', `gallery--${tone}`]} role="group" aria-label={label}>
   {
     rows.map((row) => (
       <div class:list={['gallery__row', `gallery__row--${row.kind}`]}>
@@ -52,10 +57,8 @@ const sizesFor = (kind: Kind, k: number) =>
             href={large[item.index - startIndex].src}
             data-viewer-open={viewer}
             data-viewer-index={item.index}
-            data-reveal
-            style={`--i:${k}`}
           >
-            <Img name={item.name} sizes={sizesFor(row.kind, k)} zoom />
+            <Img name={item.name} sizes={sizesFor(row.kind, k)} zoom aperture={apertureFor(row.kind, k)} />
             <span class="visually-hidden">(view larger)</span>
           </a>
         ))}
@@ -85,6 +88,11 @@ const sizesFor = (kind: Kind, k: number) =>
   }
   .gallery__row--full .gallery__item {
     grid-column: 1 / -1;
+    margin-inline: calc(50% - 50vw); /* to the window's edges (the page clips horizontal overflow) */
+  }
+  /* The second of a pair opens a beat after the first. */
+  .gallery__item + .gallery__item :global([data-aperture]) {
+    --i: 1;
   }
   .gallery__row--inset .gallery__item {
     grid-column: 4 / span 8;

@@ -1,7 +1,8 @@
 ---
 /**
  * The source's project-page call to action ("Talk to us / About your project. / GET IN TOUCH"),
- * set as a near-black band linking to the contact page.
+ * set as a quiet stone band at the scale of a closing line, between the project team and the
+ * dark passage to the next project.
  */
 interface Props {
   cta: string;
@@ -13,33 +14,43 @@ const first = at > 0 ? cta.slice(0, at) : cta;
 const second = at > 0 ? cta.slice(at + 1) : '';
 ---
 
-<section class="band section--dark" aria-labelledby="band-title">
+<section class="band" aria-labelledby="band-title">
   <div class="container band__inner">
-    <h2 id="band-title" class="band__title" data-reveal>
+    <span class="band__rule" data-rule aria-hidden="true"></span>
+    <h2 id="band-title" class="band__title" data-lines>
       <span>{first}</span>
       {second && ' '}
       {second && <em>{second}</em>}
     </h2>
-    <a class="button button--light band__button" href="/contact/" data-reveal style="--i:1">Get in touch</a>
+    <a class="arrow-link band__link" href="/contact/" data-reveal style="--i:2">Get in touch <span class="arrow" aria-hidden="true"></span></a>
   </div>
 </section>
 
 <style>
   .band {
-    padding-block: clamp(3.5rem, 2rem + 6vw, 8rem);
+    background: var(--paper-2);
+    padding-block: clamp(4rem, 2.5rem + 6vw, 9rem);
   }
   .band__inner {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    row-gap: var(--space-m);
     align-items: end;
-    justify-content: space-between;
-    gap: var(--space-l);
+  }
+  .band__rule {
+    grid-column: 1 / -1;
+    height: 1px;
+    background: var(--line-strong);
+    transform-origin: left center;
+    margin-bottom: var(--space-m);
   }
   .band__title {
-    font-size: var(--step-4);
-    line-height: 1.02;
-    letter-spacing: -0.015em;
-    color: var(--on-dark);
+    grid-column: 1 / span 9;
+    font-size: var(--display-l);
+    line-height: 0.98;
+    letter-spacing: -0.022em;
+    color: var(--ink);
   }
   .band__title span,
   .band__title em {
@@ -47,8 +58,19 @@ const second = at > 0 ? cta.slice(at + 1) : '';
   }
   .band__title em {
     font-style: italic;
-    color: var(--on-dark-muted);
-    padding-left: 1.1em;
+    color: var(--slate);
+    padding-left: 1.2em;
+  }
+  .band__link {
+    grid-column: 10 / span 3;
+    justify-self: end;
+  }
+  @media (max-width: 899px) {
+    .band__title,
+    .band__link {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
   }
   @media (max-width: 599px) {
     .band__title em {

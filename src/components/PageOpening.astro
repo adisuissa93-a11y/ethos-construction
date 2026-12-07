@@ -1,0 +1,202 @@
+---
+/**
+ * The opening of an inner page. Every page starts on a dark ground so the white header reads
+ * over it, and every opening uses the same vocabulary as the homepage: a photograph in a
+ * near-full-viewport frame (or, without one, a typographic stage), the page title as the
+ * single H1 at display scale rising line by line, and a thin rule.
+ *
+ * The source introduction follows on white: the first paragraph as a large serif standfirst,
+ * any further paragraphs in the body face, offset to the right.
+ */
+import Img from './Img.astro';
+import { inline } from '../lib/inline';
+
+interface Props {
+  title: string;
+  intro?: string[];
+  eyebrow?: string;
+  image?: string;
+  focus?: string;
+  /** Object position on narrow screens, when it should differ. */
+  focusMobile?: string;
+  /** A short line under the title rule (e.g. a count or a location), never invented copy. */
+  note?: string;
+}
+const { title, intro = [], eyebrow, image, focus = '50% 50%', focusMobile, note } = Astro.props;
+const [first, ...rest] = intro;
+const hasAside = Astro.slots.has('aside');
+---
+
+<header class:list={['po on-dark', image ? 'po--photo' : 'po--type']} data-opening style={`--po-focus-m:${focusMobile ?? focus}`}>
+  {
+    image && (
+      <>
+        <div class="po__media">
+          <Img name={image} priority sizes="100vw" focus={focus} class="po__img" />
+        </div>
+        <div class="po__shade" aria-hidden="true" />
+      </>
+    )
+  }
+  <div class="container po__content">
+    {eyebrow && <p class="label po__eyebrow">{eyebrow}</p>}
+    <h1 class="po__title" data-lines>{title}</h1>
+    <div class="po__foot">
+      <span class="po__rule" data-rule aria-hidden="true"></span>
+      {note && <p class="po__note" data-reveal style="--i:2">{note}</p>}
+      {hasAside && <slot name="aside" />}
+    </div>
+  </div>
+  <slot name="inside" />
+</header>
+
+{
+  first && (
+    <section class="po-intro" aria-label="Introduction">
+      <div class="container po-intro__grid">
+        <p class="po-intro__standfirst" data-reveal set:html={inline(first)} />
+        {rest.length > 0 && (
+          <div class="po-intro__more" data-reveal style="--i:1">
+            {rest.map((p) => (
+              <p set:html={inline(p)} />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .po {
+    position: relative;
+    overflow: hidden;
+    background: var(--ink);
+    color: var(--on-dark);
+  }
+  .po--photo {
+    height: clamp(520px, 88svh, 1200px);
+  }
+  .po--type {
+    padding-top: calc(var(--header-h) + clamp(3rem, 2rem + 6vw, 9rem));
+    padding-bottom: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+  }
+  .po__media {
+    position: absolute;
+    inset: 0;
+  }
+  .po__media :global(.po__img) {
+    height: 100%;
+  }
+  .po__shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(to bottom, rgba(9, 9, 9, 0.55) 0%, rgba(9, 9, 9, 0) 24%),
+      linear-gradient(to top, rgba(9, 9, 9, 0.8) 0%, rgba(9, 9, 9, 0.38) 32%, rgba(9, 9, 9, 0) 58%);
+  }
+  .po__content {
+    position: relative;
+    display: grid;
+    gap: clamp(1rem, 0.5rem + 1.5vw, 2rem);
+  }
+  .po--photo .po__content {
+    height: 100%;
+    align-content: end;
+    padding-bottom: clamp(1.5rem, 4vh, 3rem);
+  }
+  .po__eyebrow {
+    color: var(--on-dark-muted);
+  }
+  .po__title {
+    font-size: var(--display-xl);
+    line-height: 0.96;
+    letter-spacing: -0.025em;
+    color: var(--on-dark);
+    max-width: 12em;
+    text-wrap: balance;
+  }
+  .po--photo .po__title {
+    text-shadow: 0 2px 40px rgba(9, 9, 9, 0.3);
+  }
+  .po__foot {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-top: 1.1rem;
+    min-height: 1px;
+  }
+  .po__rule {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.3);
+    transform-origin: left center;
+  }
+  .po__note {
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--on-dark-muted);
+  }
+
+  /* ---------------------------------------------------------------- introduction */
+  .po-intro {
+    padding-block: clamp(4rem, 2.5rem + 6vw, 9rem) clamp(3rem, 2rem + 4vw, 6rem);
+  }
+  .po-intro__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    row-gap: var(--space-l);
+  }
+  .po-intro__standfirst {
+    grid-column: 1 / span 10;
+    font-family: var(--font-serif);
+    font-size: var(--step-3);
+    line-height: 1.18;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+  .po-intro__standfirst :global(a) {
+    color: inherit;
+  }
+  .po-intro__more {
+    grid-column: 6 / span 6;
+    display: grid;
+    gap: var(--space-s);
+  }
+  .po-intro__more :global(p) {
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: var(--body);
+  }
+  @media (max-width: 899px) {
+    .po-intro__standfirst {
+      grid-column: 1 / -1;
+      font-size: var(--step-2);
+    }
+    .po-intro__more {
+      grid-column: 2 / -1;
+    }
+  }
+  @media (max-width: 599px) {
+    .po--photo {
+      height: clamp(520px, 78svh, 900px);
+    }
+    .po__media :global(.po__img img) {
+      object-position: var(--po-focus-m) !important;
+    }
+    .po-intro__more {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

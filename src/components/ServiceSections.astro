@@ -1,7 +1,9 @@
 ---
 /**
- * The numbered sections of the Construction and Joinery pages: image and text alternate sides,
- * each section anchored for the section bar (and the homepage links into it).
+ * The numbered sections of the Construction and Joinery pages: tall photographic panels with
+ * the text beside them, alternating sides and alternating between white and near-black
+ * grounds (the craftsmanship panels' language from the homepage). Each section is anchored
+ * for the section bar (and the homepage links into it).
  */
 import Img from './Img.astro';
 import Rich from './Rich.astro';
@@ -25,16 +27,17 @@ const { sections } = Astro.props;
 <div class="svc">
   {
     sections.map((s, i) => (
-      <section class:list={['svc__section', { 'svc__section--flip': i % 2 === 1 }]} id={s.id} data-anchor aria-labelledby={`${s.id}-title`}>
+      <section class:list={['svc__section', { 'svc__section--flip on-dark': i % 2 === 1 }]} id={s.id} data-anchor aria-labelledby={`${s.id}-title`}>
         <div class="container svc__grid">
-          <div class="svc__media" data-reveal>
-            <Img name={s.image} alt={s.imageAlt} ratio="4 / 5" sizes="(min-width: 960px) 46vw, 100vw" zoom={false} />
+          <div class="svc__media">
+            <Img name={s.image} alt={s.imageAlt} ratio="4 / 5" sizes="(min-width: 960px) 54vw, 100vw" aperture={i % 2 === 1 ? 'side' : 'rise'} parallax />
           </div>
           <div class="svc__text">
-            <p class="svc__num num" data-reveal aria-hidden="true">
+            <p class="svc__num num" aria-hidden="true">
               {String(i + 1).padStart(2, '0')}
+              <span class="svc__rule" data-rule />
             </p>
-            <h2 class="svc__title" id={`${s.id}-title`} data-reveal style="--i:1">
+            <h2 class="svc__title" id={`${s.id}-title`} data-lines>
               {s.heading}
             </h2>
             <div data-reveal style="--i:2">
@@ -66,10 +69,12 @@ const { sections } = Astro.props;
 
 <style>
   .svc__section {
-    padding-block: var(--space-xl);
+    padding-block: clamp(4rem, 2.5rem + 6vw, 9rem);
+    background: var(--paper);
   }
-  .svc__section + .svc__section {
-    padding-top: 0;
+  .svc__section--flip {
+    background: var(--ink);
+    color: var(--on-dark-muted);
   }
   .svc__grid {
     display: grid;
@@ -95,19 +100,47 @@ const { sections } = Astro.props;
     grid-column: 1 / span 5;
   }
   .svc__num {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
     font-size: var(--step--1);
     font-weight: 600;
     letter-spacing: 0.1em;
     color: var(--muted);
-    padding-bottom: 0.9rem;
-    border-bottom: 1px solid var(--ink);
-    min-width: 6rem;
+  }
+  .svc__rule {
+    flex: 1;
+    height: 1px;
+    background: var(--line-strong);
+    transform-origin: left center;
   }
   .svc__title {
-    font-size: var(--step-4);
+    font-size: min(var(--step-4), 4.4vw);
     line-height: 1;
+    letter-spacing: -0.015em;
     color: var(--ink);
     margin-bottom: 0.4rem;
+  }
+  .svc__section--flip .svc__num {
+    color: var(--on-dark-muted);
+  }
+  .svc__section--flip .svc__rule {
+    background: var(--on-dark-line);
+  }
+  .svc__section--flip .svc__title,
+  .svc__section--flip .svc__cats dt {
+    color: var(--on-dark);
+  }
+  .svc__section--flip .svc__cats,
+  .svc__section--flip .svc__cats div {
+    border-color: var(--on-dark-line);
+  }
+  .svc__section--flip :global(p) {
+    color: var(--on-dark-muted);
+  }
+  .svc__section--flip :global(a:not(.arrow-link)) {
+    color: var(--on-dark);
   }
   .svc__cats {
     width: 100%;
@@ -147,6 +180,9 @@ const { sections } = Astro.props;
       grid-column: 1 / -1;
       grid-row: 2;
       max-width: 40rem;
+    }
+    .svc__title {
+      font-size: var(--step-4);
     }
     .svc__media :global(.media) {
       aspect-ratio: 3 / 2 !important;

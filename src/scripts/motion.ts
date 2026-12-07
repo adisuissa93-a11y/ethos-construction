@@ -29,21 +29,39 @@ function initReveals() {
       if (el.hasAttribute('data-lines')) revealLines(el);
       else el.classList.add('is-in');
     };
+    // A closed aperture is clipped to nothing, and Chrome applies a target's own clip-path when
+    // computing intersections, so it would never count as visible. Apertures are therefore
+    // watched through their (unclipped) parent box; everything else is watched directly.
+    const targets = new Map<Element, HTMLElement[]>();
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
-            show(entry.target as HTMLElement);
-            io.unobserve(entry.target);
+          if (!entry.isIntersecting) continue;
+          io.unobserve(entry.target);
+          for (const el of targets.get(entry.target) ?? []) {
+            try {
+              show(el);
+            } catch {
+              el.classList.add('is-in');
+            }
           }
+          targets.delete(entry.target);
         }
       },
-      { rootMargin: '0px 0px -10% 0px', threshold: 0.01 },
+      { rootMargin: '0px 0px -10% 0px', threshold: 0 },
     );
-    // Elements managed by the opening sequence are revealed by it, not here.
     // While the opening sequence plays, the hero belongs to it (src/scripts/intro.ts).
     const introOn = root.classList.contains('intro-on');
-    els.filter((el) => !(introOn && el.closest('[data-intro-managed]'))).forEach((el) => io.observe(el));
+    for (const el of els) {
+      if (introOn && el.closest('[data-intro-managed]')) continue;
+      const target = el.hasAttribute('data-aperture') && el.parentElement ? el.parentElement : el;
+      const list = targets.get(target);
+      if (list) list.push(el);
+      else {
+        targets.set(target, [el]);
+        io.observe(target);
+      }
+    }
     root.classList.add('reveal-ready');
   } catch {
     root.classList.add('no-reveal');
@@ -56,8 +74,17 @@ function initHeader() {
   if (!header) return;
   const opening = document.querySelector<HTMLElement>('[data-opening]');
   let threshold = 8;
+  // Solid from the moment the opening's headline would slide under the header (or the opening
+  // ends, whichever comes first), so the navigation never sits on top of large type.
   const measure = () => {
-    threshold = opening ? Math.max(8, opening.offsetTop + opening.offsetHeight - header.offsetHeight - 1) : 8;
+    if (!opening) {
+      threshold = 8;
+      return;
+    }
+    const end = opening.offsetTop + opening.offsetHeight - header.offsetHeight - 1;
+    const heading = opening.querySelector<HTMLElement>('h1');
+    const headingTop = heading ? heading.getBoundingClientRect().top + window.scrollY - header.offsetHeight - 12 : end;
+    threshold = Math.max(8, Math.min(end, headingTop));
   };
   let ticking = false;
   const update = () => {

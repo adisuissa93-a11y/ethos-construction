@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import PageHeader from '../components/PageHeader.astro';
+import PageOpening from '../components/PageOpening.astro';
 import Img from '../components/Img.astro';
 import Rich from '../components/Rich.astro';
 import SectionNav from '../components/SectionNav.astro';
@@ -18,11 +18,7 @@ const explore = [
 
 <Base title={about.seo.title} description={about.seo.description} ogImage={images.opening}>
   <div class="has-section-nav">
-  <PageHeader title={about.title} intro={about.intro} />
-
-  <figure class="container about-plate">
-    <Img name={images.opening} priority sizes="(min-width: 1700px) 1560px, 92vw" />
-  </figure>
+  <PageOpening title={about.title} intro={about.intro} image={images.opening} focus="50% 62%" focusMobile="36% 60%" />
 
   <SectionNav
     label="About sections"
@@ -36,7 +32,7 @@ const explore = [
   <!-- Who we are, and the family history in the director's words -->
   <section class="section who" aria-labelledby={`${who.id}-title`} id={who.id} data-anchor>
     <div class="container grid">
-      <h2 class="who__title" id={`${who.id}-title`} data-reveal>{who.heading}</h2>
+      <h2 class="who__title" id={`${who.id}-title`} data-lines>{who.heading}</h2>
       <div class="who__body" data-reveal style="--i:1">
         {who.body.map((p) => <p class="who__lead" set:html={inline(p)} />)}
       </div>
@@ -48,14 +44,14 @@ const explore = [
   </section>
 
   <figure class="container about-inset about-inset--right">
-    <Img name={images.afterWho} sizes="(min-width: 960px) 62vw, 92vw" />
+    <Img name={images.afterWho} sizes="(min-width: 960px) 62vw, 92vw" aperture="side" />
   </figure>
 
   <!-- Values -->
   <section class="section section--dark values" aria-labelledby={`${values.id}-title`} id={values.id} data-anchor>
     <div class="container">
-      <div class="section-head" data-reveal>
-        <h2 id={`${values.id}-title`} class="values__title">{values.heading}</h2>
+      <div class="section-head">
+        <h2 id={`${values.id}-title`} class="values__title" data-lines>{values.heading}</h2>
       </div>
       <ol role="list" class="values__list">
         {
@@ -72,13 +68,13 @@ const explore = [
   </section>
 
   <figure class="about-wide">
-    <Img name={images.afterValues} sizes="100vw" ratio="21 / 9" focus="50% 55%" parallax />
+    <Img name={images.afterValues} sizes="100vw" ratio="21 / 9" focus="50% 55%" parallax aperture />
   </figure>
 
   <!-- Ethos -->
   <section class="section ethos" aria-labelledby={`${ethos.id}-title`} id={ethos.id} data-anchor>
     <div class="container grid">
-      <h2 id={`${ethos.id}-title`} class="ethos__title" data-reveal>{ethos.heading}</h2>
+      <h2 id={`${ethos.id}-title`} class="ethos__title" data-lines>{ethos.heading}</h2>
       <div class="ethos__body">
         <p class="ethos__standfirst" data-reveal set:html={inline(ethosFirst)} />
         <div class="prose ethos__rest" data-reveal style="--i:1">
@@ -89,7 +85,7 @@ const explore = [
   </section>
 
   <figure class="container about-inset about-inset--left">
-    <Img name={images.closing} sizes="(min-width: 960px) 62vw, 92vw" />
+    <Img name={images.closing} sizes="(min-width: 960px) 62vw, 92vw" aperture="rise" />
   </figure>
   </div>
 
@@ -114,9 +110,6 @@ const explore = [
 </Base>
 
 <style>
-  .about-plate {
-    margin-block: 0 var(--space-l);
-  }
   .about-inset {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -137,8 +130,9 @@ const explore = [
   .who__title,
   .ethos__title {
     grid-column: 1 / span 4;
-    font-size: var(--step-4);
-    line-height: 1;
+    font-size: var(--display-l);
+    line-height: 0.98;
+    letter-spacing: -0.022em;
     color: var(--ink);
     align-self: start;
   }
@@ -169,8 +163,9 @@ const explore = [
 
   /* Values */
   .values__title {
-    font-size: var(--step-4);
-    line-height: 1;
+    font-size: var(--display-l);
+    line-height: 0.98;
+    letter-spacing: -0.022em;
   }
   .values__list {
     display: grid;

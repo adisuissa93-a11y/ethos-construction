@@ -73,6 +73,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-to
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 @media (min-width: 960px) { html:has(.section-nav) { scroll-padding-top: calc(var(--header-h) + 4.5rem); } }
 body {
+  overflow-x: clip; /* full-bleed plates use 100vw; never a sideways scroll */
   margin: 0;
   background: var(--paper);
   color: var(--body);
@@ -160,6 +161,8 @@ a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 0.
 }
 .arrow-link:hover .arrow, .arrow-link:focus-visible .arrow, a:hover > .arrow-link .arrow { width: 3.1em; }
 .on-dark .arrow-link, .arrow-link--light { color: var(--on-dark); }
+/* Pointing back: the head sits at the start of the shaft. */
+.arrow-link--back .arrow { transform: scaleX(-1); transform-origin: center; }
 
 /* ---------------------------------------------------------------- buttons */
 .button {
@@ -297,6 +300,8 @@ a:hover .media--zoom img, a:focus-visible .media--zoom img, button:hover .media-
   @view-transition { navigation: auto; }
   ::view-transition-group(project-image) { animation-duration: 620ms; animation-timing-function: var(--ease-frame); }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 320ms; }
+  /* The destination: a project page's opening photograph. */
+  [data-vt-self] { view-transition-name: project-image; }
 }
 
 /* ---------------------------------------------------------------- print */
