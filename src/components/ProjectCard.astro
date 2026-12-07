@@ -17,16 +17,17 @@ interface Props {
   size?: 'default' | 'large';
   class?: string;
   style?: string;
+  priority?: boolean;
 }
 
-const { project: p, image, focus, ratio = '4 / 3', sizes = '(min-width: 960px) 40vw, 100vw', index, headingLevel = 'h3', size = 'default', class: className, style } = Astro.props;
+const { project: p, image, focus, ratio = '4 / 3', sizes = '(min-width: 960px) 40vw, 100vw', index, headingLevel = 'h3', size = 'default', class: className, style, priority = false } = Astro.props;
 const Heading = headingLevel;
 const name = image ?? p.cardImage;
 ---
 
 <article class:list={['card', `card--${size}`, className]} style={style} data-reveal>
   <a class="card__link" href={`/portfolio/${p.slug}/`}>
-    <Img name={name} focus={focus ?? (image ? '50% 50%' : p.cardFocus)} ratio={ratio} sizes={sizes} zoom />
+    <Img name={name} focus={focus ?? (image ? '50% 50%' : p.cardFocus)} ratio={ratio} sizes={sizes} zoom priority={priority} />
     <div class="card__meta">
       {index !== undefined && <span class="card__index num" aria-hidden="true">{String(index).padStart(2, '0')}</span>}
       <div class="card__text">

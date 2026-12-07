@@ -38,29 +38,55 @@ const {
 const meta = getAsset(name);
 const widths = widthsFor(meta, maxWidth);
 const img = await getImage({ src: meta, widths, format: 'webp', quality: 78 });
+// Above-the-fold images (priority) also get an AVIF source: smaller, so the largest paint lands sooner.
+const avif = priority ? await getImage({ src: meta, widths, format: 'avif', quality: 58 }) : null;
 const largest = widths[widths.length - 1];
 const height = Math.round((meta.height / meta.width) * largest);
 const style = [`--focus:${focus}`, ratio ? `aspect-ratio:${ratio}` : ''].filter(Boolean).join(';');
 ---
 
 <div class:list={['media', { 'media--ratio': !!ratio, 'media--zoom': zoom, 'media--parallax': parallax }, className]} style={style}>
-  <img
-    src={img.src}
-    srcset={img.srcSet.attribute}
-    sizes={sizes}
-    width={largest}
-    height={height}
-    alt={alt ?? altFor(name)}
-    loading={priority ? 'eager' : 'lazy'}
-    decoding={priority ? 'sync' : 'async'}
-    fetchpriority={priority ? 'high' : undefined}
-    class:list={[imgClass, { settle: priority }]}
-    style={`object-position:${focus}`}
-    data-parallax={parallax ? '' : undefined}
-  />
+  {
+    avif ? (
+      <picture class="media__picture">
+        <source type="image/avif" srcset={avif.srcSet.attribute} sizes={sizes} />
+        <img
+          src={img.src}
+          srcset={img.srcSet.attribute}
+          sizes={sizes}
+          width={largest}
+          height={height}
+          alt={alt ?? altFor(name)}
+          loading="eager"
+          decoding="sync"
+          fetchpriority="high"
+          class:list={[imgClass, 'settle']}
+          style={`object-position:${focus}`}
+          data-parallax={parallax ? '' : undefined}
+        />
+      </picture>
+    ) : (
+      <img
+        src={img.src}
+        srcset={img.srcSet.attribute}
+        sizes={sizes}
+        width={largest}
+        height={height}
+        alt={alt ?? altFor(name)}
+        loading="lazy"
+        decoding="async"
+        class:list={[imgClass]}
+        style={`object-position:${focus}`}
+        data-parallax={parallax ? '' : undefined}
+      />
+    )
+  }
 </div>
 
 <style>
+  .media__picture {
+    display: contents;
+  }
   .media--ratio img {
     position: absolute;
     inset: 0;

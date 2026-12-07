@@ -16,6 +16,7 @@ GROUPS = [
 ]
 # Exact or near-exact duplicates and baked-overlay variants: kept for traceability, not built.
 UNUSED = {
+    'Ethos-2.png': "black tree emblem (2498x2399) used only as the source footer's scroll-to-top button; the new footer is near-black and needs no scroll-to-top (the header is sticky). The emblem appears via the logo files and favicon.",
     'Preston-Way-2540px-Ethos-Construction.jpg': 'duplicate of Preston-Way-2560px-Ethos-Construction.jpg (Work card on source)',
     'Old-Police-Station-2540px-Ethos-Construction.jpg': 'duplicate of Old-Police-Station-2560px-Ethos-Construction.jpg (Work card on source)',
     'Long-Lane-2540px-Ethos-Construction.jpg': 'duplicate of Long-Lane-2560px-Ethos-Construction.jpg (Work card on source)',

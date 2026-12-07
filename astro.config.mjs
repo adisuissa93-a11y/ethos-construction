@@ -10,7 +10,7 @@ export default defineConfig({
   site,
   // Preserve the existing WordPress URL shapes: /about-us/, /portfolio/harford-manor/ ...
   trailingSlash: 'always',
-  build: { format: 'directory', inlineStylesheets: 'auto' },
+  build: { format: 'directory', inlineStylesheets: 'always' },
   integrations: [sitemap({ filter: (page) => !/\/404\/?$/.test(page) })],
   devToolbar: { enabled: false },
 });

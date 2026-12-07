@@ -71,7 +71,7 @@ function initParallax() {
         img.style.removeProperty('--py');
         continue;
       }
-      const frame = img.parentElement!.getBoundingClientRect();
+      const frame = (img.closest('.media') ?? img.parentElement!).getBoundingClientRect();
       if (frame.bottom < 0 || frame.top > vh) continue;
       const progress = (frame.top + frame.height / 2 - vh / 2) / (vh / 2 + frame.height / 2); // -1 … 1
       const shift = Math.max(-1, Math.min(1, progress)) * frame.height * 0.035;

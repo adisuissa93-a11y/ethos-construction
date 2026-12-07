@@ -1,18 +1,21 @@
 ---
+import { getImage } from 'astro:assets';
 import { getAsset } from '../lib/images';
 import site from '../content/site.json';
 
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => path === href || (href === '/work/' && path.startsWith('/portfolio/')) || (href !== '/' && path.startsWith(href));
-// Original logo artwork, served unaltered (ETHOS-blk.png, 1000×196, 11 kB).
-const logo = getAsset('ETHOS-blk.png');
+// Original logo artwork (ETHOS-blk.png, 1000×196): a 2× resample, and the original itself for denser screens.
+const logoMeta = getAsset('ETHOS-blk.png');
+const logo2x = await getImage({ src: logoMeta, width: 348, format: 'png' });
+
 const instagram = site.social.find((s) => s.label === 'Instagram')!;
 ---
 
 <header class="site-header" data-header>
   <div class="container header-inner">
     <a class="logo" href="/">
-      <img src={logo.src} width="174" height="34" alt="Ethos Construction" />
+      <img src={logo2x.src} srcset={`${logo2x.src} 348w, ${logoMeta.src} 1000w`} sizes="(max-width: 959px) 148px, 174px" width="174" height="34" alt="Ethos Construction" />
     </a>
 
     <nav class="nav-desktop" aria-label="Main">

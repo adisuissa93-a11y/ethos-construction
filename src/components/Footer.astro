@@ -1,8 +1,9 @@
 ---
+import { getImage } from 'astro:assets';
 import { getAsset } from '../lib/images';
 import site from '../content/site.json';
-// Original white logo artwork (ETHOS-wht.png), served unaltered, for the near-black footer.
-const logo = getAsset('ETHOS-wht.png');
+// Original white logo artwork (ETHOS-wht.png) for the near-black footer, resampled to 2× display width.
+const logo = await getImage({ src: getAsset('ETHOS-wht.png'), width: 400, format: 'png' });
 ---
 
 <footer class="site-footer section--dark on-dark">

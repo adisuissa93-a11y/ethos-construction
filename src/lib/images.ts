@@ -28,7 +28,7 @@ export function altFor(name: string): string {
 
 /** Width steps for responsive srcsets, capped at the original's width. */
 export function widthsFor(meta: ImageMetadata, max = 2400): number[] {
-  const steps = [480, 720, 960, 1280, 1600, 2000, 2400];
+  const steps = [480, 640, 828, 1080, 1280, 1600, 2000, 2400];
   const limit = Math.min(meta.width, max);
   const out = steps.filter((w) => w < limit);
   out.push(limit);
@@ -48,9 +48,10 @@ export async function viewerImage(name: string): Promise<ViewerImage> {
   const { getImage } = await import('astro:assets');
   const meta = getAsset(name);
   const widths = widthsFor(meta, 2400).filter((w) => w >= 960);
-  const set = await getImage({ src: meta, widths, format: 'webp', quality: 80 });
+  // Same quality as the page renditions, so the viewer reuses those files.
+  const set = await getImage({ src: meta, widths, format: 'webp', quality: 78 });
   const largest = widths[widths.length - 1];
-  const full = await getImage({ src: meta, width: Math.min(meta.width, 2000), format: 'webp', quality: 80 });
+  const full = await getImage({ src: meta, width: Math.min(meta.width, 2000), format: 'webp', quality: 78 });
   return {
     src: full.src,
     srcset: set.srcSet.attribute,

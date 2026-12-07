@@ -14,9 +14,9 @@ const list = work.order.map((slug) => getProject(slug));
 // Editorial rhythm, repeated every four projects: wide, offset narrow, narrow, wide-offset.
 const layout = [
   { ratio: '4 / 3', cls: 'w-a', sizes: '(min-width: 960px) 56vw, 100vw' },
-  { ratio: '4 / 5', cls: 'w-b', sizes: '(min-width: 960px) 32vw, 100vw' },
-  { ratio: '4 / 5', cls: 'w-c', sizes: '(min-width: 960px) 32vw, 100vw' },
-  { ratio: '3 / 2', cls: 'w-d', sizes: '(min-width: 960px) 48vw, 100vw' },
+  { ratio: '4 / 5', cls: 'w-b', sizes: '(min-width: 960px) 32vw, (min-width: 600px) 46vw, 86vw' },
+  { ratio: '4 / 5', cls: 'w-c', sizes: '(min-width: 960px) 32vw, (min-width: 600px) 46vw, 86vw' },
+  { ratio: '3 / 2', cls: 'w-d', sizes: '(min-width: 960px) 48vw, (min-width: 600px) 46vw, 100vw' },
 ];
 const focusFor: Record<string, string> = { 'victor-wharf': '50% 40%' };
 ---
@@ -40,6 +40,7 @@ const focusFor: Record<string, string> = { 'victor-wharf': '50% 40%' };
                   headingLevel="h2"
                   size={l.cls === 'w-a' ? 'large' : 'default'}
                   sizes={l.sizes}
+                  priority={i === 0}
                 />
               </li>
             );
