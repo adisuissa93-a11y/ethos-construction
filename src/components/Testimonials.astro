@@ -3,7 +3,7 @@ import { testimonials } from '../lib/content';
 const n = testimonials.length;
 ---
 
-<section class="section section--dark testimonials" aria-labelledby="testimonials-title">
+<section class="section section--dark testimonials" aria-labelledby="testimonials-title" aria-roledescription="carousel">
   <div class="container grid">
     <div class="t-head" data-reveal>
       <h2 id="testimonials-title" class="label">Testimonials</h2>
@@ -12,11 +12,12 @@ const n = testimonials.length;
       </p>
     </div>
 
-    <div class="t-stage" role="region" aria-roledescription="carousel" aria-labelledby="testimonials-title" data-carousel data-reveal style="--i:1">
+    <div class="t-stage" data-carousel data-reveal style="--i:1">
       <div class="t-slides">
         {
           testimonials.map((t, i) => (
-            <figure class="t-slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${n}`} data-slide>
+            <div class="t-slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${n}`} data-slide>
+              <figure class="t-figure">
               <blockquote>
                 {t.quote.map((q) => (
                   <p>{q}</p>
@@ -26,7 +27,8 @@ const n = testimonials.length;
                 <span class="t-name">{t.name}</span>
                 <span class="t-org">{t.organisation}</span>
               </figcaption>
-            </figure>
+              </figure>
+            </div>
           ))
         }
       </div>
@@ -75,6 +77,9 @@ const n = testimonials.length;
 </script>
 
 <style>
+  .t-figure {
+    margin: 0;
+  }
   .testimonials {
     padding-block: var(--space-xl);
   }

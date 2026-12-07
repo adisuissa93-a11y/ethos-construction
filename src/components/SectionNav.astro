@@ -29,39 +29,36 @@ const { items, label = 'On this page' } = Astro.props;
 </nav>
 
 <script>
+  // The current section is the last one whose top has passed a line just below the sticky bars.
   const nav = document.querySelector<HTMLElement>('[data-section-nav]');
-  if (nav && 'IntersectionObserver' in window) {
-    const links = new Map<string, HTMLAnchorElement>();
-    nav.querySelectorAll<HTMLAnchorElement>('[data-target]').forEach((a) => links.set(a.dataset.target!, a));
-    const visible = new Set<string>();
-    const setCurrent = () => {
-      // The first section (in document order) that is in the observation band is current.
-      let current: string | null = null;
-      for (const id of links.keys()) {
-        if (visible.has(id)) {
-          current = id;
-          break;
-        }
-      }
-      links.forEach((a, id) => {
-        if (id === current) a.setAttribute('aria-current', 'location');
+  if (nav) {
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('[data-target]')];
+    const sections = links.map((a) => document.getElementById(a.dataset.target!));
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const line = nav.getBoundingClientRect().bottom + window.innerHeight * 0.2;
+      let current = -1;
+      sections.forEach((s, i) => {
+        if (s && s.getBoundingClientRect().top <= line) current = i;
+      });
+      // Past the end of the last section, nothing is current.
+      const last = sections[sections.length - 1];
+      if (last && last.getBoundingClientRect().bottom < nav.getBoundingClientRect().bottom) current = -1;
+      links.forEach((a, i) => {
+        if (i === current) a.setAttribute('aria-current', 'location');
         else a.removeAttribute('aria-current');
       });
     };
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) visible.add(e.target.id);
-          else visible.delete(e.target.id);
-        }
-        setCurrent();
-      },
-      { rootMargin: '-30% 0px -55% 0px' },
-    );
-    links.forEach((_, id) => {
-      const el = document.getElementById(id);
-      if (el) io.observe(el);
-    });
+    const request = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+    update();
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request, { passive: true });
   }
 </script>
 
@@ -97,7 +94,7 @@ const { items, label = 'On this page' } = Astro.props;
   .section-nav__num {
     font-weight: 600;
     letter-spacing: 0.06em;
-    color: var(--grey-source);
+    color: var(--muted);
   }
   .section-nav__link::after {
     content: '';

@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Img from '../components/Img.astro';
 import Rich from '../components/Rich.astro';
+import SectionNav from '../components/SectionNav.astro';
 import about from '../content/pages/about.json';
 import { inline } from '../lib/inline';
 
@@ -16,11 +17,21 @@ const explore = [
 ---
 
 <Base title={about.seo.title} description={about.seo.description} ogImage={images.opening}>
+  <div class="has-section-nav">
   <PageHeader title={about.title} intro={about.intro} />
 
   <figure class="container about-plate">
     <Img name={images.opening} priority sizes="(min-width: 1700px) 1560px, 92vw" />
   </figure>
+
+  <SectionNav
+    label="About sections"
+    items={[
+      { id: who.id, label: who.heading },
+      { id: values.id, label: values.heading },
+      { id: ethos.id, label: ethos.heading },
+    ]}
+  />
 
   <!-- Who we are, and the family history in the director's words -->
   <section class="section who" aria-labelledby={`${who.id}-title`} id={who.id} data-anchor>
@@ -80,6 +91,7 @@ const explore = [
   <figure class="container about-inset about-inset--left">
     <Img name={images.closing} sizes="(min-width: 960px) 62vw, 92vw" />
   </figure>
+  </div>
 
   <nav class="section explore" aria-label="Explore">
     <div class="container">
@@ -103,7 +115,7 @@ const explore = [
 
 <style>
   .about-plate {
-    margin-block: 0;
+    margin-block: 0 var(--space-l);
   }
   .about-inset {
     display: grid;

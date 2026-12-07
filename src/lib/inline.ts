@@ -11,21 +11,16 @@ export function isExternal(href: string): boolean {
 }
 
 export function inline(text: string): string {
-  const parts: string[] = [];
-  const linkRe = /\[([^\]]+)\]\(([^)\s]+)\)/g;
-  let last = 0;
-  let m: RegExpExecArray | null;
-  while ((m = linkRe.exec(text))) {
-    parts.push(formatting(escape(text.slice(last, m.index))));
-    const [, label, href] = m;
+  // Links become placeholders first, so emphasis may wrap a link (e.g. **[020 …](tel:…)**).
+  const links: string[] = [];
+  const withTokens = text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label: string, href: string) => {
     const ext = isExternal(href);
     const attrs = ext ? ' rel="noopener" class="link link--external"' : ' class="link"';
     const extHint = ext ? '<span class="visually-hidden"> (external site)</span>' : '';
-    parts.push(`<a href="${escape(href)}"${attrs}>${formatting(escape(label))}${extHint}</a>`);
-    last = m.index + m[0].length;
-  }
-  parts.push(formatting(escape(text.slice(last))));
-  return parts.join('');
+    links.push(`<a href="${escape(href)}"${attrs}>${formatting(escape(label))}${extHint}</a>`);
+    return `\u0000${links.length - 1}\u0000`;
+  });
+  return formatting(escape(withTokens)).replace(/\u0000(\d+)\u0000/g, (_, i: string) => links[Number(i)]);
 }
 
 function formatting(s: string): string {

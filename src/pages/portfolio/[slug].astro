@@ -231,6 +231,9 @@ if (rest.length !== g1.length + g2.length) throw new Error(`Image accounting fai
     color: var(--line-strong);
   }
   .crumbs a {
+    display: inline-block;
+    padding-block: 0.45rem;
+    margin-block: -0.45rem;
     color: var(--ink);
     text-decoration: none;
   }
@@ -431,7 +434,9 @@ if (rest.length !== g1.length + g2.length) throw new Error(`Image accounting fai
       gap: var(--space-l);
     }
     .p-hero :global(.p-hero__media) {
+      width: 100%;
       height: auto;
+      min-height: 0;
       aspect-ratio: 4 / 3 !important;
     }
   }

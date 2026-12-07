@@ -11,7 +11,7 @@ const logo = getAsset('ETHOS-wht.png');
       <a href="/" class="footer-logo">
         <img src={logo.src} width="200" height="39" alt="Ethos Construction" loading="lazy" />
       </a>
-      <nav aria-label="Footer">
+      <nav aria-label="Footer" id="footer-nav">
         <ul role="list" class="footer-nav">
           {site.nav.map((n) => <li><a class="u-reveal" href={n.href}>{n.label}</a></li>)}
         </ul>

@@ -37,6 +37,8 @@ const instagram = site.social.find((s) => s.label === 'Instagram')!;
       </a>
     </nav>
 
+    <!-- Without JavaScript the menu control jumps to the footer navigation instead. -->
+    <a class="menu-fallback" href="#footer-nav">Menu</a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-panel" data-menu-toggle>
       <span class="menu-toggle__label" data-menu-label>Menu</span>
       <span class="menu-toggle__icon" aria-hidden="true"><span></span><span></span></span>
@@ -248,11 +250,29 @@ const instagram = site.social.find((s) => s.label === 'Instagram')!;
     }
   }
 
+  .menu-fallback {
+    display: none;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
   @media (max-width: 959px) {
     .nav-desktop {
       display: none;
     }
     .menu-toggle {
+      display: inline-flex;
+    }
+    :global(html:not(.js)) .menu-toggle {
+      display: none;
+    }
+    :global(html:not(.js)) .menu-fallback {
       display: inline-flex;
     }
     .logo img {

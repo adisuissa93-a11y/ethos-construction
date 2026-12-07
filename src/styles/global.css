@@ -71,9 +71,9 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 16px); }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-/* Anchored sections clear the sticky header (and the section bar where there is one). */
-:target, [data-anchor] { scroll-margin-top: calc(var(--header-h) + 1.5rem); }
-@media (min-width: 960px) { .has-section-nav [data-anchor] { scroll-margin-top: calc(var(--header-h) + 5rem); } }
+/* Anchors and focused elements clear the sticky header (html scroll-padding above), and on pages
+   with a sticky section bar, the bar as well. */
+@media (min-width: 960px) { html:has(.section-nav) { scroll-padding-top: calc(var(--header-h) + 4.5rem); } }
 body {
   margin: 0;
   background: var(--paper);
@@ -223,7 +223,7 @@ a:hover .media--zoom img, a:focus-visible .media--zoom img, button:hover .media-
 .form-status:empty { display: none; }
 .form-status[data-state='success'] { color: var(--heading); }
 .form-status[data-state='error'] { color: #a4161a; }
-.demo-note { font-size: 0.9375rem; color: var(--muted); }
+.demo-note { font-size: 1rem; color: var(--muted); }
 
 .section--dark .field label { color: var(--on-dark); }
 .section--dark .field input, .section--dark .field textarea { background: transparent; color: var(--on-dark); border-color: rgba(255, 255, 255, 0.32); }
