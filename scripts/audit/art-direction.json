@@ -1,0 +1,21 @@
+{
+  "_note": "object-position focus points chosen by eye so crops keep the architecture in frame. Edit freely.",
+  "heroFocus": {
+    "harford-manor": "50% 62%",
+    "victor-wharf": "50% 30%",
+    "kingstown-street": "45% 55%",
+    "newspaper-house": "55% 45%",
+    "waterloo-road": "40% 40%",
+    "station-house": "60% 40%",
+    "old-police-station": "55% 45%",
+    "regency-street": "45% 50%",
+    "lant-street": "50% 55%"
+  },
+  "cardFocus": {
+    "harford-manor": "50% 60%",
+    "victor-wharf": "55% 50%",
+    "waterloo-road": "40% 45%",
+    "station-house": "45% 50%",
+    "old-police-station": "60% 50%"
+  }
+}

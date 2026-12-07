@@ -1,0 +1,76 @@
+---
+/**
+ * Responsive image from src/assets/images, referenced by original filename.
+ * Emits WebP srcset with intrinsic width/height (no layout shift). Optional `ratio`
+ * crops via CSS aspect-ratio + object-fit, with `focus` as the object-position.
+ */
+import { getImage } from 'astro:assets';
+import { altFor, getAsset, widthsFor } from '../lib/images';
+
+interface Props {
+  name: string;
+  alt?: string;
+  sizes?: string;
+  ratio?: string;
+  focus?: string;
+  priority?: boolean;
+  class?: string;
+  imgClass?: string;
+  maxWidth?: number;
+  zoom?: boolean;
+  parallax?: boolean;
+}
+
+const {
+  name,
+  alt,
+  sizes = '100vw',
+  ratio,
+  focus = '50% 50%',
+  priority = false,
+  class: className = '',
+  imgClass = '',
+  maxWidth = 2400,
+  zoom = false,
+  parallax = false,
+} = Astro.props;
+
+const meta = getAsset(name);
+const widths = widthsFor(meta, maxWidth);
+const img = await getImage({ src: meta, widths, format: 'webp', quality: 78 });
+const largest = widths[widths.length - 1];
+const height = Math.round((meta.height / meta.width) * largest);
+const style = [`--focus:${focus}`, ratio ? `aspect-ratio:${ratio}` : ''].filter(Boolean).join(';');
+---
+
+<div class:list={['media', { 'media--ratio': !!ratio, 'media--zoom': zoom, 'media--parallax': parallax }, className]} style={style}>
+  <img
+    src={img.src}
+    srcset={img.srcSet.attribute}
+    sizes={sizes}
+    width={largest}
+    height={height}
+    alt={alt ?? altFor(name)}
+    loading={priority ? 'eager' : 'lazy'}
+    decoding={priority ? 'sync' : 'async'}
+    fetchpriority={priority ? 'high' : undefined}
+    class:list={[imgClass, { settle: priority }]}
+    style={`object-position:${focus}`}
+    data-parallax={parallax ? '' : undefined}
+  />
+</div>
+
+<style>
+  .media--ratio img {
+    position: absolute;
+    inset: 0;
+  }
+  /* Parallax uses the independent `translate` property (set via --py by the motion
+     script) so it composes with the entrance `transform` animation. The image is 8%
+     taller than its frame, so a shift of at most 4% never reveals an edge. */
+  .media--parallax img {
+    height: 108%;
+    top: -4%;
+    translate: 0 var(--py, 0px);
+  }
+</style>

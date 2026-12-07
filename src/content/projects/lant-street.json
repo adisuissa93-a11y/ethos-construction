@@ -1,0 +1,35 @@
+{
+  "slug": "lant-street",
+  "sourceUrl": "https://ethosconstruction.co.uk/portfolio/lant-street/",
+  "name": "Lant Street",
+  "heading": "Lant Street, South Bank, London",
+  "tagline": "South Bank £3.8m",
+  "card": {
+    "label": "South Bank £3.8m",
+    "location": "South Bank",
+    "value": "£3.8m"
+  },
+  "intro": [
+    "A premium development of 14 new build apartments plus commercial in the postcode of SE1. Completed in Nov 2006, Lant Street was a boundary pushing development in the borough of Southwark with a modern glazed façade in conjunction with a specialist swiss manufacturer. The contract value for the site was £3.8m"
+  ],
+  "sections": [],
+  "galleries": [
+    [
+      "Lant-Street-2560px-Ethos-Construction.jpg"
+    ]
+  ],
+  "credits": [],
+  "value": null,
+  "testimonial": null,
+  "hero": "Lant-Street-2560px-Ethos-Construction.jpg",
+  "seo": {
+    "title": "Lant Street, London - Portfolio | Ethos Construction",
+    "description": "A premium development of 14 new build apartments plus commercial in South Bank of SE1. The contract value for the site was £3.8m. Completed in Nov 2006."
+  },
+  "cta": "Talk to us About your project",
+  "order": 11,
+  "featuredOnHome": false,
+  "heroFocus": "50% 55%",
+  "cardImage": "Lant-Street-2560px-Ethos-Construction.jpg",
+  "cardFocus": "50% 50%"
+}

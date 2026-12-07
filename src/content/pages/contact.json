@@ -1,0 +1,38 @@
+{
+  "seo": {
+    "title": "Contact Us - Ethos Construction | London and Home Counties, UK",
+    "description": "Contact us to find out more about our services, our work or to discuss your project. We work in and around London and the Home Counties"
+  },
+  "title": "Contact",
+  "intro": [
+    "Our clients value us as their approachable specialist contractor that delivers results to programme. In an era of generalist main contractors, we stand out for our fully integrated skilled specialist teams and tailored solutions.",
+    "Contact us about your project. We would be delighted to hear from you and to discuss how we can help."
+  ],
+  "form": {
+    "fields": [
+      {
+        "name": "your-name",
+        "label": "Name",
+        "type": "text",
+        "autocomplete": "name"
+      },
+      {
+        "name": "your-email",
+        "label": "Email",
+        "type": "email",
+        "autocomplete": "email"
+      },
+      {
+        "name": "your-phone",
+        "label": "Telephone",
+        "type": "tel",
+        "autocomplete": "tel"
+      }
+    ],
+    "submit": "Request Callback",
+    "requiredMarker": "*"
+  },
+  "locationLabel": "Our location",
+  "contactLabel": "Contact us",
+  "recruitment": "We are always interested in hearing from people who are passionate, open-minded and experienced in construction to work in our teams. Contact us with your CV and a covering email at [info@ethosconstruction.co.uk](mailto:info@ethosconstruction.co.uk)"
+}

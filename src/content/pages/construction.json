@@ -1,0 +1,55 @@
+{
+  "seo": {
+    "title": "Construction - Ethos Construction | London and Home Counties, UK",
+    "description": "Construction - we are a specialist main contractor with highly skilled teams of project managers, builders, joiners and more"
+  },
+  "title": "Construction",
+  "intro": [
+    "We work for private individuals, architects, developers, agents and investors on a variety of construction work including refurbishment and new build.",
+    "Every project needs different services and methods of working. We clarify these at the briefing stage and act flexibly to be the main contractor required for each project. We directly employ specialist skilled teams such as joiners and construction professionals to offer quality and flexibility. Our tailored service ensures that each project runs smoothly and hassle free."
+  ],
+  "openingImage": "Ethos-projects-9.jpg",
+  "sections": [
+    {
+      "id": "project-management",
+      "heading": "Project Management",
+      "body": [
+        "Our project managers have been with the company for over 20 years. We appoint a dedicated project manager at the beginning of every project to oversee the construction, manage the project scope and control costs. Our project managers also act as the main point of contact for all clients, stakeholders and sub-contractors. They remain on the project until handover to ensure that the project runs to programme and is delivered successfully."
+      ],
+      "image": "Ethos-Construction-Newspaper-09.jpg",
+      "imageAlt": "Newspaper House, Southwark: the completed building from the street"
+    },
+    {
+      "id": "quality",
+      "heading": "Quality",
+      "body": [
+        "Our [founders](/about-us/) instilled a respect for craftsmanship within the business and this legacy is evident in the quality of our [work](/work/). We have highly proficient construction and specialist teams employed directly within the business, enabling us to guarantee quality of finish, service and delivery. Some teams include several generations of the same family and have been with us since the business was founded.",
+        "The passionate craftspeople in our in-house [joinery](/joinery/) division create all of our exemplary architectural joinery and high quality fitted and freestanding furniture.",
+        "Each construction project is lead by a site manager who checks all works meet our exacting standards and those of our clients."
+      ],
+      "image": "Ethos-Construction-Clink-12.jpg"
+    },
+    {
+      "id": "health-safety",
+      "heading": "Health & Safety",
+      "body": [
+        "Each project undergoes an initial Health & Safety audit by our in-house H&S advisor which is then verified by an independent Health & Safety specialist. Stringent audits continue throughout each project and all documents and procedures are reviewed and checked right up until project completion."
+      ],
+      "image": "Ethos-Construction-Clink-03.jpg"
+    },
+    {
+      "id": "handover",
+      "heading": "Handover",
+      "body": [
+        "Once a project is complete, we undertake a thorough practical completion meeting to handover the project to the owner and relevant parties. We provide a seamless transition from a completed project to an inspiring space to be enjoyed.",
+        "[View some of our previous work.](/work/)"
+      ],
+      "image": "Ethos-Construction-handover.jpg"
+    }
+  ],
+  "relatedProjects": [
+    "victor-wharf",
+    "harford-manor",
+    "kingstown-street"
+  ]
+}

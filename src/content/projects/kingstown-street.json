@@ -1,0 +1,94 @@
+{
+  "slug": "kingstown-street",
+  "sourceUrl": "https://ethosconstruction.co.uk/portfolio/kingstown-street/",
+  "name": "Kingstown Street",
+  "heading": "Kingstown Street, Regents Park, London",
+  "tagline": "Revitalising traditional property",
+  "card": {
+    "label": "Regent's Park £1m",
+    "location": "Regent's Park",
+    "value": "£1m"
+  },
+  "intro": [
+    "We helped Robert Dye Architects achieve their vision for this traditional mews house on Kingstown Street in Primrose Hill, London NW1. Though the property is not listed, it is in a conservation area of Primrose Hill village and a sensitive site to develop.",
+    "We excavated the basement, extended onto a slither of garden space at the rear and added a floor at the roof level following the architect’s design. [St James Interiors](/joinery/), our sister company, created bespoke open staircases to unify the living spaces. The property achieved a considerable uplift in internal living spaces.",
+    "The property was shortlisted for the 2013 Camden Design Award ‘Enhancing Context’ and the 2014 RIBA Regional Awards: London."
+  ],
+  "sections": [
+    {
+      "heading": "Project complexities",
+      "body": [
+        "The masonry facade of the property was retained as per the planning permission, whilst large sections of the original property and a 1960s extension were demolished, and a basement created. The site is particularly tight and all materials had to be carefully taken through the front aperture into the small garden space."
+      ]
+    },
+    {
+      "heading": "Simplicity of materials",
+      "body": [
+        "The property is characterised by the choice of materials and the simple colour palette. Concrete, wood, glass and metal are used throughout to great effect creating crisp, sleek and light spaces perfect for modern living."
+      ]
+    },
+    {
+      "heading": "Impactful details",
+      "body": [
+        "We recreated period architectural details on the street level facade that had been lost when the property was extended in the 1960s. The ultra modern home we built is discreetly tucked away whilst the renewed period facade lifts the character of the streetscape."
+      ]
+    }
+  ],
+  "galleries": [
+    [
+      "Ethos-Construction-Kingstown-06.jpg",
+      "Ethos-Construction-Kingstown-05.jpg",
+      "Ethos-Construction-Kingstown-04.jpg"
+    ],
+    [
+      "Ethos-Construction-Kingstown-03.jpg",
+      "Ethos-Construction-Kingstown-02.jpg",
+      "Ethos-Construction-Kingstown-09.jpg",
+      "Ethos-Construction-Kingstown-01.jpg",
+      "Ethos-Construction-Kingstown-10.jpg"
+    ]
+  ],
+  "credits": [
+    {
+      "role": "Architect",
+      "name": "Robert Dye Architects",
+      "href": "https://www.robertdye.com/"
+    },
+    {
+      "role": "Structural Engineer",
+      "name": "Greig Ling",
+      "href": null
+    },
+    {
+      "role": "Services Engineer",
+      "name": "Peter Deer and Associates",
+      "href": "https://peterdeer.co.uk/"
+    },
+    {
+      "role": "Quantity Surveyor",
+      "name": "Nigel Ray & Partners",
+      "href": "http://www.nigelray.co.uk/"
+    }
+  ],
+  "value": "VALUE £1m",
+  "testimonial": {
+    "quote": [
+      "“We found the quality of this building company to be superb. They were thorough, hard working, focussed, communicative, responsible, friendly and efficient.”"
+    ],
+    "name": "Dr Emma Friedman",
+    "title": [
+      "Private Client, London"
+    ]
+  },
+  "hero": "Ethos-Construction-Kingstown-05.jpg",
+  "seo": {
+    "title": "Kingstown Street, London - Portfolio | Ethos Construction London",
+    "description": "Kingstown Street is in the conservation area of Primrose Hill. We helped Robert Dye Architects achieve their vision for this mews house"
+  },
+  "cta": "Talk to us About your project.",
+  "order": 3,
+  "featuredOnHome": true,
+  "heroFocus": "45% 55%",
+  "cardImage": "Ethos-Construction-Kingstown-05.jpg",
+  "cardFocus": "50% 50%"
+}

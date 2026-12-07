@@ -1,0 +1,440 @@
+---
+import Base from '../layouts/Base.astro';
+import Img from '../components/Img.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Testimonials from '../components/Testimonials.astro';
+import Rich from '../components/Rich.astro';
+import home from '../content/pages/home.json';
+import { getProject, projects, splitHeading } from '../lib/content';
+import { inline } from '../lib/inline';
+
+const heroProject = getProject(home.hero.project);
+const heroPlace = splitHeading(heroProject);
+// The source headline is set over three deliberate lines. The words are unchanged; the break
+// after "and" is presentation only.
+const headline = home.hero.lines.join(' ');
+const breakAt = home.hero.lines[0].indexOf(' and ') + ' and'.length;
+const heroLines =
+  breakAt > 4
+    ? [home.hero.lines[0].slice(0, breakAt), home.hero.lines[0].slice(breakAt + 1), ...home.hero.lines.slice(1)]
+    : home.hero.lines;
+if (heroLines.join(' ') !== headline) throw new Error('Hero headline split altered the text');
+
+// Art direction for the six homepage projects (presentation only; names, locations and
+// values come from the source listing via the project content).
+const art: Record<string, { image?: string; ratio: string; focus?: string; size?: 'large' }> = {
+  'victor-wharf': { image: 'Ethos-Construction-Clink-03.jpg', ratio: '6 / 5', focus: '50% 30%', size: 'large' },
+  'harford-manor': { ratio: '4 / 5', focus: '58% 50%' },
+  'kingstown-street': { ratio: '4 / 5', focus: '24% 50%' },
+  'newspaper-house': { ratio: '3 / 2', focus: '55% 50%' },
+  'waterloo-road': { ratio: '3 / 2', focus: '40% 45%' },
+  'ruislip-library': { ratio: '1 / 1', focus: '50% 60%' },
+};
+const selected = home.selectedWork.map((slug) => getProject(slug));
+---
+
+<Base title={home.seo.title} description={home.seo.description} ogImage={home.hero.image}>
+  <!-- Opening -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero__top">
+      <h1 id="hero-title" class="hero__title">
+        {
+          heroLines.map((line, i) => (
+            <>
+              <span class="hero-in" style={`--i:${i}`}>{line}</span>
+              {i < heroLines.length - 1 && ' '}
+            </>
+          ))
+        }
+      </h1>
+      <div class="hero__links hero-in" style="--i:4">
+        <a class="arrow-link" href="/work/">View our work <span class="arrow" aria-hidden="true"></span></a>
+        <a class="arrow-link" href="/contact/">Contact us <span class="arrow" aria-hidden="true"></span></a>
+      </div>
+    </div>
+    <figure class="hero__figure">
+      <div class="container hero__frame">
+        <Img
+          name={home.hero.image}
+          priority
+          parallax
+          focus="46% 56%"
+          sizes="(min-width: 1700px) 1560px, calc(100vw - 2 * clamp(20px, 4.2vw, 72px))"
+          class="hero__media"
+        />
+      </div>
+      <figcaption class="container hero__caption">
+        <a href={`/portfolio/${heroProject.slug}/`} class="hero__caption-link">
+          <span class="hero__caption-name">{heroPlace.name}</span>
+          <span class="hero__caption-place">{heroPlace.place}</span>
+        </a>
+        <span class="hero__caption-value num">{heroProject.card.label}</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- Introduction -->
+  <section class="section intro" aria-labelledby="intro-title">
+    <div class="container grid">
+      <p class="label intro__eyebrow" data-reveal>{home.intro.eyebrow}</p>
+      <h2 id="intro-title" class="intro__heading" data-reveal style="--i:1">{home.intro.heading}</h2>
+      <div class="intro__body">
+        {home.intro.body.map((p, i) => <p data-reveal style={`--i:${i + 2}`} set:html={inline(p)} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Selected work -->
+  <section class="section selected" aria-labelledby="selected-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2 id="selected-title" class="label">Selected work</h2>
+        <a class="arrow-link" href="/work/">All {projects.length} projects <span class="arrow" aria-hidden="true"></span></a>
+      </div>
+      <div class="selected__grid">
+        {
+          selected.map((p, i) => {
+            const a = art[p.slug] ?? { ratio: '4 / 3' };
+            return (
+              <ProjectCard
+                project={p}
+                image={a.image ?? p.cardImage}
+                focus={a.focus}
+                ratio={a.ratio}
+                index={i + 1}
+                size={a.size}
+                class={`selected__item selected__item--${i + 1}`}
+                sizes={i === 0 ? '(min-width: 960px) 58vw, 100vw' : '(min-width: 960px) 40vw, 100vw'}
+              />
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Construction and joinery -->
+  <section class="section services" aria-labelledby="services-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2 id="services-title" class="label">Construction and joinery</h2>
+      </div>
+      <div class="services__grid">
+        {
+          home.services.map((s, i) => (
+            <article class:list={['service', `service--${i + 1}`]} data-reveal style={`--i:${i}`}>
+              <a href={s.href} class="service__image" tabindex="-1" aria-hidden="true">
+                <Img name={s.image} ratio="4 / 5" focus={i === 0 ? '50% 50%' : '50% 40%'} sizes="(min-width: 960px) 42vw, 100vw" zoom />
+              </a>
+              <div class="service__body">
+                <p class="label label--muted num">{String(i + 1).padStart(2, '0')}</p>
+                <h3 class="service__title">
+                  <a href={s.href}>{s.title}</a>
+                </h3>
+                <Rich paragraphs={s.excerpt} />
+                <ul role="list" class="service__points">
+                  {s.points.map((pt) => (
+                    <li>
+                      <a class="u-reveal" href={pt.href}>{pt.label}</a>
+                    </li>
+                  ))}
+                </ul>
+                <a class="arrow-link" href={s.href}>
+                  Explore {s.title.toLowerCase()} <span class="arrow" aria-hidden="true" />
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <Testimonials />
+</Base>
+
+<style>
+  /* ------------------------------------------------ opening */
+  .hero {
+    display: flex;
+    flex-direction: column;
+    padding-top: clamp(1.75rem, 1rem + 3vw, 4.25rem);
+  }
+  .hero__top {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    align-items: end;
+    padding-bottom: clamp(1.75rem, 1rem + 2.4vw, 3.5rem);
+  }
+  .hero__title {
+    grid-column: 1 / span 10;
+    font-size: var(--step-5);
+    line-height: 1.01;
+    letter-spacing: -0.022em;
+    color: var(--ink);
+    text-wrap: initial;
+  }
+  .hero__title span {
+    display: block;
+  }
+  .hero__title span:last-child {
+    padding-left: 1.35em; /* a deliberate typographic indent on the closing line */
+  }
+  .hero__links {
+    grid-column: 11 / span 2;
+    display: grid;
+    justify-items: start;
+    gap: 0.25rem;
+    padding-bottom: 0.35rem;
+  }
+  /* The plate fills what remains of the first screen below the headline (header + top
+     padding + three headline lines + bottom padding + caption), never less than 420px. */
+  .hero__frame {
+    height: max(420px, calc(100svh - var(--header-h) - 2rem - 5.4vw - var(--step-5) * 3.03 - 2.75rem));
+    max-height: 980px;
+  }
+  .hero__frame :global(.hero__media) {
+    height: 100%;
+  }
+  .hero__caption {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 0.9rem;
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  .hero__caption-link {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 0.75rem;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .hero__caption-name {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .hero__caption-link:hover .hero__caption-name {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* ------------------------------------------------ introduction */
+  .intro {
+    padding-top: var(--space-2xl);
+  }
+  .intro__eyebrow {
+    grid-column: 1 / span 3;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--ink);
+    align-self: start;
+  }
+  .intro__heading {
+    grid-column: 5 / span 7;
+    font-size: var(--step-3);
+    color: var(--ink);
+  }
+  .intro__body {
+    grid-column: 5 / span 8;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--col-gap);
+    margin-top: var(--space-l);
+  }
+  .intro__body p {
+    max-width: 34rem;
+  }
+
+  /* ------------------------------------------------ selected work */
+  .selected__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    row-gap: var(--space-xl);
+    align-items: start;
+  }
+  .selected__grid :global(.selected__item--1) {
+    grid-column: 1 / span 7;
+  }
+  .selected__grid :global(.selected__item--2) {
+    grid-column: 9 / span 4;
+    margin-top: clamp(5rem, 16vw, 16rem);
+  }
+  .selected__grid :global(.selected__item--3) {
+    grid-column: 2 / span 4;
+  }
+  .selected__grid :global(.selected__item--4) {
+    grid-column: 7 / span 6;
+    margin-top: clamp(4rem, 12vw, 12rem);
+  }
+  .selected__grid :global(.selected__item--5) {
+    grid-column: 1 / span 6;
+  }
+  .selected__grid :global(.selected__item--6) {
+    grid-column: 8 / span 4;
+    margin-top: clamp(3rem, 9vw, 9rem);
+  }
+
+  /* ------------------------------------------------ services */
+  .services {
+    padding-top: 0;
+  }
+  .services__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    row-gap: var(--space-xl);
+    align-items: start;
+  }
+  .service {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .service--1 {
+    grid-column: 1 / span 5;
+  }
+  .service--2 {
+    grid-column: 7 / span 5;
+    margin-top: clamp(4rem, 14vw, 14rem);
+  }
+  .service__body {
+    display: grid;
+    gap: 1.1rem;
+    justify-items: start;
+  }
+  .service__title {
+    font-size: var(--step-4);
+    line-height: 1;
+  }
+  .service__title a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .service__points {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    padding: 0.9rem 0;
+    margin: 0.25rem 0 0;
+    width: 100%;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    font-size: 0.9375rem;
+  }
+  .service__points a {
+    display: inline-block;
+    padding-block: 0.35rem;
+    color: var(--heading);
+  }
+
+  /* ------------------------------------------------ tablet */
+  @media (max-width: 1099px) {
+    .hero__title {
+      grid-column: 1 / -1;
+    }
+    .hero__links {
+      grid-column: 1 / -1;
+      grid-auto-flow: column;
+      justify-content: start;
+      gap: 2rem;
+      margin-top: 1.25rem;
+    }
+    .hero__frame {
+      height: max(380px, calc(100svh - var(--header-h) - 2rem - 5.4vw - var(--step-5) * 3.03 - 7.25rem));
+    }
+    .intro__heading,
+    .intro__body {
+      grid-column: 4 / -1;
+    }
+  }
+
+  @media (max-width: 959px) {
+    .selected__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: var(--space-l);
+    }
+    .selected__grid :global(.selected__item) {
+      grid-column: auto !important;
+      margin-top: 0 !important;
+    }
+    .selected__grid :global(.selected__item--1) {
+      grid-column: 1 / -1 !important;
+    }
+    .selected__grid :global(.selected__item--2),
+    .selected__grid :global(.selected__item--6) {
+      margin-top: var(--space-l) !important;
+    }
+    .service--1,
+    .service--2 {
+      grid-column: 1 / -1;
+      margin-top: 0;
+    }
+    .service {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: end;
+    }
+    .intro__eyebrow {
+      grid-column: 1 / -1;
+      margin-bottom: var(--space-m);
+    }
+    .intro__heading,
+    .intro__body {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* ------------------------------------------------ mobile: its own composition */
+  @media (max-width: 599px) {
+    .hero__top {
+      padding-bottom: 1.5rem;
+    }
+    .hero__title {
+      /* sized so that each of the three lines holds on a phone */
+      font-size: min(3.25rem, calc(10.6vw - 4px));
+    }
+    .hero__title span:last-child {
+      padding-left: 0;
+    }
+    .hero__links {
+      gap: 1.5rem;
+    }
+    .hero__frame {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4 / 5;
+      max-height: 78svh;
+    }
+    .intro__body {
+      grid-template-columns: 1fr;
+    }
+    .selected__grid {
+      grid-template-columns: 1fr;
+      row-gap: var(--space-l);
+    }
+    .selected__grid :global(.selected__item) {
+      grid-column: 1 / -1 !important;
+      margin-top: 0 !important;
+    }
+    .selected__grid :global(.selected__item--1) {
+      margin-inline: calc(-1 * var(--gutter));
+    }
+    .selected__grid :global(.selected__item--1 .card__meta) {
+      padding-inline: var(--gutter);
+    }
+    .selected__grid :global(.selected__item:nth-child(odd):not(.selected__item--1)) {
+      width: 86%;
+      justify-self: end;
+    }
+    .selected__grid :global(.selected__item:nth-child(even)) {
+      width: 86%;
+    }
+    .service {
+      grid-template-columns: 1fr;
+    }
+    .service__title {
+      font-size: clamp(2.4rem, 11vw, 3rem);
+    }
+  }
+</style>

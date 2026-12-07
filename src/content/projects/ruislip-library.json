@@ -1,0 +1,35 @@
+{
+  "slug": "ruislip-library",
+  "sourceUrl": "https://ethosconstruction.co.uk/portfolio/ruislip-library/",
+  "name": "Ruislip Library",
+  "heading": "Ruislip Library, Ruislip",
+  "tagline": "Ruislip £5.6m",
+  "card": {
+    "label": "Ruislip £5.6m",
+    "location": "Ruislip",
+    "value": "£5.6m"
+  },
+  "intro": [
+    "This project was a first of its kind from Hillingdon council which was commissioned through Hillingdon First. Ethos won this project through a competitive tender process. With the development of 31 residential units, completed in Dec 2020 the contract value for this project was £5.6m"
+  ],
+  "sections": [],
+  "galleries": [
+    [
+      "South-Ruislip-Library-2560px-Ethos-Construction.jpg"
+    ]
+  ],
+  "credits": [],
+  "value": null,
+  "testimonial": null,
+  "hero": "South-Ruislip-Library-2560px-Ethos-Construction.jpg",
+  "seo": {
+    "title": "Ruislip Library - Portfolio | Ethos Construction",
+    "description": "This project was a first of its kind from Hillingdon council. With 31 residential units, completed in Dec 2020 the contract value was £5.6m"
+  },
+  "cta": "Talk to us About your project",
+  "order": 6,
+  "featuredOnHome": true,
+  "heroFocus": "50% 50%",
+  "cardImage": "South-Ruislip-Library-2560px-Ethos-Construction.jpg",
+  "cardFocus": "50% 50%"
+}

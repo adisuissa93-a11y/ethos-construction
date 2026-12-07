@@ -1,0 +1,35 @@
+{
+  "slug": "station-house",
+  "sourceUrl": "https://ethosconstruction.co.uk/portfolio/station-house/",
+  "name": "Station House",
+  "heading": "Station House, Muswell Hill, London",
+  "tagline": "Muswell Hill £912k",
+  "card": {
+    "label": "Station House £912k",
+    "location": "Station House",
+    "value": "£912k"
+  },
+  "intro": [
+    "A new build development of 3 premium new build homes in Muswell Hill, completed in 2018 with a contact value of £912k, built for developer – Acorn Property Group."
+  ],
+  "sections": [],
+  "galleries": [
+    [
+      "Ethos-projects-FG-01.jpg"
+    ]
+  ],
+  "credits": [],
+  "value": null,
+  "testimonial": null,
+  "hero": "Ethos-projects-FG-01.jpg",
+  "seo": {
+    "title": "Station House, London - Portfolio | Ethos Construction",
+    "description": "A new build development of 3 premium new build homes in Muswell Hill, completed in 2018 with a contact value of £912k, built for developer – Acorn Property Group."
+  },
+  "cta": "Talk to us About your project",
+  "order": 12,
+  "featuredOnHome": false,
+  "heroFocus": "60% 40%",
+  "cardImage": "Ethos-projects-FG-01.jpg",
+  "cardFocus": "45% 50%"
+}

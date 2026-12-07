@@ -1,0 +1,542 @@
+{
+ "Background-01.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Background-01.jpg",
+  "path": "source-assets/unused-variants/harford-manor/Background-01.jpg",
+  "group": "harford-manor",
+  "unused_reason": "darkened Harford Manor rear elevation used behind homepage testimonials and Harford CTA"
+ },
+ "ETHOS-blk.png": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/ETHOS-blk.png",
+  "path": "src/assets/images/brand/ETHOS-blk.png",
+  "group": "brand",
+  "unused_reason": null
+ },
+ "ETHOS-wht.png": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/ETHOS-wht.png",
+  "path": "src/assets/images/brand/ETHOS-wht.png",
+  "group": "brand",
+  "unused_reason": null
+ },
+ "Ethos-2.png": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-2.png",
+  "path": "src/assets/images/brand/Ethos-2.png",
+  "group": "brand",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Clink-02.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-02.jpg",
+  "path": "src/assets/images/victor-wharf/Ethos-Construction-Clink-02.jpg",
+  "group": "victor-wharf",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Clink-03.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-03.jpg",
+  "path": "src/assets/images/victor-wharf/Ethos-Construction-Clink-03.jpg",
+  "group": "victor-wharf",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Clink-04.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-04.jpg",
+  "path": "src/assets/images/victor-wharf/Ethos-Construction-Clink-04.jpg",
+  "group": "victor-wharf",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Clink-06.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-06.jpg",
+  "path": "src/assets/images/victor-wharf/Ethos-Construction-Clink-06.jpg",
+  "group": "victor-wharf",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Clink-07.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-07.jpg",
+  "path": "src/assets/images/victor-wharf/Ethos-Construction-Clink-07.jpg",
+  "group": "victor-wharf",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Clink-08.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-08.jpg",
+  "path": "src/assets/images/victor-wharf/Ethos-Construction-Clink-08.jpg",
+  "group": "victor-wharf",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Clink-09.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-09.jpg",
+  "path": "src/assets/images/victor-wharf/Ethos-Construction-Clink-09.jpg",
+  "group": "victor-wharf",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Clink-10.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-10.jpg",
+  "path": "src/assets/images/victor-wharf/Ethos-Construction-Clink-10.jpg",
+  "group": "victor-wharf",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Clink-11.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-11.jpg",
+  "path": "src/assets/images/victor-wharf/Ethos-Construction-Clink-11.jpg",
+  "group": "victor-wharf",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Clink-12.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-12.jpg",
+  "path": "src/assets/images/victor-wharf/Ethos-Construction-Clink-12.jpg",
+  "group": "victor-wharf",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Clink-13.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-13.jpg",
+  "path": "src/assets/images/victor-wharf/Ethos-Construction-Clink-13.jpg",
+  "group": "victor-wharf",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Clink-14.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-14.jpg",
+  "path": "src/assets/images/victor-wharf/Ethos-Construction-Clink-14.jpg",
+  "group": "victor-wharf",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Clink-15.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-15.jpg",
+  "path": "source-assets/unused-variants/victor-wharf/Ethos-Construction-Clink-15.jpg",
+  "group": "victor-wharf",
+  "unused_reason": "pixel-identical to Ethos-Construction-Clink-03.jpg (Construction page on source)"
+ },
+ "Ethos-Construction-Harford-01.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Harford-01.jpg",
+  "path": "src/assets/images/harford-manor/Ethos-Construction-Harford-01.jpg",
+  "group": "harford-manor",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Harford-02.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Harford-02.jpg",
+  "path": "src/assets/images/harford-manor/Ethos-Construction-Harford-02.jpg",
+  "group": "harford-manor",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Harford-04.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Harford-04.jpg",
+  "path": "src/assets/images/harford-manor/Ethos-Construction-Harford-04.jpg",
+  "group": "harford-manor",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Harford-06.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Harford-06.jpg",
+  "path": "src/assets/images/harford-manor/Ethos-Construction-Harford-06.jpg",
+  "group": "harford-manor",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Harford-07.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Harford-07.jpg",
+  "path": "src/assets/images/harford-manor/Ethos-Construction-Harford-07.jpg",
+  "group": "harford-manor",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Harford-10.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Harford-10.jpg",
+  "path": "src/assets/images/harford-manor/Ethos-Construction-Harford-10.jpg",
+  "group": "harford-manor",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Harford-12.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Harford-12.jpg",
+  "path": "src/assets/images/harford-manor/Ethos-Construction-Harford-12.jpg",
+  "group": "harford-manor",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Harford-13.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Harford-13.jpg",
+  "path": "src/assets/images/harford-manor/Ethos-Construction-Harford-13.jpg",
+  "group": "harford-manor",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Harford-14.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Harford-14.jpg",
+  "path": "src/assets/images/harford-manor/Ethos-Construction-Harford-14.jpg",
+  "group": "harford-manor",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Harford-15.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Harford-15.jpg",
+  "path": "src/assets/images/harford-manor/Ethos-Construction-Harford-15.jpg",
+  "group": "harford-manor",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Harford-16.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Harford-16.jpg",
+  "path": "src/assets/images/harford-manor/Ethos-Construction-Harford-16.jpg",
+  "group": "harford-manor",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Harford-17.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Harford-17.jpg",
+  "path": "src/assets/images/harford-manor/Ethos-Construction-Harford-17.jpg",
+  "group": "harford-manor",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Harford-18.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Harford-18.jpg",
+  "path": "src/assets/images/harford-manor/Ethos-Construction-Harford-18.jpg",
+  "group": "harford-manor",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Kingstown-01.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Kingstown-01.jpg",
+  "path": "src/assets/images/kingstown-street/Ethos-Construction-Kingstown-01.jpg",
+  "group": "kingstown-street",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Kingstown-02.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Kingstown-02.jpg",
+  "path": "src/assets/images/kingstown-street/Ethos-Construction-Kingstown-02.jpg",
+  "group": "kingstown-street",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Kingstown-03.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Kingstown-03.jpg",
+  "path": "src/assets/images/kingstown-street/Ethos-Construction-Kingstown-03.jpg",
+  "group": "kingstown-street",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Kingstown-04.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Kingstown-04.jpg",
+  "path": "src/assets/images/kingstown-street/Ethos-Construction-Kingstown-04.jpg",
+  "group": "kingstown-street",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Kingstown-05.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Kingstown-05.jpg",
+  "path": "src/assets/images/kingstown-street/Ethos-Construction-Kingstown-05.jpg",
+  "group": "kingstown-street",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Kingstown-06.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Kingstown-06.jpg",
+  "path": "src/assets/images/kingstown-street/Ethos-Construction-Kingstown-06.jpg",
+  "group": "kingstown-street",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Kingstown-09.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Kingstown-09.jpg",
+  "path": "src/assets/images/kingstown-street/Ethos-Construction-Kingstown-09.jpg",
+  "group": "kingstown-street",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Kingstown-10.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Kingstown-10.jpg",
+  "path": "src/assets/images/kingstown-street/Ethos-Construction-Kingstown-10.jpg",
+  "group": "kingstown-street",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Newspaper-01.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Newspaper-01.jpg",
+  "path": "src/assets/images/newspaper-house/Ethos-Construction-Newspaper-01.jpg",
+  "group": "newspaper-house",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Newspaper-02.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Newspaper-02.jpg",
+  "path": "src/assets/images/newspaper-house/Ethos-Construction-Newspaper-02.jpg",
+  "group": "newspaper-house",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Newspaper-03.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Newspaper-03.jpg",
+  "path": "src/assets/images/newspaper-house/Ethos-Construction-Newspaper-03.jpg",
+  "group": "newspaper-house",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Newspaper-04.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Newspaper-04.jpg",
+  "path": "src/assets/images/newspaper-house/Ethos-Construction-Newspaper-04.jpg",
+  "group": "newspaper-house",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Newspaper-05.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Newspaper-05.jpg",
+  "path": "src/assets/images/newspaper-house/Ethos-Construction-Newspaper-05.jpg",
+  "group": "newspaper-house",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Newspaper-07.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Newspaper-07.jpg",
+  "path": "src/assets/images/newspaper-house/Ethos-Construction-Newspaper-07.jpg",
+  "group": "newspaper-house",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Newspaper-09.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Newspaper-09.jpg",
+  "path": "src/assets/images/newspaper-house/Ethos-Construction-Newspaper-09.jpg",
+  "group": "newspaper-house",
+  "unused_reason": null
+ },
+ "Ethos-Construction-NewspaperHse-cta.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-NewspaperHse-cta.jpg",
+  "path": "source-assets/unused-variants/newspaper-house/Ethos-Construction-NewspaperHse-cta.jpg",
+  "group": "newspaper-house",
+  "unused_reason": "washed-out copy of Newspaper-09 (CTA background)"
+ },
+ "Ethos-Construction-VictorWharf-cta.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-VictorWharf-cta.jpg",
+  "path": "source-assets/unused-variants/victor-wharf/Ethos-Construction-VictorWharf-cta.jpg",
+  "group": "victor-wharf",
+  "unused_reason": "darkened copy of Clink-03 (CTA background)"
+ },
+ "Ethos-Construction-Waterloo-Rd-01.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Waterloo-Rd-01.jpg",
+  "path": "src/assets/images/waterloo-road/Ethos-Construction-Waterloo-Rd-01.jpg",
+  "group": "waterloo-road",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Waterloo-Rd-02.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Waterloo-Rd-02.jpg",
+  "path": "src/assets/images/waterloo-road/Ethos-Construction-Waterloo-Rd-02.jpg",
+  "group": "waterloo-road",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Waterloo-Rd-03.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Waterloo-Rd-03.jpg",
+  "path": "src/assets/images/waterloo-road/Ethos-Construction-Waterloo-Rd-03.jpg",
+  "group": "waterloo-road",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Waterloo-Rd-04.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Waterloo-Rd-04.jpg",
+  "path": "src/assets/images/waterloo-road/Ethos-Construction-Waterloo-Rd-04.jpg",
+  "group": "waterloo-road",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Waterloo-Rd-05.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Waterloo-Rd-05.jpg",
+  "path": "src/assets/images/waterloo-road/Ethos-Construction-Waterloo-Rd-05.jpg",
+  "group": "waterloo-road",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Waterloo-Rd-06.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Waterloo-Rd-06.jpg",
+  "path": "src/assets/images/waterloo-road/Ethos-Construction-Waterloo-Rd-06.jpg",
+  "group": "waterloo-road",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Waterloo-Rd-07.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Waterloo-Rd-07.jpg",
+  "path": "src/assets/images/waterloo-road/Ethos-Construction-Waterloo-Rd-07.jpg",
+  "group": "waterloo-road",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Waterloo-Rd-08.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Waterloo-Rd-08.jpg",
+  "path": "src/assets/images/waterloo-road/Ethos-Construction-Waterloo-Rd-08.jpg",
+  "group": "waterloo-road",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Waterloo-Rd-09.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Waterloo-Rd-09.jpg",
+  "path": "src/assets/images/waterloo-road/Ethos-Construction-Waterloo-Rd-09.jpg",
+  "group": "waterloo-road",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Waterloo-Rd-10.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Waterloo-Rd-10.jpg",
+  "path": "src/assets/images/waterloo-road/Ethos-Construction-Waterloo-Rd-10.jpg",
+  "group": "waterloo-road",
+  "unused_reason": null
+ },
+ "Ethos-Construction-Waterloo-cta.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Waterloo-cta.jpg",
+  "path": "source-assets/unused-variants/waterloo-road/Ethos-Construction-Waterloo-cta.jpg",
+  "group": "waterloo-road",
+  "unused_reason": "darkened copy of Waterloo-Rd-01 (CTA background)"
+ },
+ "Ethos-projects-footer2.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-projects-footer2.jpg",
+  "path": "source-assets/unused-variants/kingstown-street/Ethos-projects-footer2.jpg",
+  "group": "kingstown-street",
+  "unused_reason": "Kingstown Street mews view with a baked-in white wash (CTA background); no unwashed original found publicly"
+ },
+ "HM-5-scaled.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/HM-5-scaled.jpg",
+  "path": "src/assets/images/harford-manor/HM-5-scaled.jpg",
+  "group": "harford-manor",
+  "unused_reason": null
+ },
+ "Pin-button-Ethos2.png": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Pin-button-Ethos2.png",
+  "path": "source-assets/unused-variants/brand/Pin-button-Ethos2.png",
+  "group": "brand",
+  "unused_reason": "Google Maps marker for the contact map (map embed not carried into preview)"
+ },
+ "cropped-ETHOS.png": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2020/09/cropped-ETHOS.png",
+  "path": "src/assets/images/brand/cropped-ETHOS.png",
+  "group": "brand",
+  "unused_reason": null
+ },
+ "Ethos-projects-6.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2021/01/Ethos-projects-6.jpg",
+  "path": "src/assets/images/joinery/Ethos-projects-6.jpg",
+  "group": "joinery",
+  "unused_reason": null
+ },
+ "Ethos-projects-9.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2021/01/Ethos-projects-9.jpg",
+  "path": "src/assets/images/construction/Ethos-projects-9.jpg",
+  "group": "construction",
+  "unused_reason": null
+ },
+ "Ethos-workshop-1.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2021/01/Ethos-workshop-1.jpg",
+  "path": "src/assets/images/joinery/Ethos-workshop-1.jpg",
+  "group": "joinery",
+  "unused_reason": null
+ },
+ "About-1.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2021/03/About-1.jpg",
+  "path": "src/assets/images/about/About-1.jpg",
+  "group": "about",
+  "unused_reason": null
+ },
+ "About-3.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2021/03/About-3.jpg",
+  "path": "src/assets/images/about/About-3.jpg",
+  "group": "about",
+  "unused_reason": null
+ },
+ "About-4.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2021/03/About-4.jpg",
+  "path": "src/assets/images/about/About-4.jpg",
+  "group": "about",
+  "unused_reason": null
+ },
+ "About-6.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2021/03/About-6.jpg",
+  "path": "src/assets/images/about/About-6.jpg",
+  "group": "about",
+  "unused_reason": null
+ },
+ "Ethos-Construction-handover.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2021/03/Ethos-Construction-handover.jpg",
+  "path": "src/assets/images/construction/Ethos-Construction-handover.jpg",
+  "group": "construction",
+  "unused_reason": null
+ },
+ "Ethos-projects-FG-01.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Ethos-projects-FG-01.jpg",
+  "path": "src/assets/images/station-house/Ethos-projects-FG-01.jpg",
+  "group": "station-house",
+  "unused_reason": null
+ },
+ "Ethos-projects-LS-01.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Ethos-projects-LS-01.jpg",
+  "path": "source-assets/unused-variants/lant-street/Ethos-projects-LS-01.jpg",
+  "group": "lant-street",
+  "unused_reason": "same photograph as Lant-Street-2560px-Ethos-Construction.jpg, alternative crop (Work card on source)"
+ },
+ "Ethos-projects-RS-01.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Ethos-projects-RS-01.jpg",
+  "path": "source-assets/unused-variants/regency-street/Ethos-projects-RS-01.jpg",
+  "group": "regency-street",
+  "unused_reason": "same photograph as Regency-Street-2560px-Ethos-Construction.jpg, alternative crop (Work card on source)"
+ },
+ "Ethos-projects-SR-01.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Ethos-projects-SR-01.jpg",
+  "path": "source-assets/unused-variants/ruislip-library/Ethos-projects-SR-01.jpg",
+  "group": "ruislip-library",
+  "unused_reason": "same photograph as South-Ruislip-Library-2560px-Ethos-Construction.jpg, alternative crop (Home/Work card on source)"
+ },
+ "Fortis-Green-cta-Ethos-Construction.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Fortis-Green-cta-Ethos-Construction.jpg",
+  "path": "source-assets/unused-variants/station-house/Fortis-Green-cta-Ethos-Construction.jpg",
+  "group": "station-house",
+  "unused_reason": "darkened copy of Ethos-projects-FG-01.jpg (CTA background)"
+ },
+ "Lant-Street-2560px-Ethos-Construction.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Lant-Street-2560px-Ethos-Construction.jpg",
+  "path": "src/assets/images/lant-street/Lant-Street-2560px-Ethos-Construction.jpg",
+  "group": "lant-street",
+  "unused_reason": null
+ },
+ "Lant-Street-cta-Ethos-Construction.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Lant-Street-cta-Ethos-Construction.jpg",
+  "path": "source-assets/unused-variants/lant-street/Lant-Street-cta-Ethos-Construction.jpg",
+  "group": "lant-street",
+  "unused_reason": "darkened copy of the Lant Street image (CTA background)"
+ },
+ "Long-Lane-2540px-Ethos-Construction.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Long-Lane-2540px-Ethos-Construction.jpg",
+  "path": "source-assets/unused-variants/long-lane/Long-Lane-2540px-Ethos-Construction.jpg",
+  "group": "long-lane",
+  "unused_reason": "duplicate of Long-Lane-2560px-Ethos-Construction.jpg (Work card on source)"
+ },
+ "Long-Lane-2560px-Ethos-Construction.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Long-Lane-2560px-Ethos-Construction.jpg",
+  "path": "src/assets/images/long-lane/Long-Lane-2560px-Ethos-Construction.jpg",
+  "group": "long-lane",
+  "unused_reason": null
+ },
+ "Long-Lane-cta-Ethos-Construction.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Long-Lane-cta-Ethos-Construction.jpg",
+  "path": "source-assets/unused-variants/long-lane/Long-Lane-cta-Ethos-Construction.jpg",
+  "group": "long-lane",
+  "unused_reason": "darkened copy of the Long Lane image (CTA background)"
+ },
+ "Old-Police-Station-2540px-Ethos-Construction.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Old-Police-Station-2540px-Ethos-Construction.jpg",
+  "path": "source-assets/unused-variants/old-police-station/Old-Police-Station-2540px-Ethos-Construction.jpg",
+  "group": "old-police-station",
+  "unused_reason": "duplicate of Old-Police-Station-2560px-Ethos-Construction.jpg (Work card on source)"
+ },
+ "Old-Police-Station-2560px-Ethos-Construction.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Old-Police-Station-2560px-Ethos-Construction.jpg",
+  "path": "src/assets/images/old-police-station/Old-Police-Station-2560px-Ethos-Construction.jpg",
+  "group": "old-police-station",
+  "unused_reason": null
+ },
+ "Old-Police-Station-cta-Ethos-Construction.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Old-Police-Station-cta-Ethos-Construction.jpg",
+  "path": "source-assets/unused-variants/old-police-station/Old-Police-Station-cta-Ethos-Construction.jpg",
+  "group": "old-police-station",
+  "unused_reason": "darkened copy of the Old Police Station image (CTA background)"
+ },
+ "Preston-Way-2540px-Ethos-Construction.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Preston-Way-2540px-Ethos-Construction.jpg",
+  "path": "source-assets/unused-variants/preston-waye/Preston-Way-2540px-Ethos-Construction.jpg",
+  "group": "preston-waye",
+  "unused_reason": "duplicate of Preston-Way-2560px-Ethos-Construction.jpg (Work card on source)"
+ },
+ "Preston-Way-2560px-Ethos-Construction.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Preston-Way-2560px-Ethos-Construction.jpg",
+  "path": "src/assets/images/preston-waye/Preston-Way-2560px-Ethos-Construction.jpg",
+  "group": "preston-waye",
+  "unused_reason": null
+ },
+ "Preston-Way-cta-Ethos-Construction.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Preston-Way-cta-Ethos-Construction.jpg",
+  "path": "source-assets/unused-variants/preston-waye/Preston-Way-cta-Ethos-Construction.jpg",
+  "group": "preston-waye",
+  "unused_reason": "darkened copy of the Preston Waye image (CTA background)"
+ },
+ "Regency-Street-2560px-Ethos-Construction.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Regency-Street-2560px-Ethos-Construction.jpg",
+  "path": "src/assets/images/regency-street/Regency-Street-2560px-Ethos-Construction.jpg",
+  "group": "regency-street",
+  "unused_reason": null
+ },
+ "Regency-Street-cta-Ethos-Construction.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Regency-Street-cta-Ethos-Construction.jpg",
+  "path": "source-assets/unused-variants/regency-street/Regency-Street-cta-Ethos-Construction.jpg",
+  "group": "regency-street",
+  "unused_reason": "darkened copy of the Regency Street image (CTA background)"
+ },
+ "South-Ruislip-Library-2560px-Ethos-Construction.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2022/09/South-Ruislip-Library-2560px-Ethos-Construction.jpg",
+  "path": "src/assets/images/ruislip-library/South-Ruislip-Library-2560px-Ethos-Construction.jpg",
+  "group": "ruislip-library",
+  "unused_reason": null
+ },
+ "South-Ruislip-Library-cta-Ethos-Construction.jpg": {
+  "source_url": "https://ethosconstruction.co.uk/wp-content/uploads/2022/09/South-Ruislip-Library-cta-Ethos-Construction.jpg",
+  "path": "source-assets/unused-variants/ruislip-library/South-Ruislip-Library-cta-Ethos-Construction.jpg",
+  "group": "ruislip-library",
+  "unused_reason": "darkened copy of the Ruislip Library image (CTA background)"
+ }
+}

@@ -1,0 +1,127 @@
+---
+import { getAsset } from '../lib/images';
+import site from '../content/site.json';
+// Original white logo artwork (ETHOS-wht.png), served unaltered, for the near-black footer.
+const logo = getAsset('ETHOS-wht.png');
+---
+
+<footer class="site-footer section--dark on-dark">
+  <div class="container">
+    <div class="footer-top">
+      <a href="/" class="footer-logo">
+        <img src={logo.src} width="200" height="39" alt="Ethos Construction" loading="lazy" />
+      </a>
+      <nav aria-label="Footer">
+        <ul role="list" class="footer-nav">
+          {site.nav.map((n) => <li><a class="u-reveal" href={n.href}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+
+    <div class="footer-mid">
+      <address>
+        <p class="label">Office</p>
+        <p>{site.address.lines.map((l, i) => (i ? [<br />, l] : l))}</p>
+      </address>
+      <div>
+        <p class="label">Contact</p>
+        <p><a class="u-reveal" href={site.phone.href}>{site.phone.display}</a></p>
+        <p><a class="u-reveal" href={`mailto:${site.email}`}>{site.email}</a></p>
+      </div>
+      <div>
+        <p class="label">Follow</p>
+        {site.social.map((s) => <p><a class="u-reveal" href={s.href} rel="noopener">{s.label}</a></p>)}
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <ul role="list" class="footer-policies">
+        {site.policyLinks.map((p) => <li><a class="u-reveal" href={p.href}>{p.label}</a></li>)}
+      </ul>
+      <p>{site.copyright}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: var(--space-xl) var(--space-l);
+    font-size: 1rem;
+  }
+  a {
+    color: var(--on-dark);
+    text-decoration: none;
+  }
+  .footer-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-bottom: var(--space-l);
+    border-bottom: 1px solid var(--on-dark-line);
+  }
+  .footer-logo img {
+    width: 200px;
+    height: auto;
+  }
+  .footer-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem clamp(1.5rem, 3vw, 2.75rem);
+    margin: 0;
+  }
+  .footer-nav a {
+    display: inline-block;
+    padding-block: 0.6rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .footer-mid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-m);
+    padding-block: var(--space-l);
+    line-height: 1.7;
+  }
+  .footer-mid address {
+    font-style: normal;
+  }
+  .footer-mid .label {
+    margin-bottom: 0.9rem;
+    color: var(--on-dark-muted);
+  }
+  .footer-mid p a {
+    display: inline-block;
+    padding-block: 0.15rem;
+  }
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--on-dark-line);
+    font-size: 0.9375rem;
+  }
+  .footer-policies {
+    display: flex;
+    gap: 1.75rem;
+    margin: 0;
+  }
+  .footer-policies a {
+    display: inline-block;
+    padding-block: 0.35rem;
+  }
+  @media (max-width: 767px) {
+    .footer-mid {
+      grid-template-columns: 1fr;
+    }
+    .footer-nav {
+      flex-direction: column;
+      gap: 0;
+    }
+  }
+</style>

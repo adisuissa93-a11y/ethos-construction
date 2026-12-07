@@ -1,0 +1,48 @@
+{
+  "slug": "disclaimer-policy",
+  "sourceUrl": "https://ethosconstruction.co.uk/disclaimer-policy/",
+  "title": "Disclaimer",
+  "sourceHeading": "DISCLAIMER",
+  "seo": {
+    "title": "Disclaimer - Ethos Construction | London and the Home Counties",
+    "description": "This disclaimer applies to the entire contents of this Website under the domain name www.ethosconstruction.co.uk (“Website”) and to any correspondence by e"
+  },
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "This disclaimer applies to the entire contents of this Website under the domain name [www.ethosconstruction.co.uk](/) (“Website”) and to any correspondence by e-mail between you and Ethos Construction London Ltd (“The Company”). Please read this disclaimer carefully before using this Website."
+    },
+    {
+      "type": "paragraph",
+      "text": "This website is provided by Ethos Construction in good faith on an “as is” basis. Your use of this site indicates that you accept this disclaimer whether or not you register with the Company."
+    },
+    {
+      "type": "paragraph",
+      "text": "The site is provided free of charge and for information only. Unless otherwise stated, the content on this site is for the personal, non-commercial use of individuals only."
+    },
+    {
+      "type": "paragraph",
+      "text": "It may not be copied, reproduced, distributed, edited or in any other way modified without prior written consent from Ethos Construction. Use of this site does not constitute any kind of contractual relationship with Ethos Construction."
+    },
+    {
+      "type": "heading",
+      "text": "Ethos Construction"
+    },
+    {
+      "type": "list",
+      "items": [
+        "makes every effort to make sure the site provides up-to-date and accurate information.",
+        "to the extent permitted by applicable law, gives no representations, warranties or conditions concerning the site, its content or other sites linked to it.",
+        "does not represent or warrant that the site will be free from errors.",
+        "does not warrant that the site will be free from viruses not that access to the site will be uninterrupted.",
+        "does not accept liability for any error or omission in the information or services provided on, downloaded from, or accessed via this site, nor for losses or damages arising in any way from an individual’s use of the site, except as required under applicable law.",
+        "may make changes to the content on this site at any time. Sometimes links to third party sites will be provided from this site.",
+        "does not accept any responsibility or liability, nor offer any warranties or representations relating to the content or practices of these third parties, nor for their privacy and security procedures which may differ from Ethos Construction. Links to third party sites do not necessarily constitute an endorsement of that site."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Ethos Construction reserves all intellectual property rights for the content on this site, unless otherwise stated. The content is protected by copyright laws."
+    }
+  ]
+}

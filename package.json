@@ -1,0 +1,23 @@
+{
+  "name": "ethos-construction-preview",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Redesign preview for Ethos Construction (static Astro build).",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/playfair-display": "^5.3.1",
+    "@fontsource-variable/source-sans-3": "^5.3.2",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}

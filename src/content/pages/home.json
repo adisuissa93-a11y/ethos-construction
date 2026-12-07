@@ -1,0 +1,82 @@
+{
+  "seo": {
+    "title": "Ethos Construction | London and the Home Counties, UK",
+    "description": "Ethos Construction is a specialist main contractor delivering prime residential projects in and around London and the Home Counties"
+  },
+  "hero": {
+    "lines": [
+      "Creating impact and building quality,",
+      "from start to finish"
+    ],
+    "image": "HM-5-scaled.jpg",
+    "project": "harford-manor"
+  },
+  "intro": {
+    "eyebrow": "ETHOS CONSTRUCTION",
+    "heading": "London-based specialist main contractor",
+    "body": [
+      "At Ethos Construction, we believe good design and quality construction enriches lives and adds substantial long-term value. We work collaboratively on every project to push boundaries and create inspiring buildings. From initial meetings to project handover, we offer a proactive approach.",
+      "We are a specialist main contractor delivering prime residential and residential-led mixed-use projects in and around London. With fully integrated professional and niche specialist teams, we can offer an unrivalled bespoke solution for each project we undertake. Three generations of construction expertise and experience is behind Ethos Construction, and we pride ourselves on being approachable and our meticulous eye for detail."
+    ]
+  },
+  "selectedWork": [
+    "victor-wharf",
+    "harford-manor",
+    "kingstown-street",
+    "newspaper-house",
+    "waterloo-road",
+    "ruislip-library"
+  ],
+  "services": [
+    {
+      "title": "Construction",
+      "href": "/construction/",
+      "image": "Ethos-projects-9.jpg",
+      "excerpt": [
+        "We work for private individuals, architects, developers, agents and investors on a variety of construction work including refurbishment and new build.",
+        "We directly employ specialist skilled teams such as joiners and construction professionals to offer quality and flexibility."
+      ],
+      "points": [
+        {
+          "label": "Project Management",
+          "href": "/construction/#project-management"
+        },
+        {
+          "label": "Quality",
+          "href": "/construction/#quality"
+        },
+        {
+          "label": "Health & Safety",
+          "href": "/construction/#health-safety"
+        },
+        {
+          "label": "Handover",
+          "href": "/construction/#handover"
+        }
+      ]
+    },
+    {
+      "title": "Joinery",
+      "href": "/joinery/",
+      "image": "Ethos-Construction-Harford-04.jpg",
+      "excerpt": [
+        "In 2018, our joinery division was established as a separate business – St James Interiors – to cater for its growing roster of direct clients.",
+        "St James Interiors creates joinery for all our [projects](/work/) and also directly for architects, interior designers, property owners and other specifiers."
+      ],
+      "points": [
+        {
+          "label": "Workshop",
+          "href": "/joinery/#workshop"
+        },
+        {
+          "label": "Craftsmanship",
+          "href": "/joinery/#craftsmanship"
+        },
+        {
+          "label": "Installation",
+          "href": "/joinery/#installation"
+        }
+      ]
+    }
+  ]
+}

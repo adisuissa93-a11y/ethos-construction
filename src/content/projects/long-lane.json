@@ -1,0 +1,35 @@
+{
+  "slug": "long-lane",
+  "sourceUrl": "https://ethosconstruction.co.uk/portfolio/long-lane/",
+  "name": "Long Lane",
+  "heading": "Long Lane, Southwark, London",
+  "tagline": "Southwark £4.2m",
+  "card": {
+    "label": "Southwark £4.2m",
+    "location": "Southwark",
+    "value": "£4.2m"
+  },
+  "intro": [
+    "171 Long Lane consisted of 19 new build units plus commercial. We developed this site on behalf of Acorn Group where we actively worked with the developer to improve the planning consent to achieve 3 additional units through design and development consultations. The site was completed in 2015 with a contract value of £4.2m."
+  ],
+  "sections": [],
+  "galleries": [
+    [
+      "Long-Lane-2560px-Ethos-Construction.jpg"
+    ]
+  ],
+  "credits": [],
+  "value": null,
+  "testimonial": null,
+  "hero": "Long-Lane-2560px-Ethos-Construction.jpg",
+  "seo": {
+    "title": "Long Lane London - Portfolio | Ethos Construction",
+    "description": "171 Long Lane consisted of 19 new build units plus commercial. We developed this site on behalf of Acorn Group with a contract value of £4.2m."
+  },
+  "cta": "Talk to us About your project",
+  "order": 9,
+  "featuredOnHome": false,
+  "heroFocus": "50% 50%",
+  "cardImage": "Long-Lane-2560px-Ethos-Construction.jpg",
+  "cardFocus": "50% 50%"
+}

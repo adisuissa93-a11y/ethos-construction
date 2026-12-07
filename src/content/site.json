@@ -1,0 +1,41 @@
+{
+  "_source": "Header, footer and contact details as published on https://ethosconstruction.co.uk/ (footer widget, contact page and header).",
+  "name": "Ethos Construction",
+  "nav": [
+    { "label": "About", "href": "/about-us/" },
+    { "label": "Work", "href": "/work/" },
+    { "label": "Construction", "href": "/construction/" },
+    { "label": "Joinery", "href": "/joinery/" },
+    { "label": "Contact", "href": "/contact/" }
+  ],
+  "policyLinks": [
+    { "label": "Cookie", "href": "/cookie-policy/" },
+    { "label": "Disclaimer", "href": "/disclaimer-policy/" },
+    { "label": "Privacy", "href": "/privacy-policy/" }
+  ],
+  "address": {
+    "lines": ["Vithal House", "35 Gorst Road", "Park Royal", "London NW10 6LA"],
+    "footerText": "Vithal House | 35 Gorst Road | Park Royal | London NW10 6LA",
+    "streetAddress": "Vithal House, 35 Gorst Road, Park Royal",
+    "addressLocality": "London",
+    "postalCode": "NW10 6LA",
+    "addressCountry": "GB",
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Vithal+House%2C+35+Gorst+Road%2C+London+NW10+6LA"
+  },
+  "phone": { "display": "020 8961 1342", "href": "tel:+442089611342" },
+  "email": "info@ethosconstruction.co.uk",
+  "social": [
+    { "label": "Instagram", "href": "https://www.instagram.com/ethosconstruction/" }
+  ],
+  "copyright": "© 2023 Ethos Construction",
+  "callback": {
+    "heading": "Request a Call Back",
+    "fields": [
+      { "name": "your-name", "label": "Your Name", "type": "text", "required": true, "autocomplete": "name" },
+      { "name": "your-email", "label": "Your Email Address", "type": "email", "required": true, "autocomplete": "email" },
+      { "name": "your-phone", "label": "Your Contact Number", "type": "tel", "required": true, "autocomplete": "tel" },
+      { "name": "your-message", "label": "Your Message", "type": "textarea", "required": false }
+    ],
+    "submit": "Submit"
+  }
+}

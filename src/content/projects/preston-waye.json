@@ -1,0 +1,35 @@
+{
+  "slug": "preston-waye",
+  "sourceUrl": "https://ethosconstruction.co.uk/portfolio/preston-waye/",
+  "name": "Preston Waye",
+  "heading": "Preston Waye, Harrow, London",
+  "tagline": "Harrow £6.6m",
+  "card": {
+    "label": "Harrow £6.6m",
+    "location": "Harrow",
+    "value": "£6.6m"
+  },
+  "intro": [
+    "A design led scheme of 35 new build units in a compact land site with underground parking, all within a stone’s throw away from Preston Road Station. Preston Waye has a contract value of £6.6m."
+  ],
+  "sections": [],
+  "galleries": [
+    [
+      "Preston-Way-2560px-Ethos-Construction.jpg"
+    ]
+  ],
+  "credits": [],
+  "value": null,
+  "testimonial": null,
+  "hero": "Preston-Way-2560px-Ethos-Construction.jpg",
+  "seo": {
+    "title": "Preston Waye London - Portfolio | Ethos Construction",
+    "description": "A design led scheme of 35 new build units in a compact land site with underground parking. Preston Waye has a contract value of £6.6m"
+  },
+  "cta": "Talk to us About your project",
+  "order": 7,
+  "featuredOnHome": false,
+  "heroFocus": "50% 50%",
+  "cardImage": "Preston-Way-2560px-Ethos-Construction.jpg",
+  "cardFocus": "50% 50%"
+}

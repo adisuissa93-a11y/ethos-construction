@@ -1,0 +1,98 @@
+{
+  "slug": "newspaper-house",
+  "sourceUrl": "https://ethosconstruction.co.uk/portfolio/newspaper-house/",
+  "name": "Newspaper House",
+  "heading": "Newspaper House, Southwark, London",
+  "tagline": "Realising desirable developments",
+  "card": {
+    "label": "London Bridge £4.5m",
+    "location": "London Bridge",
+    "value": "£4.5m"
+  },
+  "intro": [
+    "Newspaper House is a five-storey residential-led mixed-use development situated just minutes away from the River Thames. We brought together the design team of MPA (architects) and GDC Partnership (engineers) for the developer The Acorn Property Group.",
+    "Completed in 2015, the development was built on the site of a former newspaper printing premises. Newspaper House consists of five two-bed apartments and four three-bed duplexes over two floors of commercial space and a basement plant room."
+  ],
+  "sections": [
+    {
+      "heading": "Project complexities",
+      "body": [
+        "The development is surrounded by residential properties and small businesses including some light industrial businesses operating from railway arches to the rear of Newspaper House. We ensured minimal disruption during construction, which included foundation piling by the structural engineers."
+      ]
+    },
+    {
+      "heading": "Simplicity of materials",
+      "body": [
+        "Materials and finishes were carefully considered to create a desirable destination. The mixed exterior brickwork reflects the traditional London style and the pitched metal clad roofline mirrors the light industrial element of the local vernacular. Large metal windows and doors were specified in a matte charcoal finish to match the exposed structural steel-work of the balconies and central stairwell."
+      ]
+    },
+    {
+      "heading": "Impactful details",
+      "body": [
+        "Every apartment was fitted with designer kitchens by Leicht, a balcony with bleached wood decking and glass balustrades, underfloor heating, energy-efficient fixtures and high-tech appliances. The four luxurious duplexes benefit from double height living spaces and two private terraces."
+      ]
+    }
+  ],
+  "galleries": [
+    [
+      "Ethos-Construction-Newspaper-07.jpg",
+      "Ethos-Construction-Newspaper-04.jpg",
+      "Ethos-Construction-Newspaper-05.jpg"
+    ],
+    [
+      "Ethos-Construction-Newspaper-03.jpg",
+      "Ethos-Construction-Newspaper-02.jpg",
+      "Ethos-Construction-Newspaper-01.jpg"
+    ]
+  ],
+  "credits": [
+    {
+      "role": "Owner / Developer",
+      "name": "The Acorn Property Group",
+      "href": "https://www.acornpropertygroup.org/"
+    },
+    {
+      "role": "Planning / Construction drawings",
+      "name": "thompson + baroni architects",
+      "href": "https://www.thompsonbaroni.com/"
+    },
+    {
+      "role": "Architect",
+      "name": "MPA",
+      "href": null
+    },
+    {
+      "role": "Quantity Surveyor",
+      "name": "Orbell Associates",
+      "href": "http://www.orbellassociates.co.uk/"
+    },
+    {
+      "role": "Structural engineer",
+      "name": "G.D.C. Partnership",
+      "href": "http://www.gdcpartnership.co.uk/"
+    }
+  ],
+  "value": "VALUE £4.5m",
+  "testimonial": {
+    "quote": [
+      "“We have worked with Ethos for over 14 years and have completed many projects in the London and Greater London area with them.",
+      "Their knowledge and expertise is second to none and they have supported Acorn through a number of challenging projects to help deliver the best outcome.”"
+    ],
+    "name": "Duncan Rothwell MRICS",
+    "title": [
+      "Group Commercial & Project Director",
+      "Acorn Property Group, London"
+    ]
+  },
+  "hero": "Ethos-Construction-Newspaper-09.jpg",
+  "seo": {
+    "title": "Newspaper House, London - Portfolio | Ethos Construction",
+    "description": "Newspaper House is a prime residential mixed-use development in London's dynamic Southwark. We designed and built the development in SE1"
+  },
+  "cta": "Talk to us About your project.",
+  "order": 4,
+  "featuredOnHome": true,
+  "heroFocus": "55% 45%",
+  "cardImage": "Ethos-Construction-Newspaper-09.jpg",
+  "cardFocus": "50% 50%"
+}

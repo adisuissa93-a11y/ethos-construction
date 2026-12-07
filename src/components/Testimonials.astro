@@ -1,0 +1,203 @@
+---
+import { testimonials } from '../lib/content';
+const n = testimonials.length;
+---
+
+<section class="section section--dark testimonials" aria-labelledby="testimonials-title">
+  <div class="container grid">
+    <div class="t-head" data-reveal>
+      <h2 id="testimonials-title" class="label">Testimonials</h2>
+      <p class="t-count num" aria-hidden="true" data-carousel-count hidden>
+        <span data-current>01</span><span class="t-count__sep"> / </span>{String(n).padStart(2, '0')}
+      </p>
+    </div>
+
+    <div class="t-stage" role="region" aria-roledescription="carousel" aria-labelledby="testimonials-title" data-carousel data-reveal style="--i:1">
+      <div class="t-slides">
+        {
+          testimonials.map((t, i) => (
+            <figure class="t-slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${n}`} data-slide>
+              <blockquote>
+                {t.quote.map((q) => (
+                  <p>{q}</p>
+                ))}
+              </blockquote>
+              <figcaption>
+                <span class="t-name">{t.name}</span>
+                <span class="t-org">{t.organisation}</span>
+              </figcaption>
+            </figure>
+          ))
+        }
+      </div>
+      <div class="t-controls" data-carousel-controls hidden>
+        <button type="button" class="t-btn" data-prev aria-label="Previous testimonial">
+          <span class="t-arrow t-arrow--prev" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="t-btn" data-next aria-label="Next testimonial">
+          <span class="t-arrow" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  for (const stage of document.querySelectorAll<HTMLElement>('[data-carousel]')) {
+    const slides = Array.from(stage.querySelectorAll<HTMLElement>('[data-slide]'));
+    const controls = stage.querySelector<HTMLElement>('[data-carousel-controls]');
+    const count = stage.parentElement?.querySelector<HTMLElement>('[data-carousel-count]');
+    const current = count?.querySelector<HTMLElement>('[data-current]');
+    if (slides.length < 2 || !controls) continue;
+    let index = 0;
+    const show = (next: number, announce = false) => {
+      index = (next + slides.length) % slides.length;
+      slides.forEach((s, i) => {
+        const active = i === index;
+        s.classList.toggle('is-active', active);
+        s.toggleAttribute('inert', !active);
+        s.setAttribute('aria-hidden', String(!active));
+      });
+      if (current) current.textContent = String(index + 1).padStart(2, '0');
+      stage.querySelector<HTMLElement>('.t-slides')!.setAttribute('aria-live', announce ? 'polite' : 'off');
+    };
+    stage.classList.add('is-carousel');
+    controls.hidden = false;
+    if (count) count.hidden = false;
+    show(0);
+    stage.querySelector('[data-prev]')!.addEventListener('click', () => show(index - 1, true));
+    stage.querySelector('[data-next]')!.addEventListener('click', () => show(index + 1, true));
+    stage.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') show(index + 1, true);
+      if (e.key === 'ArrowLeft') show(index - 1, true);
+    });
+  }
+</script>
+
+<style>
+  .testimonials {
+    padding-block: var(--space-xl);
+  }
+  .t-head {
+    grid-column: 1 / span 3;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-top: 0.6rem;
+  }
+  .t-count {
+    font-size: var(--step--1);
+    letter-spacing: 0.12em;
+    color: var(--on-dark);
+  }
+  .t-count__sep {
+    color: var(--on-dark-muted);
+  }
+  .t-stage {
+    grid-column: 4 / span 9;
+  }
+  .t-slides {
+    display: grid;
+    gap: var(--space-l);
+  }
+  .t-slide + .t-slide {
+    padding-top: var(--space-l);
+    border-top: 1px solid var(--on-dark-line);
+  }
+  .is-carousel .t-slides {
+    gap: 0;
+  }
+  .is-carousel .t-slide {
+    grid-area: 1 / 1;
+    padding-top: 0;
+    border-top: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--dur-ui) var(--ease),
+      visibility 0s linear var(--dur-ui);
+  }
+  .is-carousel .t-slide.is-active {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 420ms var(--ease) 80ms,
+      visibility 0s;
+  }
+  blockquote {
+    font-family: var(--font-serif);
+    font-size: clamp(1.35rem, 1rem + 1.35vw, 2.15rem);
+    line-height: 1.32;
+    color: var(--on-dark);
+    max-width: 30em;
+  }
+  blockquote p + p {
+    margin-top: 0.6em;
+  }
+  figcaption {
+    display: grid;
+    gap: 0.2rem;
+    margin-top: var(--space-m);
+    font-size: 1rem;
+  }
+  .t-name {
+    color: var(--on-dark);
+    font-weight: 600;
+  }
+  .t-org {
+    color: var(--on-dark-muted);
+  }
+  .t-controls {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: var(--space-l);
+  }
+  .t-btn {
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: transparent;
+    color: var(--on-dark);
+    transition:
+      background-color var(--dur-fast) var(--ease),
+      border-color var(--dur-fast) var(--ease);
+  }
+  .t-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--on-dark);
+  }
+  .t-arrow {
+    position: relative;
+    width: 18px;
+    height: 1px;
+    background: currentColor;
+  }
+  .t-arrow::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: -3px;
+    width: 7px;
+    height: 7px;
+    border-top: 1px solid currentColor;
+    border-right: 1px solid currentColor;
+    transform: rotate(45deg);
+  }
+  .t-arrow--prev {
+    transform: scaleX(-1);
+  }
+  @media (max-width: 959px) {
+    .t-head,
+    .t-stage {
+      grid-column: 1 / -1;
+    }
+    .t-head {
+      flex-direction: row;
+      align-items: baseline;
+      margin-bottom: var(--space-m);
+    }
+  }
+</style>

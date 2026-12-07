@@ -1,0 +1,35 @@
+{
+  "slug": "regency-street",
+  "sourceUrl": "https://ethosconstruction.co.uk/portfolio/regency-street/",
+  "name": "Regency Street",
+  "heading": "Regency Street, Westminster, London",
+  "tagline": "Westminster £8.7m",
+  "card": {
+    "label": "Westminster £8.7m",
+    "location": "Westminster",
+    "value": "£8.7m"
+  },
+  "intro": [
+    "A Central London based development of 32 new build units + commercial, completed in 2016. Regency Street involved working within the constraints of a tight space and managing the logistics and complexities of a central London development. The contract value for this project was £8.7m"
+  ],
+  "sections": [],
+  "galleries": [
+    [
+      "Regency-Street-2560px-Ethos-Construction.jpg"
+    ]
+  ],
+  "credits": [],
+  "value": null,
+  "testimonial": null,
+  "hero": "Regency-Street-2560px-Ethos-Construction.jpg",
+  "seo": {
+    "title": "Regency Street, London - Portfolio | Ethos Construction",
+    "description": "A Central London based development of 32 new build units + commercial, completed in 2016. The contract value for this project was £8.7m"
+  },
+  "cta": "Talk to us About your project",
+  "order": 10,
+  "featuredOnHome": false,
+  "heroFocus": "45% 50%",
+  "cardImage": "Regency-Street-2560px-Ethos-Construction.jpg",
+  "cardFocus": "50% 50%"
+}

@@ -1,0 +1,59 @@
+---
+import EnquiryForm from './EnquiryForm.astro';
+import site from '../content/site.json';
+const cb = site.callback;
+---
+
+<section class="callback section section--grey" aria-labelledby="callback-title">
+  <div class="container grid callback__grid">
+    <div class="callback__intro" data-reveal>
+      <h2 id="callback-title">{cb.heading}</h2>
+      <address class="callback__details">
+        <p>{site.address.lines.map((l, i) => (i ? [<br />, l] : l))}</p>
+        <p class="callback__direct">
+          <a class="u-reveal" href={site.phone.href}>{site.phone.display}</a>
+          <a class="u-reveal" href={`mailto:${site.email}`}>{site.email}</a>
+        </p>
+      </address>
+    </div>
+    <div class="callback__form" data-reveal style="--i:1">
+      <EnquiryForm id="callback" formName="callback" fields={cb.fields} submit={cb.submit} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .callback__grid {
+    row-gap: var(--space-l);
+  }
+  .callback__intro {
+    grid-column: 1 / span 4;
+  }
+  .callback__form {
+    grid-column: 6 / span 7;
+  }
+  h2 {
+    font-size: var(--step-3);
+  }
+  .callback__details {
+    margin-top: var(--space-m);
+    font-style: normal;
+    color: var(--body);
+  }
+  .callback__direct {
+    display: grid;
+    justify-items: start;
+    gap: 0.4rem;
+    margin-top: 1.25rem;
+  }
+  .callback__direct a {
+    color: var(--ink);
+    padding-block: 0.25rem;
+  }
+  @media (max-width: 959px) {
+    .callback__intro,
+    .callback__form {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -1,0 +1,160 @@
+{
+ "home": [
+  {
+   "slug": "victor-wharf",
+   "name": "Victor Wharf",
+   "label": "London Bridge £3.6m",
+   "image": "Ethos-Construction-Clink-12-760x574.jpg"
+  },
+  {
+   "slug": "harford-manor",
+   "name": "Harford Manor",
+   "label": "Windsor £8m",
+   "image": "Ethos-Construction-Harford-02-760x574.jpg"
+  },
+  {
+   "slug": "kingstown-street",
+   "name": "Kingstown Street",
+   "label": "Regent's Park £1m",
+   "image": "Ethos-Construction-Kingstown-05-760x574.jpg"
+  },
+  {
+   "slug": "newspaper-house",
+   "name": "Newspaper House",
+   "label": "London Bridge £4.5m",
+   "image": "Ethos-Construction-Newspaper-09-760x574.jpg"
+  },
+  {
+   "slug": "waterloo-road",
+   "name": "Waterloo Road",
+   "label": "Waterloo £12.4m",
+   "image": "Ethos-Construction-Waterloo-Rd-01-760x574.jpg"
+  },
+  {
+   "slug": "ruislip-library",
+   "name": "Ruislip Library",
+   "label": "Ruislip £5.6m",
+   "image": "Ethos-projects-SR-01-760x574.jpg"
+  }
+ ],
+ "work": [
+  {
+   "slug": "victor-wharf",
+   "name": "Victor Wharf",
+   "label": "London Bridge £3.6m",
+   "image": "Ethos-Construction-Clink-12-760x700.jpg"
+  },
+  {
+   "slug": "harford-manor",
+   "name": "Harford Manor",
+   "label": "Windsor £8m",
+   "image": "Ethos-Construction-Harford-02-760x700.jpg"
+  },
+  {
+   "slug": "kingstown-street",
+   "name": "Kingstown Street",
+   "label": "Regent's Park £1m",
+   "image": "Ethos-Construction-Kingstown-05-760x700.jpg"
+  },
+  {
+   "slug": "newspaper-house",
+   "name": "Newspaper House",
+   "label": "London Bridge £4.5m",
+   "image": "Ethos-Construction-Newspaper-09-760x700.jpg"
+  },
+  {
+   "slug": "waterloo-road",
+   "name": "Waterloo Road",
+   "label": "Waterloo £12.4m",
+   "image": "Ethos-Construction-Waterloo-Rd-01-760x700.jpg"
+  },
+  {
+   "slug": "ruislip-library",
+   "name": "Ruislip Library",
+   "label": "Ruislip £5.6m",
+   "image": "Ethos-projects-SR-01-760x700.jpg"
+  },
+  {
+   "slug": "preston-waye",
+   "name": "Preston Waye",
+   "label": "Harrow £6.6m",
+   "image": "Preston-Way-2540px-Ethos-Construction-760x700.jpg"
+  },
+  {
+   "slug": "old-police-station",
+   "name": "Old Police Station",
+   "label": "Muswell Hill £3.3m",
+   "image": "Old-Police-Station-2540px-Ethos-Construction-760x700.jpg"
+  },
+  {
+   "slug": "long-lane",
+   "name": "Long Lane",
+   "label": "Southwark £4.2m",
+   "image": "Long-Lane-2540px-Ethos-Construction-760x700.jpg"
+  },
+  {
+   "slug": "regency-street",
+   "name": "Regency Street",
+   "label": "Westminster £8.7m",
+   "image": "Ethos-projects-RS-01-760x700.jpg"
+  },
+  {
+   "slug": "lant-street",
+   "name": "Lant Street",
+   "label": "South Bank £3.8m",
+   "image": "Ethos-projects-LS-01-760x700.jpg"
+  },
+  {
+   "slug": "station-house",
+   "name": "Station House",
+   "label": "Station House £912k",
+   "image": "Ethos-projects-FG-01-760x700.jpg"
+  }
+ ],
+ "construction": [
+  {
+   "slug": "victor-wharf",
+   "name": "Victor Wharf",
+   "label": "London Bridge £3.6m",
+   "image": "Ethos-Construction-Clink-12-760x700.jpg"
+  },
+  {
+   "slug": "harford-manor",
+   "name": "Harford Manor",
+   "label": "Windsor £8m",
+   "image": "Ethos-Construction-Harford-02-760x700.jpg"
+  },
+  {
+   "slug": "kingstown-street",
+   "name": "Kingstown Street",
+   "label": "Regent's Park £1m",
+   "image": "Ethos-Construction-Kingstown-05-760x700.jpg"
+  }
+ ],
+ "home_testimonials": [
+  {
+   "cite": "Duncan Rothwell MRICS Group Commercial & Project Director",
+   "title": "Acorn Property Group, London"
+  },
+  {
+   "cite": "Malcolm Pawley, Director",
+   "title": "Malcolm Pawley Architects, London"
+  },
+  {
+   "cite": "Kaushik C. Patel",
+   "title": "Ask Electronic Ltd, London"
+  },
+  {
+   "cite": "Tayeb Chakera, COO",
+   "title": "Gems Education, Hampshire"
+  },
+  {
+   "cite": "Gerard Cunningham, Director",
+   "title": "Thornsett Group plc, London"
+  },
+  {
+   "cite": "Geordie Greig, Editor",
+   "title": "Mail on Sunday, London"
+  }
+ ]
+}

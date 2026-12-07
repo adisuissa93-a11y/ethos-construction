@@ -1,0 +1,82 @@
+{
+  "slug": "victor-wharf",
+  "sourceUrl": "https://ethosconstruction.co.uk/portfolio/victor-wharf/",
+  "name": "Victor Wharf",
+  "heading": "Victor Wharf, Clink Street, London",
+  "tagline": "Creating a pedigree property",
+  "card": {
+    "label": "London Bridge £3.6m",
+    "location": "London Bridge",
+    "value": "£3.6m"
+  },
+  "intro": [
+    "Victor Wharf is an eight-storey apartment building with a ground floor restaurant situated on London’s historic Southbank. The 14 apartments include striking prime residences and a three-bedroom duplex penthouse with private terraces and uninterrupted river views.",
+    "We worked closely with the architects and developers to ensure the project was achieved on programme with minimal impact. The joinery experts at our sister company [St James Interiors](/joinery/) collaborated on the project to create the original and unique architectural and interior joinery."
+  ],
+  "sections": [
+    {
+      "heading": "Project complexities",
+      "body": [
+        "The corner site of Victor Wharf is incredibly complex and required considerable collaboration between multiple parties, experts, authorities and bodies. Located close to the grade II* listed ruins of the 12th century Winchester Palace, Victor Wharf sits over the ancient remains of the palace kitchens and within the wider Winchester Palace Scheduled Ancient Monument envelope. In addition, access was restricted as both Clink Street and Stoney Street are narrow and in part, cobbled pedestrian thoroughfares."
+      ]
+    },
+    {
+      "heading": "Simplicity of materials",
+      "body": [
+        "We designed, manufactured and installed over 500 meranti windows in a five-storey circular tower and a three-storey curved structure over the building entrance. Whilst the sharp details of the meranti remain, the colour has mellowed over time. This has intentionally given the development a material honesty and softened the effect of the geometric shapes."
+      ]
+    },
+    {
+      "heading": "Impactful details",
+      "body": [
+        "The curved banks of windows connect the cluster of buildings that form the Victor Wharf development and compliment the local wharf architecture. On the internal envelope, we designed, manufactured and installed beautifully curved staircases in the penthouse. We also chose subtle luxury touches and details for the other prime apartments to set these apart from the other residential units. Beautifully pointed cream limestone block-work lines the internal walls of the main living spaces contrasted by exposed structural steelwork."
+      ]
+    }
+  ],
+  "galleries": [
+    [
+      "Ethos-Construction-Clink-06.jpg",
+      "Ethos-Construction-Clink-02.jpg",
+      "Ethos-Construction-Clink-04.jpg"
+    ],
+    [
+      "Ethos-Construction-Clink-11.jpg",
+      "Ethos-Construction-Clink-13.jpg",
+      "Ethos-Construction-Clink-10.jpg",
+      "Ethos-Construction-Clink-07.jpg",
+      "Ethos-Construction-Clink-09.jpg",
+      "Ethos-Construction-Clink-08.jpg",
+      "Ethos-Construction-Clink-14.jpg"
+    ]
+  ],
+  "credits": [
+    {
+      "role": "Architect",
+      "name": "CZWG",
+      "href": "https://czwg.com/"
+    },
+    {
+      "role": "Developer",
+      "name": "Stoney Street Developments",
+      "href": null
+    },
+    {
+      "role": "Architectural Joinery",
+      "name": "St James Interiors",
+      "href": "https://www.stjamesinteriors.com/"
+    }
+  ],
+  "value": "VALUE £3.6m",
+  "testimonial": null,
+  "hero": "Ethos-Construction-Clink-03.jpg",
+  "seo": {
+    "title": "Victor Wharf, London - Portfolio | Ethos Construction",
+    "description": "Victor Wharf, Clink Street, London is an eight-storey residential-led development with prime residential apartments and a striking penthouse."
+  },
+  "cta": "Talk to us About your project",
+  "order": 1,
+  "featuredOnHome": true,
+  "heroFocus": "50% 30%",
+  "cardImage": "Ethos-Construction-Clink-12.jpg",
+  "cardFocus": "55% 50%"
+}

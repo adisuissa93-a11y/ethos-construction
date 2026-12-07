@@ -1,0 +1,87 @@
+{
+  "slug": "waterloo-road",
+  "sourceUrl": "https://ethosconstruction.co.uk/portfolio/waterloo-road/",
+  "name": "Waterloo Road",
+  "heading": "Waterloo Road, Southwark, London",
+  "tagline": "Rebuilding and recrafting",
+  "card": {
+    "label": "Waterloo £12.4m",
+    "location": "Waterloo",
+    "value": "£12.4m"
+  },
+  "intro": [
+    "250 Waterloo Road is a seven-storey high quality mixed-use development launched in 2018 after a complete rebuild around an existing concrete shell and core. We worked for KMM Architects to reinvent this early 1960s office block as a mixed-use building characterised by a heavy steel aesthetic and glass facades.",
+    "We converted the top two floors into eight high-end residential apartments and duplexes with private terraces to make the most of the far-reaching views."
+  ],
+  "sections": [
+    {
+      "heading": "Project complexities",
+      "body": [
+        "Every detail of the new building was extensively researched and meticulously designed by KKM architects to reflect the owner’s aspirations for the property. In order to realise their vision, all our work, from general construction through to the installation of bespoke furniture made by our [joiners](/joinery/), had to be as fastidious."
+      ]
+    },
+    {
+      "heading": "Simplicity of materials",
+      "body": [
+        "The design style set by the architects extends into the interiors of Waterloo Road, and in the commercial spaces in particular. The exposed services are mounted on metal ceiling racking laid out in grids, and the repetitive yet carefully planned workplace layouts and our bespoke staircases and furniture match the steel and glass exterior aesthetic."
+      ]
+    },
+    {
+      "heading": "Impactful details",
+      "body": [
+        "Floor to ceiling folding glass screens, metal balustrades and decked terraces extend the bespoke apartments beyond their boundaries to the views of central London. Crisp white interiors with bleached floors, designer kitchens, recessed lighting and shadow gaps accentuate the scale of the contemporary bespoke apartments."
+      ]
+    }
+  ],
+  "galleries": [
+    [
+      "Ethos-Construction-Waterloo-Rd-03.jpg",
+      "Ethos-Construction-Waterloo-Rd-05.jpg",
+      "Ethos-Construction-Waterloo-Rd-02.jpg"
+    ],
+    [
+      "Ethos-Construction-Waterloo-Rd-04.jpg",
+      "Ethos-Construction-Waterloo-Rd-06.jpg",
+      "Ethos-Construction-Waterloo-Rd-08.jpg",
+      "Ethos-Construction-Waterloo-Rd-09.jpg",
+      "Ethos-Construction-Waterloo-Rd-07.jpg",
+      "Ethos-Construction-Waterloo-Rd-10.jpg"
+    ]
+  ],
+  "credits": [
+    {
+      "role": "Architect",
+      "name": "KKM Architects",
+      "href": "http://kkmarchitects.com/"
+    },
+    {
+      "role": "Architectural Joinery",
+      "name": "St James Interiors",
+      "href": "https://www.stjamesinteriors.com/"
+    }
+  ],
+  "value": "VALUE £12.4M",
+  "testimonial": {
+    "quote": [
+      "“We have worked regularly with Ethos since it inception and have always produced a scheme reflecting the quality that the Employer has been looking for.",
+      "The value of the scheme have ranged from £1m to £12m. These have been procured generally as Design & Build but we have in past worked on Traditional Contract basis.",
+      "We are currently working with them on a small project but complex projects and their approach has been proactive throughout.”"
+    ],
+    "name": "Alistair Russell MRICS FRSA",
+    "title": [
+      "Senior Partner",
+      "Ian Sayer & Co, London"
+    ]
+  },
+  "hero": "Ethos-Construction-Waterloo-Rd-01.jpg",
+  "seo": {
+    "title": "Waterloo Road, London - Portfolio | Ethos Construction",
+    "description": "Waterloo Road is a mixed use property which was completely redeveloped in 2017 to maximise the commercial space and two residential storeys"
+  },
+  "cta": "Talk to us About your project",
+  "order": 5,
+  "featuredOnHome": true,
+  "heroFocus": "40% 40%",
+  "cardImage": "Ethos-Construction-Waterloo-Rd-01.jpg",
+  "cardFocus": "40% 45%"
+}

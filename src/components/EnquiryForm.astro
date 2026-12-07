@@ -1,0 +1,118 @@
+---
+/**
+ * Enquiry form with visible labels, inline errors and a live status region.
+ * Field names match the existing Contact Form 7 forms (your-name, your-email, ...),
+ * so a WordPress or serverless handler can accept the same payload.
+ */
+import site from '../content/site.json';
+
+interface Field {
+  name: string;
+  label: string;
+  type: string;
+  required?: boolean;
+  autocomplete?: string;
+}
+interface Props {
+  id: string;
+  formName: string;
+  fields: Field[];
+  submit: string;
+  requiredMarker?: string;
+  tone?: 'light' | 'dark';
+}
+
+const { id, formName, fields, submit, requiredMarker = '', tone = 'light' } = Astro.props;
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT || '';
+const contactLine = `call ${site.phone.display} or email ${site.email}`;
+const demoMessage = `Preview only: this form is not connected yet, so your details have not been sent. To reach Ethos Construction, please ${contactLine}.`;
+const errorMessage = `Sorry, your request could not be sent. Please try again, or ${contactLine}.`;
+---
+
+<form
+  class:list={['enquiry', `enquiry--${tone}`]}
+  data-enquiry-form
+  data-form-name={formName}
+  data-endpoint={endpoint}
+  data-demo-message={demoMessage}
+  data-error-message={errorMessage}
+  data-success-message="Thank you. Your request has been sent."
+  action={endpoint || undefined}
+  method="post"
+  aria-labelledby={`${id}-title`}
+>
+  <slot name="title" />
+  <div class="enquiry__fields">
+    {
+      fields.map((f) => {
+        const fid = `${id}-${f.name}`;
+        const required = f.required ?? true;
+        return (
+          <div class:list={['field', { 'field--wide': f.type === 'textarea' }]}>
+            <label for={fid}>
+              {f.label}
+              {required && requiredMarker && <span aria-hidden="true">{requiredMarker}</span>}
+              {!required && <span class="req"> (optional)</span>}
+            </label>
+            {f.type === 'textarea' ? (
+              <textarea id={fid} name={f.name} rows="4" data-label={f.label} aria-describedby={`${fid}-error`} required={required} />
+            ) : (
+              <input id={fid} name={f.name} type={f.type} autocomplete={f.autocomplete} data-label={f.label} aria-describedby={`${fid}-error`} required={required} />
+            )}
+            <p class="error" id={`${fid}-error`} aria-live="polite" />
+          </div>
+        );
+      })
+    }
+    <div class="enquiry__trap" aria-hidden="true">
+      <label for={`${id}-website`}>Leave this field empty</label>
+      <input id={`${id}-website`} name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+  </div>
+  <div class="enquiry__actions">
+    <button class:list={['button', { 'button--light': tone === 'dark' }]} type="submit">{submit}</button>
+    {!endpoint && <p class="demo-note">Preview: this form is not yet connected and does not send messages.</p>}
+  </div>
+  <p class="form-status" role="status" aria-live="polite" data-form-status></p>
+</form>
+
+<style>
+  .enquiry {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .enquiry__fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 1.25rem;
+  }
+  .field--wide {
+    grid-column: 1 / -1;
+  }
+  .enquiry__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+  }
+  .enquiry__actions .demo-note {
+    flex: 1 1 16rem;
+    max-width: 30rem;
+  }
+  .enquiry__trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .form-status[data-state='demo'] {
+    padding: 1rem 1.25rem;
+    border-left: 2px solid currentColor;
+  }
+  @media (max-width: 599px) {
+    .enquiry__fields {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

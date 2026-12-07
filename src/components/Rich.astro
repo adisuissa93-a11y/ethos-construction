@@ -1,0 +1,15 @@
+---
+/** Renders content paragraphs that use the inline syntax (links, bold, italics, line breaks). */
+import { inline } from '../lib/inline';
+
+interface Props {
+  paragraphs: string[];
+  class?: string;
+  lead?: boolean;
+}
+const { paragraphs, class: className, lead = false } = Astro.props;
+---
+
+<div class:list={['prose', className]}>
+  {paragraphs.map((p, i) => <p class:list={{ lead: lead && i === 0 }} set:html={inline(p)} />)}
+</div>

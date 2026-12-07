@@ -1,0 +1,95 @@
+---
+/**
+ * Project card: image within a fixed crop, with title and the source listing label
+ * (location and value) always visible, including on touch devices.
+ */
+import Img from './Img.astro';
+import type { Project } from '../lib/types';
+
+interface Props {
+  project: Project;
+  image?: string;
+  focus?: string;
+  ratio?: string;
+  sizes?: string;
+  index?: number;
+  headingLevel?: 'h2' | 'h3';
+  size?: 'default' | 'large';
+  class?: string;
+  style?: string;
+}
+
+const { project: p, image, focus, ratio = '4 / 3', sizes = '(min-width: 960px) 40vw, 100vw', index, headingLevel = 'h3', size = 'default', class: className, style } = Astro.props;
+const Heading = headingLevel;
+const name = image ?? p.cardImage;
+---
+
+<article class:list={['card', `card--${size}`, className]} style={style} data-reveal>
+  <a class="card__link" href={`/portfolio/${p.slug}/`}>
+    <Img name={name} focus={focus ?? (image ? '50% 50%' : p.cardFocus)} ratio={ratio} sizes={sizes} zoom />
+    <div class="card__meta">
+      {index !== undefined && <span class="card__index num" aria-hidden="true">{String(index).padStart(2, '0')}</span>}
+      <div class="card__text">
+        <Heading class="card__title">{p.name}</Heading>
+        <p class="card__label">{p.card.label}</p>
+      </div>
+    </div>
+  </a>
+</article>
+
+<style>
+  .card__link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+  .card__meta {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding-top: 1rem;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 0.9rem;
+  }
+  .card__index {
+    flex: none;
+    width: 2.25rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .card__text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    flex: 1;
+  }
+  .card__title {
+    font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.6rem);
+    line-height: 1.2;
+    color: var(--ink);
+    position: relative;
+  }
+  .card--large .card__title {
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2.2rem);
+  }
+  .card__label {
+    font-size: 0.9375rem;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+  .card__title {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color var(--dur-fast) var(--ease);
+  }
+  .card__link:hover .card__title,
+  .card__link:focus-visible .card__title {
+    text-decoration-color: currentColor;
+  }
+</style>

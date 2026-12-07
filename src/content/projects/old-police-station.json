@@ -1,0 +1,35 @@
+{
+  "slug": "old-police-station",
+  "sourceUrl": "https://ethosconstruction.co.uk/portfolio/old-police-station/",
+  "name": "Old Police Station",
+  "heading": "Old Police Station, Muswell Hill, London",
+  "tagline": "Muswell Hill £3.3m",
+  "card": {
+    "label": "Muswell Hill £3.3m",
+    "location": "Muswell Hill",
+    "value": "£3.3m"
+  },
+  "intro": [
+    "This site in Muswell Hill consisted of the development of an old police station, part new built and part conversion. Ethos was enlisted to build 7 apartments and 2 houses, the project was completed in 2018 with a contract value of £3.3m."
+  ],
+  "sections": [],
+  "galleries": [
+    [
+      "Old-Police-Station-2560px-Ethos-Construction.jpg"
+    ]
+  ],
+  "credits": [],
+  "value": null,
+  "testimonial": null,
+  "hero": "Old-Police-Station-2560px-Ethos-Construction.jpg",
+  "seo": {
+    "title": "Old Police Station London - Portfolio | Ethos Construction",
+    "description": "Muswell Hill site consisted of the development of an old police station, part new built and part conversion, with a contract value of £3.3m"
+  },
+  "cta": "Talk to us About your project",
+  "order": 8,
+  "featuredOnHome": false,
+  "heroFocus": "55% 45%",
+  "cardImage": "Old-Police-Station-2560px-Ethos-Construction.jpg",
+  "cardFocus": "60% 50%"
+}
