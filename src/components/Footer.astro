@@ -6,7 +6,7 @@ import site from '../content/site.json';
 const logo = await getImage({ src: getAsset('ETHOS-wht.png'), width: 400, format: 'png' });
 ---
 
-<footer class="site-footer section--dark on-dark">
+<footer class="site-footer on-dark">
   <div class="container">
     <div class="footer-top">
       <a href="/" class="footer-logo">
@@ -39,15 +39,62 @@ const logo = await getImage({ src: getAsset('ETHOS-wht.png'), width: 400, format
       <ul role="list" class="footer-policies">
         {site.policyLinks.map((p) => <li><a class="u-reveal" href={p.href}>{p.label}</a></li>)}
       </ul>
-      <p>{site.copyright}</p>
+      <div class="footer-end">
+        <!-- For presenting: plays the homepage opening sequence again (shown only when it can). -->
+        <button type="button" class="footer-replay" data-intro-replay hidden>Replay introduction</button>
+        <p>{site.copyright}</p>
+      </div>
     </div>
   </div>
 </footer>
+
+<script>
+  // Elsewhere than the homepage, "Replay introduction" asks the homepage to play it once more.
+  // (On the homepage itself, src/scripts/intro.ts handles the control.)
+  if (!document.querySelector('[data-intro]') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLButtonElement>('[data-intro-replay]').forEach((btn) => {
+      btn.hidden = false;
+      btn.addEventListener('click', () => {
+        try {
+          sessionStorage.setItem('ethos-intro', 'replay');
+        } catch {
+          /* storage unavailable: the homepage opens normally */
+        }
+        window.location.href = '/';
+      });
+    });
+  }
+</script>
 
 <style>
   .site-footer {
     padding-block: var(--space-xl) var(--space-l);
     font-size: 1rem;
+    background: var(--ink);
+  }
+  .footer-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 2rem;
+  }
+  .footer-replay {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--on-dark-muted);
+    font-size: 0.9375rem;
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.3);
+    text-underline-offset: 0.25em;
+  }
+  .footer-replay:hover {
+    color: var(--on-dark);
+    text-decoration-color: currentColor;
+  }
+  .footer-replay[hidden] {
+    display: none;
   }
   a {
     color: var(--on-dark);
@@ -101,6 +148,7 @@ const logo = await getImage({ src: getAsset('ETHOS-wht.png'), width: 400, format
   .footer-bottom {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
     gap: 1rem 2rem;
     padding-top: var(--space-m);

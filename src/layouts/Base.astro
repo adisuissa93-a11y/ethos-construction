@@ -19,10 +19,11 @@ interface Props {
   ogType?: 'website' | 'article';
   showCallback?: boolean;
   breadcrumbs?: { name: string; href: string }[];
-  headerTone?: 'light' | 'dark';
+  /** Homepage only: this page may play the opening sequence (once per browser session). */
+  intro?: boolean;
 }
 
-const { title, description, ogImage = 'HM-5-scaled.jpg', ogImageAlt, ogType = 'website', showCallback = true, breadcrumbs } = Astro.props;
+const { title, description, ogImage = 'Ethos-Construction-Harford-02.jpg', ogImageAlt, ogType = 'website', showCallback = true, breadcrumbs, intro = false } = Astro.props;
 
 const indexing = import.meta.env.PUBLIC_INDEXING === 'true';
 const typekit = import.meta.env.PUBLIC_TYPEKIT_KIT_ID;
@@ -69,7 +70,7 @@ const crumbs = breadcrumbs && {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {!indexing && <meta name="robots" content="noindex, nofollow" />}
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#090909" />
 
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={site.name} />
@@ -102,11 +103,39 @@ const crumbs = breadcrumbs && {
 
     <script type="application/ld+json" set:html={JSON.stringify(org)} />
     {crumbs && <script type="application/ld+json" set:html={JSON.stringify(crumbs)} />}
-    <script is:inline>
-      document.documentElement.classList.add('js');
+    <script is:inline define:vars={{ intro }}>
+      // Runs before first paint. Sets html.js (hidden reveal states may apply), and fails open:
+      // if the motion script has not started within 3s, html.no-reveal shows everything.
+      // The opening sequence plays only on the homepage, only on the first homepage view of this
+      // browser session (or when "Replay introduction" asked for it), never with reduced motion.
+      // Inner pages always open directly and do not use up the session's first homepage view.
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        setTimeout(function () {
+          if (!d.classList.contains('reveal-ready')) d.classList.add('no-reveal');
+        }, 3000);
+        try {
+          var key = 'ethos-intro';
+          var state = sessionStorage.getItem(key);
+          if (intro && !matchMedia('(prefers-reduced-motion: reduce)').matches && (state === null || state === 'replay')) {
+            d.classList.add('intro-on');
+            // Independent of the animation code: if it has not taken over within 1.8s, or is
+            // somehow still holding the page after 7s, show the finished page.
+            setTimeout(function () {
+              if (!d.classList.contains('intro-running')) d.classList.remove('intro-on');
+            }, 1800);
+            setTimeout(function () {
+              d.classList.remove('intro-on', 'intro-running');
+            }, 7000);
+          }
+          if (intro) sessionStorage.setItem(key, 'seen');
+        } catch (e) {}
+      })();
     </script>
   </head>
   <body>
+    <slot name="intro" />
     <a class="skip-link" href="#main">Skip to content</a>
     <Header />
     <main id="main" tabindex="-1">

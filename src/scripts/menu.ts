@@ -5,7 +5,7 @@
 const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
 const panel = document.querySelector<HTMLElement>('[data-menu-panel]');
 const label = document.querySelector<HTMLElement>('[data-menu-label]');
-const DURATION = 300;
+const DURATION = 640; // matches the panel's clip-path transition
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 if (toggle && panel) {
@@ -22,6 +22,7 @@ if (toggle && panel) {
     toggle.setAttribute('aria-expanded', String(open));
     if (label) label.textContent = open ? 'Close' : 'Menu';
     document.documentElement.style.overflow = open ? 'hidden' : '';
+    document.documentElement.classList.toggle('menu-open', open);
     if (open) {
       panel.hidden = false;
       requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add('is-open')));
@@ -62,7 +63,7 @@ if (toggle && panel) {
   });
 
   // Leaving the mobile breakpoint with the menu open should not leave the page locked.
-  window.matchMedia('(min-width: 960px)').addEventListener('change', (e) => {
+  window.matchMedia('(min-width: 1100px)').addEventListener('change', (e) => {
     if (e.matches) setOpen(false, false);
   });
 }

@@ -5,32 +5,38 @@ import site from '../content/site.json';
 
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => path === href || (href === '/work/' && path.startsWith('/portfolio/')) || (href !== '/' && path.startsWith(href));
-// Original logo artwork (ETHOS-blk.png, 1000×196): a 2× resample, and the original itself for denser screens.
-const logoMeta = getAsset('ETHOS-blk.png');
-const logo2x = await getImage({ src: logoMeta, width: 348, format: 'png' });
+// Original white logo artwork (ETHOS-wht.png, 1000×196): every page now opens on a dark or
+// photographic stage, so the header always carries the white version.
+const logoMeta = getAsset('ETHOS-wht.png');
+const logo2x = await getImage({ src: logoMeta, width: 360, format: 'png' });
 
 const instagram = site.social.find((s) => s.label === 'Instagram')!;
+const primary = site.nav.filter((n) => n.href !== '/contact/');
+const contact = site.nav.find((n) => n.href === '/contact/')!;
 ---
 
 <header class="site-header" data-header>
-  <div class="container header-inner">
-    <a class="logo" href="/">
-      <img src={logo2x.src} srcset={`${logo2x.src} 348w, ${logoMeta.src} 1000w`} sizes="(max-width: 959px) 148px, 174px" width="174" height="34" alt="Ethos Construction" />
+  <div class="header-inner">
+    <a class="logo" href="/" data-header-logo>
+      <img src={logo2x.src} srcset={`${logo2x.src} 360w, ${logoMeta.src} 1000w`} sizes="(max-width: 767px) 132px, 180px" width="180" height="35" alt="Ethos Construction" />
     </a>
 
-    <nav class="nav-desktop" aria-label="Main">
+    <nav class="nav-desktop" aria-label="Main" data-header-nav>
       <ul role="list">
         {
-          site.nav.map((item) => (
-            <li>
+          primary.map((item, i) => (
+            <li style={`--n:${i}`}>
               <a class="u-reveal" href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
                 {item.label}
               </a>
             </li>
           ))
         }
+        <li style={`--n:${primary.length}`}>
+          <a class="nav-contact" href={contact.href} aria-current={isCurrent(contact.href) ? 'page' : undefined}>{contact.label}</a>
+        </li>
       </ul>
-      <a class="social" href={instagram.href} rel="noopener">
+      <a class="social" href={instagram.href} rel="noopener" style={`--n:${primary.length + 1}`}>
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
           <rect x="3.25" y="3.25" width="17.5" height="17.5" rx="4.75" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
           <circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
@@ -50,18 +56,19 @@ const instagram = site.social.find((s) => s.label === 'Instagram')!;
 </header>
 
 <div class="menu-panel" id="menu-panel" data-menu-panel hidden>
-  <nav aria-label="Main (mobile)" class="container menu-panel__inner">
-    <ul role="list" class="menu-panel__links">
+  <nav aria-label="Main (mobile)" class="menu-panel__inner">
+    <ol role="list" class="menu-panel__links">
       {
         site.nav.map((item, i) => (
           <li style={`--i:${i}`}>
             <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
-              {item.label}
+              <span class="menu-panel__num num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span class="menu-panel__mask"><span class="menu-panel__text">{item.label}</span></span>
             </a>
           </li>
         ))
       }
-    </ul>
+    </ol>
     <div class="menu-panel__meta">
       <p><a href={site.phone.href}>{site.phone.display}</a></p>
       <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
@@ -75,27 +82,42 @@ const instagram = site.social.find((s) => s.label === 'Instagram')!;
 </script>
 
 <style>
+  /* The header floats over each page's dark or photographic opening; once the reader moves
+     past that opening it becomes a narrow near-black band. Colour and opacity only: its height
+     never changes, so nothing below it shifts. */
   .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 50;
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 60;
     height: var(--header-h);
-    background: rgba(255, 255, 255, 0.98);
+    color: var(--on-dark);
+    transition: background-color 420ms var(--ease), border-color 420ms var(--ease);
     border-bottom: 1px solid transparent;
-    transition:
-      border-color var(--dur-ui) var(--ease),
-      box-shadow var(--dur-ui) var(--ease);
   }
-  .site-header.is-scrolled {
-    border-bottom-color: var(--line);
-    box-shadow: 0 6px 24px -18px rgba(9, 9, 9, 0.35);
+  .site-header::before {
+    /* a soft scrim so white type holds over bright skies */
+    content: '';
+    position: absolute;
+    inset: 0 0 -40px 0;
+    background: linear-gradient(to bottom, rgba(9, 9, 9, 0.5), rgba(9, 9, 9, 0));
+    pointer-events: none;
+    transition: opacity 420ms var(--ease);
+  }
+  .site-header.is-solid {
+    background: rgba(9, 9, 9, 0.97);
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+  .site-header.is-solid::before {
+    opacity: 0;
   }
   .header-inner {
+    position: relative;
     height: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 2rem;
+    padding-inline: var(--gutter);
   }
   .logo {
     display: block;
@@ -103,36 +125,48 @@ const instagram = site.social.find((s) => s.label === 'Instagram')!;
     padding-block: 8px;
   }
   .logo img {
-    width: 174px;
+    width: 180px;
     height: auto;
-    transform-origin: left center;
-    transition: transform var(--dur-ui) var(--ease);
-  }
-  .is-scrolled .logo img {
-    transform: scale(0.9);
   }
 
   .nav-desktop {
     display: flex;
     align-items: center;
-    gap: clamp(1.5rem, 2.6vw, 2.75rem);
+    gap: clamp(1.25rem, 2.2vw, 2.5rem);
   }
   .nav-desktop ul {
     display: flex;
-    gap: clamp(1.5rem, 2.6vw, 2.75rem);
+    align-items: center;
+    gap: clamp(1.4rem, 2.5vw, 2.75rem);
     margin: 0;
   }
-  .nav-desktop a.u-reveal {
+  .nav-desktop a {
+    color: var(--on-dark);
+    text-decoration: none;
+  }
+  .nav-desktop a.u-reveal,
+  .nav-contact {
     display: inline-block;
     padding-block: 0.6rem;
     font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: var(--ink);
   }
   .nav-desktop .u-reveal::after {
     bottom: 0.35rem;
+  }
+  /* Contact is the header's clear second route: a framed control beside the menu. */
+  .nav-contact {
+    padding: 0.7rem 1.15rem 0.7rem 1.35rem;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+  }
+  .nav-contact:hover,
+  .nav-contact[aria-current='page'] {
+    background: var(--on-dark);
+    color: var(--ink) !important;
+    border-color: var(--on-dark);
   }
   .social {
     display: grid;
@@ -140,10 +174,6 @@ const instagram = site.social.find((s) => s.label === 'Instagram')!;
     width: 44px;
     height: 44px;
     margin-right: -13px;
-    color: var(--ink);
-    border-left: 1px solid var(--line);
-    padding-left: clamp(1rem, 1.6vw, 1.6rem);
-    box-sizing: content-box;
     transition: opacity var(--dur-fast) var(--ease);
   }
   .social:hover {
@@ -153,7 +183,7 @@ const instagram = site.social.find((s) => s.label === 'Instagram')!;
   .menu-toggle {
     display: none;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.8rem;
     min-height: 44px;
     margin-right: -8px;
     padding: 0 8px;
@@ -161,95 +191,126 @@ const instagram = site.social.find((s) => s.label === 'Instagram')!;
     background: none;
     font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: var(--ink);
+    color: var(--on-dark);
   }
   .menu-toggle__icon {
     position: relative;
-    width: 22px;
+    width: 26px;
     height: 10px;
   }
   .menu-toggle__icon span {
     position: absolute;
-    left: 0;
+    right: 0;
     width: 100%;
     height: 1.5px;
     background: currentColor;
-    transition: transform var(--dur-ui) var(--ease);
+    transition: transform 420ms var(--ease), width 420ms var(--ease);
   }
   .menu-toggle__icon span:first-child {
     top: 0;
   }
   .menu-toggle__icon span:last-child {
     bottom: 0;
+    width: 70%;
   }
   .menu-toggle[aria-expanded='true'] .menu-toggle__icon span:first-child {
     transform: translateY(4.25px) rotate(45deg);
   }
   .menu-toggle[aria-expanded='true'] .menu-toggle__icon span:last-child {
+    width: 100%;
     transform: translateY(-4.25px) rotate(-45deg);
   }
 
+  /* Mobile menu: a near-black panel that drops like a blind from the header line, then the
+     destinations rise behind masks. */
   .menu-panel {
     position: fixed;
-    inset: var(--header-h) 0 0 0;
-    z-index: 49;
-    background: var(--paper);
+    inset: 0;
+    z-index: 59;
+    background: var(--ink);
+    color: var(--on-dark);
     overflow-y: auto;
     overscroll-behavior: contain;
-    opacity: 0;
-    transform: translateY(-8px);
-    transition:
-      opacity var(--dur-ui) var(--ease),
-      transform var(--dur-ui) var(--ease);
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 620ms var(--ease-frame);
   }
   .menu-panel.is-open {
-    opacity: 1;
-    transform: none;
+    clip-path: inset(0 0 0 0);
   }
   .menu-panel__inner {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     min-height: 100%;
-    padding-block: 2rem 2.5rem;
-    border-top: 1px solid var(--line);
+    padding: calc(var(--header-h) + 1.5rem) var(--gutter) 2.25rem;
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.14)) var(--gutter) var(--header-h) / calc(100% - 2 * var(--gutter)) 1px no-repeat;
+  }
+  .menu-panel__links {
+    margin: 0;
   }
   .menu-panel__links li {
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
   }
   .menu-panel__links a {
     display: flex;
-    align-items: center;
-    min-height: 68px;
-    font-family: var(--font-serif);
-    font-size: clamp(2rem, 8vw, 2.6rem);
-    line-height: 1.1;
-    color: var(--heading);
+    align-items: baseline;
+    gap: 1.1rem;
+    min-height: 72px;
+    padding-block: 0.85rem;
+    color: var(--on-dark);
     text-decoration: none;
   }
-  .menu-panel__links a[aria-current='page'] {
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.18em;
+  .menu-panel__num {
+    width: 1.6rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--on-dark-muted);
+  }
+  .menu-panel__mask {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.1em;
+  }
+  .menu-panel__text {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: clamp(2.3rem, 11vw, 3.4rem);
+    line-height: 1.02;
+  }
+  .menu-panel__links a[aria-current='page'] .menu-panel__text {
+    font-style: italic;
   }
   .menu-panel__meta {
     display: grid;
-    gap: 0.35rem;
+    gap: 0.2rem;
     padding-top: 2.5rem;
   }
   .menu-panel__meta a {
     display: inline-block;
-    padding-block: 0.4rem;
-    color: var(--body);
+    padding-block: 0.45rem;
+    color: var(--on-dark-muted);
     text-decoration: none;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .menu-panel.is-open .menu-panel__links li {
-      animation: hero-in 420ms var(--ease) both;
-      animation-delay: calc(var(--i) * 40ms + 60ms);
+    .menu-panel__text {
+      transform: translateY(110%);
+      transition: transform 700ms var(--ease);
+    }
+    .menu-panel.is-open .menu-panel__text {
+      transform: none;
+      transition-delay: calc(var(--i) * 55ms + 220ms);
+    }
+    .menu-panel__meta {
+      opacity: 0;
+      transition: opacity 500ms var(--ease);
+    }
+    .menu-panel.is-open .menu-panel__meta {
+      opacity: 1;
+      transition-delay: 520ms;
     }
   }
 
@@ -259,13 +320,21 @@ const instagram = site.social.find((s) => s.label === 'Instagram')!;
     min-height: 44px;
     font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: var(--ink);
+    color: var(--on-dark);
     text-decoration: none;
   }
 
-  @media (max-width: 959px) {
+  /* While the opening sequence runs, the header waits to arrive as part of it. */
+  :global(html.intro-on) .logo,
+  :global(html.intro-on) .nav-desktop > ul > li,
+  :global(html.intro-on) .social,
+  :global(html.intro-on) .menu-toggle {
+    opacity: 0;
+  }
+
+  @media (max-width: 1099px) {
     .nav-desktop {
       display: none;
     }
@@ -278,8 +347,10 @@ const instagram = site.social.find((s) => s.label === 'Instagram')!;
     :global(html:not(.js)) .menu-fallback {
       display: inline-flex;
     }
+  }
+  @media (max-width: 767px) {
     .logo img {
-      width: 148px;
+      width: 132px;
     }
   }
 </style>

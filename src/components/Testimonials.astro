@@ -1,44 +1,56 @@
 ---
+/**
+ * Testimonials: a shift in scale. Every quotation in full, with full attribution. The slides
+ * share one grid cell, so the stage is always as tall as the longest quote: nothing is cut
+ * off. Manual controls only (no auto-rotation); the change is a restrained vertical mask.
+ */
 import { testimonials } from '../lib/content';
 const n = testimonials.length;
+const pad = (i: number) => String(i).padStart(2, '0');
 ---
 
-<section class="section section--dark testimonials" aria-labelledby="testimonials-title" aria-roledescription="carousel">
-  <div class="container grid">
-    <div class="t-head" data-reveal>
-      <h2 id="testimonials-title" class="label">Testimonials</h2>
-      <p class="t-count num" aria-hidden="true" data-carousel-count hidden>
-        <span data-current>01</span><span class="t-count__sep"> / </span>{String(n).padStart(2, '0')}
-      </p>
+<section class="testimonials" aria-labelledby="testimonials-title" aria-roledescription="carousel">
+  <div class="container t-grid">
+    <div class="t-side">
+      <h2 id="testimonials-title" class="label"><span class="t-rule" data-rule aria-hidden="true"></span>Testimonials</h2>
+      <div class="t-nav" data-carousel-controls hidden>
+        <p class="t-count num" aria-hidden="true">
+          <span data-current>01</span><span class="t-count__sep"> / {pad(n)}</span>
+        </p>
+        <div class="t-buttons">
+          <button type="button" class="t-btn" data-prev aria-label="Previous testimonial">
+            <span class="t-arrow t-arrow--prev" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="t-btn" data-next aria-label="Next testimonial">
+            <span class="t-arrow" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
     </div>
 
-    <div class="t-stage" data-carousel data-reveal style="--i:1">
+    <div class="t-stage" data-carousel>
+      <span class="t-mark serif" aria-hidden="true">&ldquo;</span>
       <div class="t-slides">
         {
-          testimonials.map((t, i) => (
-            <div class="t-slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${n}`} data-slide>
-              <figure class="t-figure">
-              <blockquote>
-                {t.quote.map((q) => (
-                  <p>{q}</p>
-                ))}
-              </blockquote>
-              <figcaption>
-                <span class="t-name">{t.name}</span>
-                <span class="t-org">{t.organisation}</span>
-              </figcaption>
-              </figure>
-            </div>
-          ))
+          testimonials.map((t, i) => {
+            const length = t.quote.join(' ').length;
+            return (
+              <div class:list={['t-slide', { 't-slide--long': length > 240 }]} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${n}`} data-slide>
+                <figure class="t-figure">
+                  <blockquote>
+                    {t.quote.map((q) => (
+                      <p>{q}</p>
+                    ))}
+                  </blockquote>
+                  <figcaption>
+                    <span class="t-name">{t.name}</span>
+                    <span class="t-org">{t.organisation}</span>
+                  </figcaption>
+                </figure>
+              </div>
+            );
+          })
         }
-      </div>
-      <div class="t-controls" data-carousel-controls hidden>
-        <button type="button" class="t-btn" data-prev aria-label="Previous testimonial">
-          <span class="t-arrow t-arrow--prev" aria-hidden="true"></span>
-        </button>
-        <button type="button" class="t-btn" data-next aria-label="Next testimonial">
-          <span class="t-arrow" aria-hidden="true"></span>
-        </button>
       </div>
     </div>
   </div>
@@ -46,139 +58,109 @@ const n = testimonials.length;
 
 <script>
   for (const stage of document.querySelectorAll<HTMLElement>('[data-carousel]')) {
+    const section = stage.closest('section')!;
     const slides = Array.from(stage.querySelectorAll<HTMLElement>('[data-slide]'));
-    const controls = stage.querySelector<HTMLElement>('[data-carousel-controls]');
-    const count = stage.parentElement?.querySelector<HTMLElement>('[data-carousel-count]');
-    const current = count?.querySelector<HTMLElement>('[data-current]');
+    const controls = section.querySelector<HTMLElement>('[data-carousel-controls]');
+    const current = section.querySelector<HTMLElement>('[data-current]');
+    const list = stage.querySelector<HTMLElement>('.t-slides')!;
     if (slides.length < 2 || !controls) continue;
     let index = 0;
-    const show = (next: number, announce = false) => {
+    const show = (next: number, announce = false, dir = 1) => {
+      const prev = index;
       index = (next + slides.length) % slides.length;
+      stage.style.setProperty('--dir', String(dir));
       slides.forEach((s, i) => {
         const active = i === index;
         s.classList.toggle('is-active', active);
+        s.classList.toggle('is-leaving', announce && i === prev && i !== index);
         s.toggleAttribute('inert', !active);
         s.setAttribute('aria-hidden', String(!active));
       });
       if (current) current.textContent = String(index + 1).padStart(2, '0');
-      stage.querySelector<HTMLElement>('.t-slides')!.setAttribute('aria-live', announce ? 'polite' : 'off');
+      list.setAttribute('aria-live', announce ? 'polite' : 'off');
     };
     stage.classList.add('is-carousel');
     controls.hidden = false;
-    if (count) count.hidden = false;
     show(0);
-    stage.querySelector('[data-prev]')!.addEventListener('click', () => show(index - 1, true));
-    stage.querySelector('[data-next]')!.addEventListener('click', () => show(index + 1, true));
-    stage.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight') show(index + 1, true);
-      if (e.key === 'ArrowLeft') show(index - 1, true);
+    section.querySelector('[data-prev]')!.addEventListener('click', () => show(index - 1, true, -1));
+    section.querySelector('[data-next]')!.addEventListener('click', () => show(index + 1, true, 1));
+    section.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') show(index + 1, true, 1);
+      if (e.key === 'ArrowLeft') show(index - 1, true, -1);
     });
   }
 </script>
 
 <style>
-  .t-figure {
-    margin: 0;
-  }
   .testimonials {
-    padding-block: var(--space-xl);
+    background: var(--paper-2);
+    padding-block: var(--space-2xl);
+    overflow: hidden;
   }
-  .t-head {
-    grid-column: 1 / span 3;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 2rem;
-    padding-top: 0.6rem;
-  }
-  .t-count {
-    font-size: var(--step--1);
-    letter-spacing: 0.12em;
-    color: var(--on-dark);
-  }
-  .t-count__sep {
-    color: var(--on-dark-muted);
-  }
-  .t-stage {
-    grid-column: 4 / span 9;
-  }
-  .t-slides {
+  .t-grid {
     display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    row-gap: var(--space-l);
+  }
+  .t-side {
+    grid-column: 1 / span 3;
+    display: grid;
+    align-content: space-between;
     gap: var(--space-l);
   }
-  .t-slide + .t-slide {
-    padding-top: var(--space-l);
-    border-top: 1px solid var(--on-dark-line);
+  .t-side h2 {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
   }
-  .is-carousel .t-slides {
-    gap: 0;
+  .t-rule {
+    display: block;
+    width: 3rem;
+    height: 1px;
+    background: var(--ink);
   }
-  .is-carousel .t-slide {
-    grid-area: 1 / 1;
-    padding-top: 0;
-    border-top: 0;
-    opacity: 0;
-    visibility: hidden;
-    transition:
-      opacity var(--dur-ui) var(--ease),
-      visibility 0s linear var(--dur-ui);
-  }
-  .is-carousel .t-slide.is-active {
-    opacity: 1;
-    visibility: visible;
-    transition:
-      opacity 420ms var(--ease) 80ms,
-      visibility 0s;
-  }
-  blockquote {
-    font-family: var(--font-serif);
-    font-size: clamp(1.35rem, 1rem + 1.35vw, 2.15rem);
-    line-height: 1.32;
-    color: var(--on-dark);
-    max-width: 30em;
-  }
-  blockquote p + p {
-    margin-top: 0.6em;
-  }
-  figcaption {
+  .t-nav {
     display: grid;
-    gap: 0.2rem;
-    margin-top: var(--space-m);
-    font-size: 1rem;
+    gap: 1.25rem;
+    justify-items: start;
   }
-  .t-name {
-    color: var(--on-dark);
-    font-weight: 600;
+  .t-nav[hidden] {
+    display: none;
   }
-  .t-org {
-    color: var(--on-dark-muted);
+  .t-count {
+    font-family: var(--font-serif);
+    font-size: var(--step-3);
+    line-height: 1;
+    color: var(--ink);
   }
-  .t-controls {
+  .t-count__sep {
+    color: var(--grey-source);
+  }
+  .t-buttons {
     display: flex;
     gap: 0.5rem;
-    margin-top: var(--space-l);
   }
   .t-btn {
-    width: 52px;
-    height: 52px;
+    width: 56px;
+    height: 56px;
     display: grid;
     place-items: center;
-    border: 1px solid rgba(255, 255, 255, 0.35);
+    border: 1px solid var(--ink);
     background: transparent;
-    color: var(--on-dark);
-    transition:
-      background-color var(--dur-fast) var(--ease),
-      border-color var(--dur-fast) var(--ease);
+    color: var(--ink);
+    transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
   }
   .t-btn:hover {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: var(--on-dark);
+    background: var(--ink);
+    color: var(--paper);
   }
   .t-arrow {
     position: relative;
-    width: 18px;
+    width: 20px;
     height: 1px;
     background: currentColor;
+    transition: transform var(--dur-fast) var(--ease);
   }
   .t-arrow::after {
     content: '';
@@ -194,15 +176,128 @@ const n = testimonials.length;
   .t-arrow--prev {
     transform: scaleX(-1);
   }
+  .t-btn:hover .t-arrow {
+    transform: translateX(3px);
+  }
+  .t-btn:hover .t-arrow--prev {
+    transform: scaleX(-1) translateX(3px);
+  }
+
+  .t-stage {
+    grid-column: 4 / span 9;
+    position: relative;
+  }
+  .t-mark {
+    position: absolute;
+    left: -0.08em;
+    top: -0.42em;
+    font-size: clamp(7rem, 4rem + 9vw, 15rem);
+    line-height: 1;
+    color: var(--ink);
+    opacity: 0.08;
+    pointer-events: none;
+  }
+  .t-slides {
+    position: relative;
+    display: grid;
+    gap: var(--space-l);
+  }
+  .t-slide + .t-slide {
+    padding-top: var(--space-l);
+    border-top: 1px solid var(--line-strong);
+  }
+  .t-figure {
+    margin: 0;
+  }
+  blockquote {
+    font-family: var(--font-serif);
+    font-size: clamp(1.55rem, 0.95rem + 2.15vw, 3.2rem);
+    line-height: 1.22;
+    letter-spacing: -0.012em;
+    color: var(--ink);
+    max-width: 24em;
+  }
+  .t-slide--long blockquote {
+    font-size: clamp(1.45rem, 0.95rem + 1.75vw, 2.75rem);
+  }
+  blockquote p + p {
+    margin-top: 0.55em;
+  }
+  figcaption {
+    display: grid;
+    gap: 0.2rem;
+    width: fit-content;
+    margin-top: var(--space-m);
+    padding-top: 1rem;
+    border-top: 1px solid var(--ink);
+    font-size: 1rem;
+  }
+  .t-name {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .t-org {
+    color: var(--muted);
+  }
+
+  /* Carousel: all slides in one cell, so the height is always the longest quotation's. */
+  .is-carousel .t-slides {
+    gap: 0;
+  }
+  .is-carousel .t-slide {
+    grid-area: 1 / 1;
+    padding-top: 0;
+    border-top: 0;
+    visibility: hidden;
+    clip-path: inset(0 0 100% 0);
+  }
+  .is-carousel .t-slide.is-active {
+    visibility: visible;
+    clip-path: inset(0 0 0 0);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .is-carousel .t-slide {
+      transition:
+        clip-path 900ms var(--ease-frame),
+        visibility 0s linear 900ms;
+    }
+    .is-carousel .t-slide.is-leaving {
+      visibility: visible;
+      clip-path: inset(0 0 0 0);
+      opacity: 0;
+      transition:
+        opacity 380ms var(--ease),
+        visibility 0s linear 380ms;
+    }
+    .is-carousel .t-slide.is-active {
+      transition:
+        clip-path 1000ms var(--ease-frame) 120ms,
+        visibility 0s;
+    }
+    .is-carousel .t-slide blockquote {
+      transition: transform 1100ms var(--ease) 120ms;
+    }
+    .is-carousel .t-slide:not(.is-active) blockquote {
+      transform: translateY(calc(var(--dir, 1) * 1.25rem));
+    }
+  }
+
   @media (max-width: 959px) {
-    .t-head,
+    .t-side,
     .t-stage {
       grid-column: 1 / -1;
     }
-    .t-head {
-      flex-direction: row;
-      align-items: baseline;
-      margin-bottom: var(--space-m);
+    .t-side {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+    .t-nav {
+      grid-auto-flow: column;
+      align-items: center;
+      gap: 1.25rem;
+    }
+    .t-count {
+      font-size: var(--step-2);
     }
   }
 </style>

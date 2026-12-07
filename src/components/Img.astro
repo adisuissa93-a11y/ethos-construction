@@ -19,6 +19,14 @@ interface Props {
   maxWidth?: number;
   zoom?: boolean;
   parallax?: boolean;
+  /** Reveal the frame as an aperture (see global.css motion system). */
+  aperture?: boolean | 'rise' | 'side';
+  /** Path of the project this image leads to, for the cross-document image transition. */
+  vtProject?: string;
+  /** This is a project page's opening photograph (the transition's destination). */
+  vtSelf?: boolean;
+  /** Load eagerly without the priority treatment (e.g. the first image below a hero). */
+  eager?: boolean;
 }
 
 const {
@@ -33,6 +41,10 @@ const {
   maxWidth = 2400,
   zoom = false,
   parallax = false,
+  aperture = false,
+  vtProject,
+  vtSelf = false,
+  eager = false,
 } = Astro.props;
 
 const meta = getAsset(name);
@@ -45,7 +57,13 @@ const height = Math.round((meta.height / meta.width) * largest);
 const style = [`--focus:${focus}`, ratio ? `aspect-ratio:${ratio}` : ''].filter(Boolean).join(';');
 ---
 
-<div class:list={['media', { 'media--ratio': !!ratio, 'media--zoom': zoom, 'media--parallax': parallax }, className]} style={style}>
+<div
+  class:list={['media', { 'media--ratio': !!ratio, 'media--zoom': zoom, 'media--parallax': parallax }, className]}
+  style={style}
+  data-aperture={aperture === true ? '' : aperture || undefined}
+  data-vt-project={vtProject}
+  data-vt-self={vtSelf ? '' : undefined}
+>
   {
     avif ? (
       <picture class="media__picture">
@@ -73,7 +91,7 @@ const style = [`--focus:${focus}`, ratio ? `aspect-ratio:${ratio}` : ''].filter(
         width={largest}
         height={height}
         alt={alt ?? altFor(name)}
-        loading="lazy"
+        loading={eager ? 'eager' : 'lazy'}
         decoding="async"
         class:list={[imgClass]}
         style={`object-position:${focus}`}

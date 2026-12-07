@@ -1,27 +1,25 @@
 /* =========================================================================
-   Ethos Construction: design tokens and global styles
-   Palette verified against the live theme CSS:
-     #090909  links / near-black (theme)       #343434  headings (theme)
-     #3d4547  body copy (site override)        #94969b  secondary grey (site)
-     #aaaaaa  accent grey (theme setting)      #f7f7f7 / #ebebeb  theme neutrals
-   No new signature colour is introduced: photography supplies the colour.
+   Ethos Construction: design tokens and global styles (v2, "architecture revealed")
+   Palette from the brand and live theme: near-black #090909, graphite #343434,
+   slate #3d4547, white, and greys. Photography supplies the colour.
    ========================================================================= */
 
 :root {
   /* Colour */
   --ink: #090909;
+  --ink-2: #111213;            /* a second near-black for adjacent dark sections */
   --heading: #343434;
+  --slate: #3d4547;
   --body: #3d4547;
-  --muted: #5e6568;            /* body grey family, darkened for AA text contrast (6.1:1 on white) */
-  --grey-source: #94969b;      /* source secondary grey: rules and non-text only (2.9:1) */
-  --accent-grey: #aaaaaa;
+  --muted: #5e6568;            /* AA on white (6.1:1) */
+  --grey-source: #94969b;      /* rules and non-text only */
   --line: #e2e2e2;
   --line-strong: #c9c9c9;
   --paper: #ffffff;
-  --paper-2: #f7f7f7;
-  --on-dark: #f2f2f2;
+  --paper-2: #f4f4f2;
+  --on-dark: #f4f4f4;
   --on-dark-muted: #a9adaf;    /* 8.6:1 on #090909 */
-  --on-dark-line: rgba(255, 255, 255, 0.16);
+  --on-dark-line: rgba(255, 255, 255, 0.18);
   --focus: #090909;
 
   /* Type */
@@ -33,18 +31,19 @@
   --step--1: 0.8125rem;                                          /* 13px labels */
   --step-0: clamp(1.0625rem, 1.02rem + 0.18vw, 1.1875rem);       /* 17-19px body */
   --step-1: clamp(1.1875rem, 1.1rem + 0.45vw, 1.4375rem);        /* lead */
-  --step-2: clamp(1.4rem, 1.2rem + 0.9vw, 1.95rem);              /* h3 */
-  --step-3: clamp(1.85rem, 1.35rem + 2vw, 3.1rem);               /* h2 */
-  --step-4: clamp(2.6rem, 1.6rem + 4vw, 5.4rem);                 /* page titles */
-  --step-5: clamp(2.55rem, 1.1rem + 4.7vw, 5.9rem);             /* homepage display */
+  --step-2: clamp(1.45rem, 1.2rem + 1vw, 2.1rem);                /* h3 */
+  --step-3: clamp(1.95rem, 1.3rem + 2.4vw, 3.5rem);              /* h2 */
+  --step-4: clamp(2.6rem, 1.4rem + 4.4vw, 6rem);                 /* statements */
+  --display-l: clamp(2.9rem, 1.1rem + 6vw, 8.25rem);             /* page titles, showcase */
+  --display-xl: clamp(2.75rem, 0.9rem + 6.6vw, 9.25rem);         /* homepage headline */
 
   --leading-body: 1.62;
-  --tracking-label: 0.16em;
+  --tracking-label: 0.18em;
 
   /* Space and grid */
   --gutter: clamp(20px, 4.2vw, 72px);
   --col-gap: clamp(16px, 2vw, 32px);
-  --max: 1560px;
+  --max: 1680px;
   --measure: 38rem;
   --space-xs: 0.5rem;
   --space-s: 1rem;
@@ -53,26 +52,25 @@
   --space-xl: clamp(4rem, 2.6rem + 5.4vw, 8.5rem);
   --space-2xl: clamp(5.5rem, 3rem + 8vw, 12rem);
 
-  --header-h: 92px;
+  --header-h: 84px;
 
-  /* Motion */
+  /* Motion: one easing family. --ease for settling, --ease-frame for apertures opening. */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-frame: cubic-bezier(0.76, 0, 0.24, 1);
   --dur-fast: 220ms;
-  --dur-ui: 300ms;
-  --dur-reveal: 650ms;
-  --dur-hero: 820ms;
+  --dur-ui: 320ms;
+  --dur-reveal: 900ms;
+  --dur-frame: 1200ms;
 }
 
 @media (max-width: 767px) {
-  :root { --header-h: 68px; }
+  :root { --header-h: 64px; }
 }
 
 /* ---------------------------------------------------------------- reset */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 16px); }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 16px); background: var(--ink); }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-/* Anchors and focused elements clear the sticky header (html scroll-padding above), and on pages
-   with a sticky section bar, the bar as well. */
 @media (min-width: 960px) { html:has(.section-nav) { scroll-padding-top: calc(var(--header-h) + 4.5rem); } }
 body {
   margin: 0;
@@ -98,8 +96,8 @@ h1, h2, h3, h4 {
   font-family: var(--font-serif);
   font-weight: 400;
   color: var(--heading);
-  line-height: 1.08;
-  letter-spacing: -0.012em;
+  line-height: 1.06;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 p { text-wrap: pretty; }
@@ -127,45 +125,46 @@ strong { font-weight: 600; color: var(--heading); }
 .prose { max-width: var(--measure); }
 .rule { border: 0; border-top: 1px solid var(--line); margin: 0; }
 .num { font-family: var(--font-sans); font-variant-numeric: tabular-nums lining-nums; }
+.serif { font-family: var(--font-serif); }
 
 /* ---------------------------------------------------------------- links */
 a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
 .link,
 .prose a {
-  color: var(--ink);
+  color: inherit;
   text-decoration: underline;
-  text-decoration-color: var(--line-strong);
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
   transition: text-decoration-color var(--dur-fast) var(--ease);
 }
 .link:hover, .prose a:hover { text-decoration-color: currentColor; }
 .link--external::after { content: '\2197'; display: inline-block; margin-left: 0.18em; font-size: 0.8em; text-decoration: none; }
 
-/* Fine underline reveal used for navigation-like links */
+/* Precise underline reveal: draws from the left on hover, retracts to the right. */
 .u-reveal { position: relative; text-decoration: none; }
 .u-reveal::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: -0.28em; height: 1px; background: currentColor;
-  transform: scaleX(0); transform-origin: right center; transition: transform var(--dur-fast) var(--ease);
+  transform: scaleX(0); transform-origin: right center; transition: transform 420ms var(--ease);
 }
 .u-reveal:hover::after, .u-reveal[aria-current='page']::after, .u-reveal:focus-visible::after { transform: scaleX(1); transform-origin: left center; }
 
-/* Arrow link: label with a 4px arrow translation on hover */
+/* Directional arrow link: the shaft extends and the head travels on hover. */
 .arrow-link {
-  display: inline-flex; align-items: center; gap: 0.7em; min-height: 44px;
+  display: inline-flex; align-items: center; gap: 0.8em; min-height: 44px;
   font-family: var(--font-sans); font-size: var(--step--1); font-weight: 600;
   letter-spacing: var(--tracking-label); text-transform: uppercase; text-decoration: none; color: var(--ink);
 }
-.arrow-link .arrow { display: inline-block; width: 1.9em; height: 1px; background: currentColor; position: relative; transition: transform var(--dur-fast) var(--ease); }
+.arrow-link .arrow { display: inline-block; width: 2.1em; height: 1px; background: currentColor; position: relative; transform-origin: left center; transition: width 420ms var(--ease); }
 .arrow-link .arrow::after {
   content: ''; position: absolute; right: 0; top: -3px; width: 7px; height: 7px;
   border-top: 1px solid currentColor; border-right: 1px solid currentColor; transform: rotate(45deg);
 }
-.arrow-link:hover .arrow { transform: translateX(4px); }
-.arrow-link--light { color: var(--on-dark); }
+.arrow-link:hover .arrow, .arrow-link:focus-visible .arrow, a:hover > .arrow-link .arrow { width: 3.1em; }
+.on-dark .arrow-link, .arrow-link--light { color: var(--on-dark); }
 
 /* ---------------------------------------------------------------- buttons */
 .button {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.8em;
-  min-height: 52px; padding: 0 1.75rem;
+  min-height: 54px; padding: 0 1.9rem;
   border: 1px solid var(--ink); background: var(--ink); color: var(--paper);
   font-family: var(--font-sans); font-size: var(--step--1); font-weight: 600;
   letter-spacing: var(--tracking-label); text-transform: uppercase; text-decoration: none;
@@ -182,31 +181,41 @@ a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 0.
 
 .skip-link {
   position: fixed; left: 12px; top: 12px; z-index: 1000; padding: 0.75rem 1rem;
-  background: var(--ink); color: var(--paper); text-decoration: none; transform: translateY(-160%);
+  background: var(--paper); color: var(--ink); text-decoration: none; transform: translateY(-160%);
   transition: transform var(--dur-fast) var(--ease);
 }
 .skip-link:focus { transform: translateY(0); }
 
-/* ---------------------------------------------------------------- sections */
+/* ---------------------------------------------------------------- sections and tone */
 .section { padding-block: var(--space-xl); }
 .section--tight { padding-block: var(--space-l); }
-.section--dark { background: var(--ink); color: var(--on-dark-muted); }
-.section--dark h2, .section--dark h3, .section--dark strong { color: var(--on-dark); }
-.section--dark .label { color: var(--on-dark); }
+.section--dark, .on-dark { background: var(--ink); color: var(--on-dark-muted); }
+.section--dark h1, .section--dark h2, .section--dark h3, .section--dark strong,
+.on-dark h1, .on-dark h2, .on-dark h3, .on-dark strong { color: var(--on-dark); }
+.section--dark .label, .on-dark .label { color: var(--on-dark); }
+.section--dark .label--muted, .on-dark .label--muted { color: var(--on-dark-muted); }
+.section--dark a:not(.button), .on-dark a:not(.button) { color: var(--on-dark); }
 .section--grey { background: var(--paper-2); }
 
 .section-head { display: flex; align-items: end; justify-content: space-between; gap: var(--space-m); padding-bottom: var(--space-m); border-bottom: 1px solid var(--line); margin-bottom: var(--space-l); }
-.section--dark .section-head { border-bottom-color: var(--on-dark-line); }
+.section--dark .section-head, .on-dark .section-head { border-bottom-color: var(--on-dark-line); }
+
+/* Hairline frame marks used across the site: a frame drawn just outside an image. */
+.frame-marks { position: relative; }
+.frame-marks::before {
+  content: ''; position: absolute; inset: -14px; pointer-events: none; z-index: 1;
+  border: 1px solid currentColor; opacity: 0.22;
+}
 
 /* ---------------------------------------------------------------- media */
-.media { position: relative; overflow: hidden; background: #e9e9e9; }
+.media { position: relative; overflow: hidden; background: #1a1b1c; }
 .media img { width: 100%; height: 100%; object-fit: cover; }
-.media--zoom img { transition: transform 620ms var(--ease); }
-a:hover .media--zoom img, a:focus-visible .media--zoom img, button:hover .media--zoom img { transform: scale(1.025); }
+.media--zoom img { transition: transform 1100ms var(--ease); }
+a:hover .media--zoom img, a:focus-visible .media--zoom img, button:hover .media--zoom img { transform: scale(1.045); }
 
 /* ---------------------------------------------------------------- forms */
 .field { display: grid; gap: 0.45rem; }
-.field label { font-size: var(--step--1); font-weight: 600; letter-spacing: 0.04em; color: var(--heading); }
+.field label { font-size: var(--step--1); font-weight: 600; letter-spacing: 0.06em; color: var(--heading); }
 .field .req { color: var(--muted); font-weight: 400; }
 .field input, .field textarea {
   width: 100%; min-height: 52px; padding: 0.8rem 0.95rem;
@@ -225,37 +234,73 @@ a:hover .media--zoom img, a:focus-visible .media--zoom img, button:hover .media-
 .form-status[data-state='error'] { color: #a4161a; }
 .demo-note { font-size: 1rem; color: var(--muted); }
 
-.section--dark .field label { color: var(--on-dark); }
-.section--dark .field input, .section--dark .field textarea { background: transparent; color: var(--on-dark); border-color: rgba(255, 255, 255, 0.32); }
-.section--dark .field input:focus-visible, .section--dark .field textarea:focus-visible { border-color: var(--on-dark); box-shadow: 0 0 0 1px var(--on-dark); }
-.section--dark .demo-note, .section--dark .form-status { color: var(--on-dark-muted); }
+/* Fields on dark: a single thin rule, as on an architectural drawing. */
+.on-dark .field label, .section--dark .field label { color: var(--on-dark-muted); }
+.on-dark .field input, .on-dark .field textarea,
+.section--dark .field input, .section--dark .field textarea {
+  background: transparent; color: var(--on-dark); border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+  padding-inline: 0; min-height: 48px;
+}
+.on-dark .field textarea, .section--dark .field textarea { border: 1px solid rgba(255, 255, 255, 0.4); padding-inline: 0.9rem; }
+.on-dark .field input:hover, .on-dark .field textarea:hover,
+.section--dark .field input:hover, .section--dark .field textarea:hover { border-color: rgba(255, 255, 255, 0.75); }
+.on-dark .field input:focus-visible, .on-dark .field textarea:focus-visible,
+.section--dark .field input:focus-visible, .section--dark .field textarea:focus-visible { border-color: var(--on-dark); box-shadow: 0 1px 0 0 var(--on-dark); }
+.on-dark .field textarea:focus-visible, .section--dark .field textarea:focus-visible { box-shadow: 0 0 0 1px var(--on-dark); }
+.on-dark .demo-note, .on-dark .form-status, .section--dark .demo-note, .section--dark .form-status { color: var(--on-dark-muted); }
+.on-dark .field .error, .on-dark .form-status[data-state='error'],
 .section--dark .field .error, .section--dark .form-status[data-state='error'] { color: #ff9b9b; }
-.section--dark .field [aria-invalid='true'] { border-color: #ff9b9b; box-shadow: 0 0 0 1px #ff9b9b; }
+.on-dark .field [aria-invalid='true'], .section--dark .field [aria-invalid='true'] { border-color: #ff9b9b; box-shadow: 0 1px 0 0 #ff9b9b; }
+.on-dark .form-status[data-state='success'], .section--dark .form-status[data-state='success'] { color: var(--on-dark); }
 
 /* ---------------------------------------------------------------- motion system
-   Reveals only hide content once JS has confirmed it can show it again
-   (html.reveal-ready is set by the motion script after its observer starts).
-   Without JS, with reduced motion, or if the observer fails, everything is visible. */
+   One vocabulary, three primitives, all driven by src/scripts/motion.ts:
+     [data-aperture]  image frames open from a central vertical slit (or rise from the sill),
+                      while the photograph settles inside the frame (scale 1.12 -> 1)
+     [data-lines]     headings rise line by line behind masks
+     [data-rule]      hairlines draw from the left
+     [data-reveal]    body copy simply comes up in opacity; no travel, so it stays calm
+   Hidden states apply only under html.js (set in <head>) and are lifted by html.no-reveal,
+   which motion.ts sets on any failure and a <head> timer sets if motion.ts never starts.
+   Without JS or with reduced motion, everything is visible. */
 @media (prefers-reduced-motion: no-preference) {
-  html.reveal-ready [data-reveal]:not(.is-in) { opacity: 0; transform: translate3d(0, 18px, 0); }
-  html.reveal-ready [data-reveal] {
-    transition: opacity var(--dur-reveal) var(--ease), transform var(--dur-reveal) var(--ease);
-    transition-delay: calc(var(--i, 0) * 80ms);
-  }
+  html.js:not(.no-reveal) [data-aperture] { transition: clip-path var(--dur-frame) var(--ease-frame); transition-delay: calc(var(--i, 0) * 110ms); }
+  html.js:not(.no-reveal) [data-aperture] img { transition: transform 1700ms var(--ease); transition-delay: calc(var(--i, 0) * 110ms); }
+  html.js:not(.no-reveal) [data-aperture]:not(.is-in) { clip-path: inset(0 50% 0 50%); }
+  html.js:not(.no-reveal) [data-aperture='rise']:not(.is-in) { clip-path: inset(100% 0 0 0); }
+  html.js:not(.no-reveal) [data-aperture='side']:not(.is-in) { clip-path: inset(0 100% 0 0); }
+  html.js:not(.no-reveal) [data-aperture]:not(.is-in) img { transform: scale(1.12); }
 
-  .hero-in { animation: hero-in var(--dur-hero) var(--ease) both; animation-delay: calc(var(--i, 0) * 90ms + 60ms); }
-  @keyframes hero-in { from { opacity: 0; transform: translate3d(0, 16px, 0); } to { opacity: 1; transform: none; } }
+  /* Line masks: words are wrapped by motion.ts and share their line's delay (--li). */
+  html.js:not(.no-reveal) [data-lines]:not(.is-split) { opacity: 0; }
+  .w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 0.06em 0.14em; margin: 0 -0.06em -0.14em; }
+  .w__i { display: inline-block; transform: translate3d(0, 112%, 0); transition: transform 1050ms var(--ease); transition-delay: calc(var(--li, 0) * 95ms + var(--i, 0) * 110ms); }
+  [data-lines].is-in .w__i { transform: none; }
+  html.js:not(.no-reveal) [data-lines].is-block { clip-path: inset(0 0 100% 0); transition: clip-path 1000ms var(--ease-frame); }
+  html.js:not(.no-reveal) [data-lines].is-block.is-in { clip-path: inset(0 0 -0.2em 0); }
 
-  .settle { animation: settle 1400ms var(--ease) both; }
-  @keyframes settle { from { transform: scale(1.035); } to { transform: none; } }
+  html.js:not(.no-reveal) [data-rule] { transform-origin: left center; transition: transform 1400ms var(--ease); transition-delay: calc(var(--i, 0) * 110ms); }
+  html.js:not(.no-reveal) [data-rule]:not(.is-in) { transform: scaleX(0); }
+
+  html.js:not(.no-reveal) [data-reveal] { transition: opacity 1100ms var(--ease); transition-delay: calc(var(--i, 0) * 90ms + 120ms); }
+  html.js:not(.no-reveal) [data-reveal]:not(.is-in) { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
 }
 
+/* ---------------------------------------------------------------- cross-document transitions
+   A short shared-element transition from a project image into the project page's opening
+   photograph (browsers that support cross-document view transitions; others navigate normally). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(project-image) { animation-duration: 620ms; animation-timing-function: var(--ease-frame); }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 320ms; }
+}
+
 /* ---------------------------------------------------------------- print */
 @media print {
-  .site-header, .site-footer, .callback, .skip-link, .lightbox, .menu-panel { display: none !important; }
+  .site-header, .site-footer, .callback, .skip-link, .viewer, .menu-panel, .intro { display: none !important; }
   body { font-size: 11pt; }
 }
