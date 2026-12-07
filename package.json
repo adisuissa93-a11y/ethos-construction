@@ -8,7 +8,12 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "content": "python3 -I scripts/audit/build-content.py",
+    "qa:coverage": "python3 -I scripts/qa/content-coverage.py",
+    "qa:audit": "node scripts/qa/audit.cjs http://127.0.0.1:4321",
+    "qa:interactions": "node scripts/qa/interactions.cjs http://127.0.0.1:4321",
+    "docs:generate": "python3 -I scripts/audit/write-docs.py"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",

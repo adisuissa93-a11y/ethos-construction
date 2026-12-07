@@ -1,4 +1,5 @@
 import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
 import alts from '../content/alt-text.json';
 
 /**
@@ -45,7 +46,6 @@ export interface ViewerImage {
 
 /** A large rendition for the image viewer (and the no-JS link target). */
 export async function viewerImage(name: string): Promise<ViewerImage> {
-  const { getImage } = await import('astro:assets');
   const meta = getAsset(name);
   const widths = widthsFor(meta, 2400).filter((w) => w >= 960);
   // Same quality as the page renditions, so the viewer reuses those files.

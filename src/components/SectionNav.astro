@@ -37,6 +37,8 @@ const { items, label = 'On this page' } = Astro.props;
     let ticking = false;
     const update = () => {
       ticking = false;
+      const style = getComputedStyle(nav);
+      const stuck = style.position === 'sticky' && Math.abs(nav.getBoundingClientRect().top - parseFloat(style.top)) < 2;
       const line = nav.getBoundingClientRect().bottom + window.innerHeight * 0.2;
       let current = -1;
       sections.forEach((s, i) => {
@@ -45,6 +47,8 @@ const { items, label = 'On this page' } = Astro.props;
       // Past the end of the last section, nothing is current.
       const last = sections[sections.length - 1];
       if (last && last.getBoundingClientRect().bottom < nav.getBoundingClientRect().bottom) current = -1;
+      // Only while the bar is pinned (desktop): on small screens it is a plain list.
+      if (!stuck) current = -1;
       links.forEach((a, i) => {
         if (i === current) a.setAttribute('aria-current', 'location');
         else a.removeAttribute('aria-current');
