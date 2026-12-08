@@ -101,8 +101,10 @@ const logo = await getImage({ src: getAsset('ETHOS-wht.png'), width: 360, format
       grid-column: 1 / -1;
       grid-row: auto;
     }
+    /* One column, in reading order: heading, form, then the address and direct lines. */
     .callback__form {
       grid-column: 1 / -1;
+      grid-row: auto;
     }
   }
 </style>

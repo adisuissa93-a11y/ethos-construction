@@ -1,4 +1,4 @@
-// Page audit across every built route and the four review widths.
+// Page audit across every built route and the five review widths (375 is a small phone, e.g. iPhone SE/mini).
 // Usage: node scripts/qa/audit.cjs <baseUrl>   (after `npm run build` and `npm run preview`)
 // Writes qa-output/audit.json and prints a summary.
 const { chromium } = require('playwright');
@@ -9,8 +9,8 @@ const base = (process.argv[2] || 'http://127.0.0.1:4321').replace(/\/$/, '');
 const root = path.resolve(__dirname, '../..');
 const dist = path.join(root, 'dist');
 const axePath = require.resolve('axe-core/axe.min.js', { paths: [root] });
-const widths = [390, 768, 1440, 1920];
-const heights = { 390: 844, 768: 1024, 1440: 900, 1920: 1080 };
+const widths = [375, 390, 768, 1440, 1920];
+const heights = { 375: 667, 390: 844, 768: 1024, 1440: 900, 1920: 1080 };
 
 function routes() {
   const out = [];
@@ -81,7 +81,7 @@ function routes() {
         };
       });
       let axe = null;
-      if (w === 390 || w === 1440) {
+      if (w === 375 || w === 390 || w === 1440) {
         await page.addScriptTag({ path: axePath });
         axe = await page.evaluate(async () => {
           const res = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } });

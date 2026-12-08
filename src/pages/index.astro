@@ -32,8 +32,8 @@ if (shown !== [...home.selectedWork].sort().join()) throw new Error('Homepage mu
 
 const heroProject = getProject(home.hero.project);
 const heroPlace = splitHeading(heroProject);
-// The source headline, unchanged. On wide screens it is set over three deliberate lines
-// (presentation only: <br> elements shown from 900px, hidden on phones where it wraps freely).
+// The source headline, unchanged, set over three deliberate lines at every width (presentation
+// only: <br> elements). The longest line is 8.6em wide, which sizes the phone setting below.
 const [first, second] = home.hero.lines;
 const breakAt = first.indexOf(' and ') + ' and'.length;
 const lineA = first.slice(0, breakAt);
@@ -66,7 +66,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       <div class="hero__shade" data-hero-shade aria-hidden="true"></div>
       <div class="hero__content">
         <h1 id="hero-title" class="hero__title" data-hero-title data-lines>
-          {lineA} <br class="br-wide" />{lineB} <br class="br-wide" />{second}
+          {lineA} <br />{lineB} <br />{second}
         </h1>
         <div class="hero__foot">
           <span class="hero__rule" data-hero-rule aria-hidden="true"></span>
@@ -84,7 +84,14 @@ const pad = (n: number) => String(n).padStart(2, '0');
   <section class="section intro-s" aria-labelledby="intro-title">
     <div class="container intro-s__grid">
       <p class="label intro-s__eyebrow"><span class="intro-s__rule" data-rule aria-hidden="true"></span>{home.intro.eyebrow}</p>
-      <h2 id="intro-title" class="intro-s__heading" data-lines>{home.intro.heading}</h2>
+      <h2 id="intro-title" class="intro-s__heading" data-lines>
+        {home.intro.heading.split(' ').map((w, i) => (
+          <>
+            {i > 0 && ' '}
+            {w.includes('-') ? <span class="nowrap">{w}</span> : w}
+          </>
+        ))}
+      </h2>
       <div class="intro-s__body">
         {home.intro.body.map((p, i) => <p class:list={{ lead: i === 0 }} data-reveal style={`--i:${i}`} set:html={inline(p)} />)}
       </div>
@@ -95,7 +102,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   </section>
 
   <!-- ===================================================== showcase -->
-  <section class="showcase on-dark" data-showcase aria-labelledby="showcase-title">
+  <section class="showcase on-dark" data-showcase data-preload-group aria-labelledby="showcase-title">
     <div class="showcase__pin">
       <div class="showcase__head container">
         <h2 id="showcase-title" class="label">Selected work</h2>
@@ -414,19 +421,17 @@ const pad = (n: number) => String(n).padStart(2, '0');
     right: var(--gutter);
     bottom: clamp(1.5rem, 4.5vh, 3.25rem);
     display: grid;
-    gap: clamp(1.25rem, 3vh, 2.5rem);
+    gap: clamp(1rem, 2.6vh, 2.25rem);
   }
+  /* About 14% smaller than the first version, and also limited by the screen's height, so on a
+     short laptop the three lines stay on the lawn and the lit facade above them stays clear. */
   .hero__title {
-    font-size: var(--display-xl);
-    line-height: 0.98;
+    font-size: max(2.5rem, min(calc(0.8rem + 5.6vw), 12.4vh, 8.25rem));
+    line-height: 1;
     letter-spacing: -0.028em;
     color: var(--on-dark);
-    max-width: 14.5em;
     text-wrap: initial;
     text-shadow: 0 1px 30px rgba(9, 9, 9, 0.25);
-  }
-  .br-wide {
-    display: none;
   }
   .hero__foot {
     position: relative;
@@ -474,14 +479,17 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
 
   /* ================================================================ introduction */
+  /* Rhythm (refinement pass): the opening hands over to the introduction sooner (was 2xl), the
+     label sits with its heading, and the section closes at the showcase without the dead row the
+     detail photograph used to create. */
   .intro-s {
-    padding-block: var(--space-2xl) var(--space-xl);
+    padding-block: var(--space-xl);
   }
   .intro-s__grid {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: var(--col-gap);
-    row-gap: var(--space-l);
+    row-gap: var(--space-m);
     align-items: start;
   }
   .intro-s__eyebrow {
@@ -510,11 +518,15 @@ const pad = (n: number) => String(n).padStart(2, '0');
     display: grid;
     gap: 1.25rem;
     max-width: 40rem;
+    margin-top: calc(var(--space-l) - var(--space-m));
   }
   .intro-s__detail {
     grid-column: 2 / span 3;
-    grid-row: 3 / span 2;
-    margin: var(--space-m) 0 0;
+    grid-row: 3;
+    margin: var(--space-l) 0 0;
+  }
+  .nowrap {
+    white-space: nowrap; /* "London-based" is one word: never broken at its hyphen */
   }
   .intro-s__body .lead {
     font-family: var(--font-serif);
@@ -755,14 +767,16 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
 
   /* ================================================================ the other three */
+  /* Rhythm: a breath after the dark showcase, then the three plates a little closer together,
+     and the section hands over to Construction and Joinery a quarter sooner (was 2xl). */
   .trio {
-    padding-block: var(--space-xl) var(--space-2xl);
+    padding-block: calc(var(--space-xl) * 0.8) var(--space-xl);
   }
   .trio__grid {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: var(--col-gap);
-    row-gap: var(--space-xl);
+    row-gap: calc(var(--space-xl) * 0.8);
     align-items: start;
   }
   .tr-item__link {
@@ -809,7 +823,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
   .tr-item--3 {
     grid-column: 8 / span 5;
-    margin-top: clamp(4rem, 14vw, 14rem);
+    margin-top: clamp(3rem, 10vw, 10rem);
   }
   .trio__all {
     grid-column: 1 / span 6;
@@ -836,7 +850,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   /* ================================================================ craftsmanship */
   .craft {
     background: var(--ink);
-    padding-block: var(--space-xl);
+    padding-block: calc(var(--space-xl) * 0.75) var(--space-xl);
   }
   .craft__head {
     padding-bottom: 1rem;
@@ -957,11 +971,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
 
   /* ================================================================ wide screens */
-  @media (min-width: 900px) {
-    .br-wide {
-      display: inline;
-    }
-  }
   @media (min-width: 1100px) {
     .hero__content {
       right: auto;
@@ -971,6 +980,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   /* ================================================================ tablet and below */
   @media (max-width: 959px) {
+    .intro-s__eyebrow,
     .intro-s__heading {
       grid-column: 1 / -1;
     }
@@ -981,7 +991,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     .intro-s__detail {
       grid-column: 6 / -1;
       grid-row: auto;
-      margin-top: 0;
+      margin-top: calc(var(--space-l) - var(--space-m));
     }
     .tr-item--2 {
       grid-column: 1 / span 6;
@@ -1035,9 +1045,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
       background:
         linear-gradient(to top, rgba(9, 9, 9, 0.88) 0%, rgba(9, 9, 9, 0.6) 34%, rgba(9, 9, 9, 0.1) 62%, rgba(9, 9, 9, 0) 72%);
     }
+    /* The same three lines, sized so the longest ("Creating impact and", 8.6em) fits the
+       screen with a little room: about 38px at 375, 40px at 390, 45px at 430. */
     .hero__title {
-      font-size: clamp(2.55rem, 11.6vw, 3.4rem);
-      line-height: 1;
+      font-size: min(calc((100vw - 2 * var(--gutter)) / 8.8), 3.4rem);
+      line-height: 1.04;
     }
     .hero__foot {
       flex-direction: column;

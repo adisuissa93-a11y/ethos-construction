@@ -121,6 +121,25 @@ visibly thinner than the others.
 - No photograph was cropped destructively. Crops in the layout are CSS `object-fit` with a set focal point;
   the full frame opens in the image viewer.
 
+### 3.3 Ruislip Library thumbnail: client asset request
+
+The Ruislip Library card on the homepage (the compact project list) and on `/work/` shows a styled interior
+detail: a person arranging flowers in a vase. It does not show the library building. The refinement pass
+checked where it comes from:
+
+- The source site has **one** photograph for this project. It is served under three file names: the
+  2560 px original (`South-Ruislip-Library-2560px-Ethos-Construction.jpg`), a tighter crop used as the
+  source's Home and Work card (`Ethos-projects-SR-01.jpg`) and a darkened copy used as a call-to-action
+  background (`South-Ruislip-Library-cta-Ethos-Construction.jpg`). All three are the same frame.
+- No other Ruislip Library image is referenced anywhere on the source site: the audit catalogued every
+  image its pages use (`docs/asset-manifest.md`), and these three files are the only ones for this project.
+
+The thumbnail is therefore **kept**, with a focal point that keeps the subject in frame. Using a photograph
+of another project, a stock image or a generated building was ruled out. **Request to Ethos:** supply one or
+more verified photographs of the completed library (ideally an exterior, or a recognisable interior such as
+the main reading room) for the card and the project page. Swapping the image is a one-line change in
+`src/content/projects/ruislip-library.json` (`cardImage`, `hero`, `gallery`) and `src/pages/index.astro`.
+
 ---
 
 ## 4. Policies and legal text
@@ -238,7 +257,8 @@ ratings markup, even though testimonials are shown.
 2. Station House card location; one place name per project (1.2).
 3. Approve the spelling corrections (2).
 4. Confirm the rights and project association of the seven single-image project photographs (3.1); supply
-   more images if available.
+   more images if available. **Priority: a representative photograph of Ruislip Library**, whose only
+   image is an interior detail with a person and flowers (3.3).
 5. Keep or revert the homepage and Construction art-direction swaps (3.2).
 6. Rewrite or confirm the cookie policy; decide on analytics and consent (4, 6.3).
 7. Confirm the registered company details for the footer (4).

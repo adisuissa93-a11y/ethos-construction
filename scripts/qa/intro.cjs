@@ -1,7 +1,8 @@
 // Opening sequence checks in a real browser. Usage: node scripts/qa/intro.cjs <baseUrl>
 // Covers: first visit, repeat visit, skip button, Escape, replay (homepage and inner page),
 // reduced motion, slow hero image, failed hero image, no JavaScript, direct project links,
-// Back navigation and timing. Results also go to qa-output/intro.json.
+// Back navigation, timing, and phones at 375 and 390 (playback, tap to skip, repeat visit).
+// Results also go to qa-output/intro.json.
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -207,17 +208,37 @@ const HEADLINE = 'Creating impact and building quality, from start to finish';
     await ctx.close();
   }
 
-  // ------------------------------------------------------------ mobile
-  {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  // ------------------------------------------------------------ mobile: playback, tap to skip, repeat visit
+  for (const [w, h] of [[375, 667], [390, 844]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
     const page = await ctx.newPage();
     await page.goto(base + '/', { waitUntil: 'commit' });
     await page.waitForFunction(() => !document.documentElement.classList.contains('intro-on'), null, { timeout: 6000 });
     const s = await finalState(page);
-    check('mobile 390: settles into the finished hero', isFinal(s), JSON.stringify(s));
+    check(`mobile ${w}: settles into the finished hero`, isFinal(s), JSON.stringify(s));
     const fit = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
-    check('mobile 390: no horizontal overflow', fit);
+    check(`mobile ${w}: no horizontal overflow`, fit);
+    // The whole headline and the "View our work" link sit inside the first screen.
+    const fold = await page.evaluate(() => {
+      const t = document.querySelector('.hero__title')?.getBoundingClientRect();
+      const l = document.querySelector('.hero__cta')?.getBoundingClientRect();
+      return { titleTop: Math.round(t?.top ?? -1), linkBottom: Math.round(l?.bottom ?? 1e4), vh: innerHeight };
+    });
+    check(`mobile ${w}: headline and View our work inside the first screen`, fold.titleTop > 0 && fold.linkBottom <= fold.vh, JSON.stringify(fold));
+    await page.goto(base + '/', { waitUntil: 'commit' });
+    await page.waitForTimeout(150);
+    check(`mobile ${w}: repeat visit in the session opens on the hero`, await page.evaluate(() => !document.documentElement.classList.contains('intro-on')));
     await ctx.close();
+
+    const ctx2 = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
+    const p2 = await ctx2.newPage();
+    await p2.goto(base + '/', { waitUntil: 'commit' });
+    await p2.locator('[data-intro-skip]').tap({ timeout: 3000 });
+    const t = Date.now();
+    await p2.waitForFunction(() => !document.documentElement.classList.contains('intro-on'), null, { timeout: 2000 });
+    const s2 = await finalState(p2);
+    check(`mobile ${w}: tapping Skip intro shows the finished hero`, isFinal(s2) && Date.now() - t < 600, `${Date.now() - t}ms ${JSON.stringify(s2)}`);
+    await ctx2.close();
   }
 
   await browser.close();

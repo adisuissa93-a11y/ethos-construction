@@ -72,7 +72,9 @@ const [first, ...rest] = page.intro;
   .contact {
     background: var(--ink);
     color: var(--on-dark-muted);
-    padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem) clamp(5rem, 3rem + 7vw, 10rem);
+    /* The opening above is on the same near-black, so this continues it rather than starting a
+       new section: a short top padding, not a second full gap. */
+    padding-block: clamp(0.5rem, 2vw, 1.75rem) clamp(5rem, 3rem + 7vw, 10rem);
   }
   .contact__grid {
     display: grid;

@@ -57,6 +57,7 @@
   /* Motion: one easing family. --ease for settling, --ease-frame for apertures opening. */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-frame: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-open: cubic-bezier(0.25, 0.35, 0.1, 1); /* scroll reveals: half open at 150ms, settled by ~600ms */
   --dur-fast: 220ms;
   --dur-ui: 320ms;
   --dur-reveal: 900ms;
@@ -268,26 +269,34 @@ a:hover .media--zoom img, a:focus-visible .media--zoom img, button:hover .media-
    which motion.ts sets on any failure and a <head> timer sets if motion.ts never starts.
    Without JS or with reduced motion, everything is visible. */
 @media (prefers-reduced-motion: no-preference) {
-  html.js:not(.no-reveal) [data-aperture] { transition: clip-path var(--dur-frame) var(--ease-frame); transition-delay: calc(var(--i, 0) * 110ms); }
-  html.js:not(.no-reveal) [data-aperture] img { transition: transform 1700ms var(--ease); transition-delay: calc(var(--i, 0) * 110ms); }
+  /* Short and prompt: a frame starts opening as it enters, is half open within 150ms and settled
+     by about 600ms (and it only opens once its photograph has loaded). */
+  html.js:not(.no-reveal) [data-aperture] { transition: clip-path 750ms var(--ease-open); transition-delay: calc(var(--i, 0) * 70ms); }
+  html.js:not(.no-reveal) [data-aperture] img { transition: transform 1300ms var(--ease); transition-delay: calc(var(--i, 0) * 70ms); }
+  /* The open state must be an inset too: an inset cannot interpolate to "none", so without this
+     the frame would snap open in one frame instead of opening. */
+  html.js:not(.no-reveal) [data-aperture].is-in { clip-path: inset(0 0 0 0); }
   html.js:not(.no-reveal) [data-aperture]:not(.is-in) { clip-path: inset(0 50% 0 50%); }
   html.js:not(.no-reveal) [data-aperture='rise']:not(.is-in) { clip-path: inset(100% 0 0 0); }
   html.js:not(.no-reveal) [data-aperture='side']:not(.is-in) { clip-path: inset(0 100% 0 0); }
-  html.js:not(.no-reveal) [data-aperture]:not(.is-in) img { transform: scale(1.12); }
+  html.js:not(.no-reveal) [data-aperture]:not(.is-in) img { transform: scale(1.08); }
 
   /* Line masks: words are wrapped by motion.ts and share their line's delay (--li). */
   html.js:not(.no-reveal) [data-lines]:not(.is-split) { opacity: 0; }
   .w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 0.06em 0.14em; margin: 0 -0.06em -0.14em; }
-  .w__i { display: inline-block; transform: translate3d(0, 112%, 0); transition: transform 1050ms var(--ease); transition-delay: calc(var(--li, 0) * 95ms + var(--i, 0) * 110ms); }
+  .w__i { display: inline-block; transform: translate3d(0, 112%, 0); transition: transform 820ms var(--ease); transition-delay: calc(var(--li, 0) * 70ms + var(--i, 0) * 70ms); }
   [data-lines].is-in .w__i { transform: none; }
-  html.js:not(.no-reveal) [data-lines].is-block { clip-path: inset(0 0 100% 0); transition: clip-path 1000ms var(--ease-frame); }
+  html.js:not(.no-reveal) [data-lines].is-block { clip-path: inset(0 0 100% 0); transition: clip-path 800ms var(--ease-open); }
   html.js:not(.no-reveal) [data-lines].is-block.is-in { clip-path: inset(0 0 -0.2em 0); }
 
-  html.js:not(.no-reveal) [data-rule] { transform-origin: left center; transition: transform 1400ms var(--ease); transition-delay: calc(var(--i, 0) * 110ms); }
+  html.js:not(.no-reveal) [data-rule] { transform-origin: left center; transition: transform 1000ms var(--ease); transition-delay: calc(var(--i, 0) * 70ms); }
   html.js:not(.no-reveal) [data-rule]:not(.is-in) { transform: scaleX(0); }
 
-  html.js:not(.no-reveal) [data-reveal] { transition: opacity 1100ms var(--ease); transition-delay: calc(var(--i, 0) * 90ms + 120ms); }
+  html.js:not(.no-reveal) [data-reveal] { transition: opacity 700ms var(--ease); transition-delay: calc(var(--i, 0) * 70ms + 40ms); }
   html.js:not(.no-reveal) [data-reveal]:not(.is-in) { opacity: 0; }
+
+  /* Content the reader has already scrolled past is shown without motion (motion.ts). */
+  .is-instant, .is-instant * { transition: none !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {

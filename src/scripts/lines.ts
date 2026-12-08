@@ -64,5 +64,6 @@ export function revealLines(el: HTMLElement) {
   const lines = splitLines(el);
   const i = parseFloat(getComputedStyle(el).getPropertyValue('--i')) || 0;
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('is-in')));
-  window.setTimeout(() => restoreLines(el), 1250 + lines * 95 + i * 110);
+  // After the last line has settled (see .w__i in global.css: 820ms, 70ms per line and per --i).
+  window.setTimeout(() => restoreLines(el), 1000 + lines * 70 + i * 70);
 }

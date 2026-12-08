@@ -203,7 +203,7 @@ if (rest.length !== g1.length + g2.length) throw new Error(`Image accounting fai
   {p.cta && <EnquiryBand cta={p.cta} />}
 
   <!-- ======================================================== next project -->
-  <nav class="p-next on-dark" aria-labelledby="next-label">
+  <nav class="p-next on-dark" aria-labelledby="next-label" data-preload="idle">
     <a class="p-next__link" href={`/portfolio/${next.slug}/`}>
       <Img name={next.hero} focus={next.heroFocus} sizes="100vw" class="p-next__media" aperture vtProject={`/portfolio/${next.slug}/`} />
       <span class="p-next__shade" aria-hidden="true"></span>

@@ -1,12 +1,14 @@
 # QA report
 
-What was checked, how, and what came out, for the second design pass ("architecture revealed"). Every
-number here comes from a run against the final production build (`npm run build`, served by
-`npm run preview`) in a Linux container with headless Chromium. Results that were not measured, or could
-not be, are listed at the end rather than estimated.
+What was checked, how, and what came out, for the second design pass ("architecture revealed") and the
+refinement pass that followed it (pacing, image reveals, phones; section 10). Every number here comes from
+a run against the final production build (`npm run build`, served by `npm run preview`) in a Linux
+container with headless Chromium. Results that were not measured, or could not be, are listed at the end
+rather than estimated.
 
 Review screenshots of the final build are in [docs/screenshots/](screenshots/); the first pass is kept in
-[docs/screenshots/v1/](screenshots/v1/) for comparison.
+[docs/screenshots/v1/](screenshots/v1/) for comparison, and the refinement pass's before/after images are in
+[docs/screenshots/refine/](screenshots/refine/).
 
 ## Summary
 
@@ -15,10 +17,11 @@ Review screenshots of the final build are in [docs/screenshots/](screenshots/); 
 | Type check | `astro check` | 0 errors, 0 warnings, 0 hints |
 | Build | `astro build` | 22 HTML pages (21 routes + 404), sitemap, robots.txt; 0 warnings |
 | Content fidelity | `npm run qa:coverage` | every source text block and image has a home: **0 missing** across 21 pages (3 recorded art-direction exceptions on the homepage) |
-| Page audit | `npm run qa:audit` | 21 routes × 4 widths (390, 768, 1440, 1920): **0 issues** |
-| Accessibility scan | axe-core 4.14 in the audit, at 390 and 1440 | **0 violations** (WCAG 2.0/2.1/2.2 A and AA rules plus best-practice) |
+| Page audit | `npm run qa:audit` | 21 routes × 5 widths (375, 390, 768, 1440, 1920): **0 issues** |
+| Accessibility scan | axe-core 4.14 in the audit, at 375, 390 and 1440 | **0 violations** (WCAG 2.0/2.1/2.2 A and AA rules plus best-practice) |
 | Internal links and anchors | audit | 96 unique internal links, **0 broken**; every `#anchor` target exists |
-| Opening sequence | `npm run qa:intro` | **34/34 passed** |
+| Opening sequence | `npm run qa:intro` | **42/42 passed** (now including phones at 375 and 390) |
+| Image loading and reveals | `npm run qa:reveals` (new) | **17/17 passed** on a throttled 5 Mbit/s connection |
 | Interactions | `npm run qa:interactions` | **99/99 passed** |
 | Text over photographs | `npm run qa:text-over-image` | 154 regions measured, **0 below** WCAG contrast at the 90th percentile |
 | Lab performance | Lighthouse 12, mobile and desktop | Performance 98–100 mobile and 100 desktop on all 8 pages tested; CLS 0 everywhere; Accessibility and Best Practices 100 |
@@ -41,9 +44,9 @@ page appears on the destination page.
   project chapters). The script checks the destination page, not the position, so "every source section
   has a home" is verified per page; the per-page mapping is in [content-inventory.md](content-inventory.md).
 
-## 2. Page audit (21 routes × 4 widths)
+## 2. Page audit (21 routes × 5 widths)
 
-`scripts/qa/audit.cjs` loads every route at 390×844, 768×1024, 1440×900 and 1920×1080 (with the opening
+`scripts/qa/audit.cjs` loads every route at 375×667, 390×844, 768×1024, 1440×900 and 1920×1080 (with the opening
 sequence already seen, so the page itself is audited) and records:
 
 - console errors and page errors: none
@@ -64,7 +67,7 @@ colliding with the index on short desktop windows.
 
 ## 3. Accessibility
 
-- axe-core, at 390 and 1440 px on all 21 routes with the WCAG 2.0, 2.1 and 2.2 A/AA rule sets plus
+- axe-core, at 375, 390 and 1440 px on all 21 routes with the WCAG 2.0, 2.1 and 2.2 A/AA rule sets plus
   best-practice rules: 0 violations. Two contrast faults found during this pass were fixed (the required-field
   marker on dark forms, the testimonial counter separator).
 - Keyboard: the homepage has 60 Tab stops and none lands on hidden or inert content; no project link is
@@ -79,7 +82,7 @@ colliding with the index on short desktop windows.
   projects, a live region on the viewer counter), but a pass with a real screen reader is recommended before
   launch, particularly of the homepage showcase.
 
-## 4. Opening sequence (34/34)
+## 4. Opening sequence (42/42)
 
 `scripts/qa/intro.cjs` loads the homepage in fresh browser contexts and checks each rule in the brief:
 
@@ -95,7 +98,7 @@ colliding with the index on short desktop windows.
 | Slow or failed hero image (4) | with the hero image delayed 5 s, and with it failing, the sequence gives way and the page is usable within about 2.5 s |
 | No JavaScript (1) | hero, headline and credit visible; the overlay is never shown |
 | Direct links (2) | a project URL opens directly with no sequence; the first homepage view after it still plays once |
-| Mobile (2) | settles at 390 px with no horizontal overflow |
+| Phones (10) | at 375×667 and 390×844: settles into the finished hero; no horizontal overflow; the whole headline and "View our work" inside the first screen; a repeat visit opens on the hero; tapping Skip intro gives the finished hero at once |
 
 The sequence animates only `transform`, `clip-path` and `opacity`. An earlier version moved the frame by
 animating its size and position, which Lighthouse measured as a 0.19 layout shift; it was rebuilt from
@@ -154,8 +157,9 @@ shade gained a soft wash behind the title column and a longer bottom gradient; t
 strengthened.
 
 At the 99th percentile (the very brightest pixels in a box, such as a lamp) two regions are below: the
-Station House breadcrumb (4.07:1) and the homepage headline at 1440 (2.42:1; its 90th percentile is above 3:1).
-These are small highlights behind parts of letters, not whole words, and are left as they are.
+Station House breadcrumb (4.07:1) and the homepage headline at 1440 (2.73:1; its 90th percentile is 4.42:1,
+against 3:1 needed). These are small highlights behind parts of letters, not whole words, and are left as
+they are. The refinement pass re-measured all 154 regions after the hero headline was resized: still 0 below.
 
 ## 7. Performance (lab)
 
@@ -165,14 +169,19 @@ an empty session, so **the homepage figures include the opening sequence** (a fi
 
 | Page | Mobile perf. | FCP | LCP | TBT | CLS | Transfer | Desktop perf. | Desktop LCP |
 |---|---|---|---|---|---|---|---|---|
-| `/` | 99 | 1.2 s | 2.0 s | 0 ms | 0 | 432 KiB | 100 | 0.5 s |
-| `/work/` | 100 | 1.0 s | 1.8 s | 0 ms | 0 | 325 KiB | 100 | 0.4 s |
-| `/about-us/` | 100 | 1.0 s | 1.9 s | 0 ms | 0 | 192 KiB | 100 | 0.5 s |
-| `/construction/` | 99 | 1.0 s | 2.0 s | 0 ms | 0 | 308 KiB | 100 | 0.6 s |
-| `/joinery/` | 99 | 0.8 s | 2.0 s | 0 ms | 0 | 313 KiB | 100 | 0.6 s |
+| `/` | 99 | 1.1 s | 2.0 s | 0 ms | 0 | 433 KiB | 100 | 0.5 s |
+| `/work/` | 100 | 1.0 s | 1.8 s | 0 ms | 0 | 326 KiB | 100 | 0.4 s |
+| `/about-us/` | 100 | 1.0 s | 1.8 s | 0 ms | 0 | 193 KiB | 100 | 0.5 s |
+| `/construction/` | 99 | 1.0 s | 2.0 s | 0 ms | 0 | 309 KiB | 100 | 0.6 s |
+| `/joinery/` | 99 | 0.9 s | 2.0 s | 0 ms | 0 | 314 KiB | 100 | 0.6 s |
 | `/contact/` | 100 | 0.8 s | 1.4 s | 0 ms | 0 | 99 KiB | 100 | 0.3 s |
-| `/portfolio/harford-manor/` | 99 | 1.2 s | 2.1 s | 0 ms | 0 | 369 KiB | 100 | 0.6 s |
-| `/portfolio/victor-wharf/` | 98 | 1.2 s | 2.3 s | 0 ms | 0 | 380 KiB | 100 | 0.6 s |
+| `/portfolio/harford-manor/` | 99 | 1.2 s | 2.1 s | 0 ms | 0 | 388 KiB | 100 | 0.6 s |
+| `/portfolio/victor-wharf/` | 98 | 1.2 s | 2.3 s | 0 ms | 0 | 428 KiB | 100 | 0.7 s |
+
+Re-run after the refinement pass (the figures above). Scores and timings are within a tenth of a second of
+the previous pass. Project pages now transfer 19–48 KiB more, because the next project's photograph is
+fetched once the page is idle so that the next case study opens at once; it is requested after the page has
+loaded and does not compete with the opening photograph.
 
 Accessibility and Best Practices were 100 on every run. **SEO scored 69 only because preview builds are
 `noindex`** (the single failing audit is "Page is blocked from indexing"); with `PUBLIC_INDEXING=true` that
@@ -185,8 +194,8 @@ How to read these numbers honestly:
 - **Run-to-run variance is real**: a run made while other work is using the CPU can score several points
   lower; the figures above were taken one page at a time with nothing else running.
 - **INP cannot be measured in the lab.** Total Blocking Time is the lab proxy. The site's own JavaScript is
-  small and framework-free: a shared module of 5.1 KB, the homepage's 8.4 KB (opening sequence, showcase,
-  craftsmanship), a 1.3 KB line splitter, and 4–12 KB inlined per page (uncompressed); nothing is loaded
+  small and framework-free: a shared module of 6.9 KB (5.1 KB before the image preloader was added), the
+  homepage's 8.4 KB (opening sequence, showcase, craftsmanship), a 1.3 KB line splitter, and 4–12 KB inlined per page (uncompressed); nothing is loaded
   from third parties.
 - The LCP element on the homepage, inner-page and project openings is the full-width photograph, served as
   AVIF with a WebP fallback, sized by `srcset`, requested with `fetchpriority="high"`, never lazy-loaded.
@@ -210,7 +219,107 @@ pass and this one side by side for the hero, the showcase, the craftsmanship sec
   `BreadcrumbList` on inner pages. No reviews or ratings.
 - All source URLs keep their paths; retired WordPress URLs are redirected ([redirects.md](redirects.md)).
 
-## 10. Not done, or not possible here
+## 10. Refinement pass: pacing, image reveals and phones
+
+This pass kept the design and changed proportions, timing and loading. "Before" screenshots of the build as
+it stood were taken first, and the same captures were repeated afterwards. The side-by-side images are in
+[docs/screenshots/refine/](screenshots/refine/).
+
+### Hero
+
+Headline size before (from the previous stylesheet) and after (measured in the browser with the opening
+sequence finished). The headline is three lines at every size, before and after.
+
+| Window | Before | After | Change | Headline top (after) | Credit and "View our work" in the first screen |
+|---|---|---|---|---|---|
+| 1280 × 720 | 99 px | 84 px | −15% | 49% down the screen | yes |
+| 1366 × 768 | 105 px | 89 px | −15% | 50% | yes |
+| 1440 × 900 | 109 px | 93 px | −15% | 55% | yes |
+| 1536 × 864 | 116 px | 99 px | −15% | 52% | yes |
+| 1920 × 1080 | 141 px | 120 px | −15% | 54% | yes |
+| 2560 × 1440 | 148 px | 132 px | −11% | 59% | yes |
+
+The size is now capped by the window's height as well as its width (`12.4vh`), so a wide but short window
+does not get a headline that climbs into the facade; at the proportions above the width rule decides. The
+line height opened slightly (0.98 to 1) so ascenders and descenders no longer touch between lines. The
+roofline stays clear of the headline at every size. Phones have their own setting: three lines, sized from
+the column width so the longest line fits without wrapping (about 38 px at 375, 40 px at 390 and 45 px at
+430 px wide).
+
+### Rhythm (homepage)
+
+Distances between the visible content of consecutive sections, measured in the browser at 1440 × 900 and
+390 × 844. Each gap was judged
+on its own; the dark showcase's lead-in was left alone, because its stage needs the run-up.
+
+| Gap | 1440 before | 1440 after | Change | 390 before | 390 after |
+|---|---|---|---|---|---|
+| Hero → introduction label | 163 px | 119 px | −27% | 88 px | 64 px |
+| Introduction label → heading | 66 px | 34 px | −48% | 40 px | 24 px |
+| End of introduction → showcase | 186 px | 119 px | −36% | 64 px | 64 px |
+| Showcase top → first photograph | 172 px | 172 px | unchanged | 165 px | 165 px |
+| End of showcase → next photograph | 119 px | 96 px | −19% | 64 px | 51 px |
+| Last plate → "All 12 projects" | 119 px | 95 px | −20% | 64 px | 51 px |
+| "All 12 projects" → craftsmanship | 164 px | 120 px | −27% | 88 px | 64 px |
+| Craftsmanship top → panels | 186 px | 157 px | −16% | 121 px | 106 px |
+
+The end of the introduction fell further than the other gaps because part of it was not deliberate: the
+detail photograph spanned two grid rows, and the empty second row added 66 px. The label now sits closer to
+its heading. Among the plates after the showcase, the third plate's downward offset was also reduced (at
+1440, from 202 px to 144 px). From the hero to the testimonials the homepage is about 350 px shorter at
+1440; no content was removed.
+
+### Image reveals: what caused the dark empty panels, and what changed
+
+Diagnosed on a throttled connection (5 Mbit/s, brisk scrolling), recording when each frame entered the
+screen, when it was revealed and when its photograph finished loading:
+
+- **Photographs in closed frames were not fetched early.** A closed frame has no visible area, and the
+  browser's native lazy loading does not fetch images it considers invisible, so each photograph was only
+  requested when its frame was revealed. In the homepage showcase the second and third photographs arrived
+  0.7–1.5 s after their stage came on screen. **Now** a small preloader requests every framed photograph about
+  1.2 screens ahead of the reader, and the showcase's three photographs together. Measured again: every frame
+  opened onto a loaded photograph on all three pages tested.
+- **The frames did not actually animate.** The closed state was an `inset()` clip and the open state was
+  `none`; the two cannot be interpolated, so the frame jumped open with no transition. The open state is now an
+  inset too, and the frame opens over 750 ms on a curve that is half open at about 190 ms and visually settled
+  by about 450 ms (sampled frame by frame).
+- **Reveals waited too long.** A frame was revealed only once it was 10% of the screen height above the
+  bottom edge, and staggered items waited 110 ms each. Now 2%, 70 ms per item, and line masks, rules and
+  fades are 22–36% shorter (1050 → 820 ms, 1400 → 1000 ms, 1100 → 700 ms). A frame opens only when its
+  photograph has loaded, or after 450 ms at most.
+- **Nothing is left covered.** Content scrolled past, jumped over (End key, a fling, an anchor) or returned
+  to with Back is shown at once, finished, without animating.
+- **The next project loads ahead.** On a case study, the next project's photograph is fetched when the page
+  is idle; gallery photographs further down are still left to load as the reader approaches them.
+
+`scripts/qa/reveals.cjs` (`npm run qa:reveals`) makes these checks repeatable (17 assertions): frames open
+onto loaded photographs on `/`, a project page and `/work/` at 5 Mbit/s; nothing covered after scrolling to
+the end, after an End-key jump, after scrolling back up, or after an instant jump to the bottom of a project
+page; the next project's photograph is prefetched while most of the gallery is not; the showcase photographs
+are loaded before the stage arrives; and the showcase's photograph, title, place, value and link stay
+together through rapid scrolling in both directions, quick index clicks (03, 01, 02), and Back from a case
+study (which also must not replay the opening sequence). With reduced motion no frame is ever clipped.
+
+### Phones (375, 390, 768)
+
+Eight representative pages (home, Work, About, Construction, Joinery, Contact, Harford Manor and Ruislip
+Library) were captured at 375 × 667, 390 × 844 and 768 × 1024 before and after, as first screens and full
+pages, and reviewed as contact sheets. The automated audit now covers all 21 routes at 375 as well.
+Changes made:
+
+- the homepage headline set as three deliberate lines at a phone-specific size;
+- the introduction heading no longer breaks "London-based" at its hyphen, and its label spans the column;
+- the enquiry block at the foot of every page except Contact and the 404 page now puts its form **after**
+  its heading on phones and tablets (up to 1099 px); before, the form came first;
+- the Contact page no longer stacks two section paddings where the opening meets the form on the same dark
+  ground (the gap was 96 px at 375, 126 px at 768; now 64 and 87).
+
+Checked and left as they were: navigation and the menu at all three widths, the service pages' panels (links
+are always visible; nothing depends on hover), galleries and the image viewer (swipe tested), forms (labels,
+errors and 44 px controls), no horizontal overflow on any route, reduced motion and keyboard use.
+
+## 11. Not done, or not possible here
 
 - **View transitions between pages** (Work plate → project opening) use the browser's cross-document View
   Transitions API. The tests check that the names are set correctly on both pages; the animation itself was

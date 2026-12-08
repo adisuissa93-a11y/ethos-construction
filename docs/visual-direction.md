@@ -62,7 +62,7 @@ compositions, each followed by its text. The St James Interiors copy is unchange
 
 | Role | Face | Size |
 |---|---|---|
-| Homepage headline | Playfair Display 400 | `--display-xl`, up to 9.25 rem, line height 0.98 |
+| Homepage headline | Playfair Display 400 | three fixed lines; `max(2.5rem, min(0.8rem + 5.6vw, 12.4vh, 8.25rem))`, line height 1 (phones: sized to the column, at most 3.4 rem, line height 1.04) |
 | Page titles, project names, closing statements | Playfair Display 400 | `--display-l`/`--display-xl`, up to about 11.5 rem on Work |
 | Section statements, standfirsts | Playfair Display 400 | `--step-4` / `--step-3` |
 | Body | Freight Sans Pro where licensed, otherwise Source Sans 3 | 17–19 px, 1.62 line height |
@@ -144,10 +144,13 @@ One module (`src/scripts/motion.ts`) and four primitives shared by every page, t
 
 | Primitive | Behaviour | Timing |
 |---|---|---|
-| `data-aperture` | a frame opens from a central slit (or rises, or slides from the side); the photograph settles from 1.12 to 1 inside it | 1200 ms, `cubic-bezier(0.76, 0, 0.24, 1)` |
-| `data-lines` | words are grouped into lines that rise behind masks, 95 ms apart | 1050 ms, `cubic-bezier(0.22, 1, 0.36, 1)` |
-| `data-rule` | hairlines draw from the left | 1100 ms |
-| `data-reveal` | body copy fades in (opacity only, no movement) | 1100 ms |
+| `data-aperture` | a frame opens from a central slit (or rises, or slides from the side); the photograph settles from 1.08 to 1 inside it | frame 750 ms, `cubic-bezier(0.25, 0.35, 0.1, 1)`: half open at about 190 ms, visually settled by about 450 ms; photograph 1300 ms |
+| `data-lines` | words are grouped into lines that rise behind masks, 70 ms apart | 820 ms, `cubic-bezier(0.22, 1, 0.36, 1)` |
+| `data-rule` | hairlines draw from the left | 1000 ms |
+| `data-reveal` | body copy fades in (opacity only, no movement) | 700 ms |
+
+Items in one group are staggered by 70 ms. A frame opens only once its photograph has loaded (or after
+450 ms at most, so a slow image never holds the page closed), so it never opens onto an empty dark panel.
 
 Micro-interactions: arrow shafts extend on hover; photographs move inside their frames (never the frames);
 underlines draw from the left. Parallax is limited to ±3.5% of a frame, desktop with a fine pointer only.
@@ -157,6 +160,37 @@ so nothing shifts (CLS 0 measured, including during the opening sequence).
 Fail-safes: hidden states exist only while `html.js` is set and `html.no-reveal` is not; if the motion script
 has not started within 3 s, `no-reveal` shows everything. With `prefers-reduced-motion: reduce` there are no
 reveals, no sequence, no sticky stage, no parallax and no view transitions.
+
+### Loading ahead of the reader
+
+Photographs inside a closed frame have no visible area, so the browser's own lazy loading would not fetch them
+until the frame opened. The motion module therefore loads them itself, a little ahead of the reader:
+
+- Any image in a frame, or in a section marked `data-preload-group` (the homepage showcase, whose three
+  stages sit on top of each other), is switched to eager loading when it comes within about 1.2 screen
+  heights of the viewport.
+- The next-project passage on a case study is marked `data-preload="idle"`: its photograph is fetched when
+  the page is idle, so the following project opens at once. Gallery photographs further down are not all
+  fetched up front.
+- Anything the reader has scrolled past, jumped over (End key, a fast fling, an anchor link) or returned to
+  with Back is shown in its finished state at once, without animating, so nothing is ever left covered
+  behind the reader.
+
+## Refinement pass (pacing, images, phones)
+
+A third pass kept the direction above and adjusted proportions rather than adding anything:
+
+- **Hero headline** reduced by about 10–15% on desktop and fixed to three deliberate lines ("Creating impact
+  and / building quality, / from start to finish"). It is capped by both width and height, so on a short
+  laptop (1280×720, 1366×768) the headline, the Harford Manor credit and "View our work" all sit in the first
+  screen with the roofline clear. Phones have their own setting, sized so the longest line fills the column.
+- **Rhythm:** the largest homepage gaps were cut by roughly 15–35%, each judged on its own (hero to
+  introduction, introduction to the showcase, the plates after the showcase, the craftsmanship section); the
+  introduction's label now sits with its heading. The dark showcase keeps its own generous lead-in. The
+  measurements are in the QA report, section 10.
+- **Phones:** the introduction heading no longer breaks "London-based" across lines; the enquiry form sits
+  below its heading on phones and tablets; the Contact page no longer stacks two section paddings on its
+  dark ground.
 
 ## Navigation
 
