@@ -1,6 +1,6 @@
 /**
- * Motion system (one module for the whole site; the opening sequence and the project
- * showcase build on the same primitives and easing).
+ * Motion system (one module for the whole site; the opening sequence and the sliders build on
+ * the same primitives and easing).
  *
  * - Image loading: photographs behind closed frames are fetched a screen ahead (see below).
  * - Reveals: [data-aperture] frames open, [data-lines] headings rise line by line,
@@ -19,16 +19,15 @@ const root = document.documentElement;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 /* ------------------------------------------------------------ image loading
-   Native lazy loading cannot see an image inside a closed aperture (or behind the showcase's
-   stacked frames): the clip makes it zero-sized, so it would only start downloading as the frame
-   opened, and the frame would open onto an empty panel. These images are therefore fetched by
+   Native lazy loading cannot see an image inside a closed aperture: the clip makes it
+   zero-sized, so it would only start downloading as the frame opened, and the frame would open
+   onto an empty panel. These images are therefore fetched by
    watching an unclipped box around them, about a screen and a fifth ahead in either direction.
-   [data-preload-group] loads every image inside it at once (the showcase's three photographs);
    [data-preload="idle"] loads as soon as the page is idle (the next project on a project page). */
 const lazyImgs = (scope: ParentNode) => Array.from(scope.querySelectorAll<HTMLImageElement>('img[loading="lazy"]'));
 const load = (img: HTMLImageElement) => {
-  // An image with no box is in a layout this screen does not show (the desktop showcase on a
-  // phone, which has its own slider): leave it to native lazy loading, which never fetches it.
+  // An image with no box is in a layout this screen does not show: leave it to native lazy
+  // loading, which never fetches it.
   if (!img.getClientRects().length) return;
   // A slider that is active (src/scripts/rail.ts) fetches its own photographs as the reader swipes.
   if (img.closest('.is-rail')) return;
@@ -58,21 +57,8 @@ function initPreload() {
       io.observe(box);
     }
   };
-  const grouped = new Set<HTMLImageElement>();
-  const groups: [HTMLElement, HTMLImageElement[]][] = [];
-  document.querySelectorAll<HTMLElement>('[data-preload-group]').forEach((g) => {
-    const imgs = lazyImgs(g);
-    imgs.forEach((i) => grouped.add(i));
-    groups.push([g, imgs]);
-  });
-  // A group (the showcase's three photographs, about 380 KB) waits for the page's load event: with
-  // a short introduction it is already "near" on arrival, and fetching it then would compete with
-  // the hero photograph and the fonts.
-  const watchGroups = () => groups.forEach(([g, imgs]) => add(g, imgs));
-  if (document.readyState === 'complete') watchGroups();
-  else window.addEventListener('load', watchGroups, { once: true });
   document.querySelectorAll<HTMLElement>('[data-aperture]').forEach((a) => {
-    add(a.parentElement, lazyImgs(a).filter((i) => !grouped.has(i)));
+    add(a.parentElement, lazyImgs(a));
   });
   const idle = lazyImgs(document).filter((i) => i.closest('[data-preload="idle"]'));
   if (idle.length) {
@@ -125,6 +111,15 @@ function initReveals() {
     // computing intersections, so it would never count as visible. Apertures are therefore
     // watched through their (unclipped) parent box; everything else is watched directly.
     const targets = new Map<Element, HTMLElement[]>();
+    // A slide beyond the visible width of its slider (src/scripts/rail.ts) has not been passed,
+    // even once the slider is above the screen: it opens as it is swiped or dragged into view.
+    const aside = (target: Element) => {
+      const rail = target.closest('.is-rail');
+      if (!rail) return false;
+      const r = rail.getBoundingClientRect();
+      const b = target.getBoundingClientRect();
+      return b.right <= r.left + 1 || b.left >= r.right - 1;
+    };
     const release = (target: Element, instant: boolean) => {
       const list = targets.get(target);
       if (!list) return;
@@ -139,7 +134,7 @@ function initReveals() {
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) release(entry.target, false);
-          else if (entry.boundingClientRect.bottom <= 0) release(entry.target, true);
+          else if (entry.boundingClientRect.bottom <= 0 && !aside(entry.target)) release(entry.target, true);
         }
       },
       { rootMargin: '0px 0px -2% 0px', threshold: 0 },
@@ -162,7 +157,7 @@ function initReveals() {
     const sweep = () => {
       queued = false;
       for (const target of Array.from(targets.keys())) {
-        if (target.getBoundingClientRect().bottom <= 0) release(target, true);
+        if (target.getBoundingClientRect().bottom <= 0 && !aside(target)) release(target, true);
       }
     };
     window.addEventListener(

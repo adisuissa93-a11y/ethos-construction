@@ -78,9 +78,9 @@ def image_name(url):
 ART_DIRECTION = {
     ('/', 'Ethos-Construction-Clink-12.jpg'): 'Homepage Victor Wharf card uses Clink-03 (same project, exterior); '
                                              'Clink-12 remains on /work/ and /portfolio/victor-wharf/',
-    ('/', 'Ethos-Construction-Kingstown-05.jpg'): 'Homepage showcase uses Kingstown-10 (same project, the whole facade, '
-                                                 'suited to the wide stage); Kingstown-05 remains on /work/ and '
-                                                 '/portfolio/kingstown-street/',
+    ('/', 'Ethos-Construction-Kingstown-05.jpg'): 'Homepage Selected Work slider uses Kingstown-10 (same project, the '
+                                                 'whole facade, suited to the tall frame); Kingstown-05 remains on '
+                                                 '/work/ and /portfolio/kingstown-street/',
 }
 
 # Source text deliberately shortened on request (fifth pass). Each entry names where its words

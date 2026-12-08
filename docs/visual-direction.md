@@ -39,19 +39,27 @@ A short directed sequence that ends exactly in the finished hero. Times are from
   the finished page is shown. Without JavaScript the overlay is never displayed.
 - No audio, no loading counter, no "Enter" button.
 
-### 2. The project showcase (homepage)
+### 2. Selected Work (homepage)
 
-Three projects on a sticky stage (250 vh of ordinary scrolling; the page is never hijacked). As the reader
-scrolls, each next photograph opens from a central slit over the previous one, which dims and recedes
-slightly. Title, location, value, "01 / 03" and "View project" change with the photograph behind line masks;
-the index (01–03) shows where you are, and its buttons scroll to each project. Only the active project's text
-is reachable by keyboard (the others are inert) and the photographs are not separate tab stops, so each
-project is one link. On short desktop windows and with reduced motion, the stage becomes a simple vertical
-sequence.
+All six selected projects in one slider, at every width (sixth pass; it replaced a pinned stage of three
+projects and three plates below it on desktop, so the desktop now works like the phone). Each project is a tall
+4:5 photograph with its name, place, value and "View project" on a low shade; the last card is a photograph of
+another project under a deep shade with "View more" and "All projects", so the row promises more work without
+counting it. A counter ("02 / 06"), a hairline progress line and 44 px previous/next buttons run underneath.
 
-The other three selected projects follow as one wide and two intimate plates, then the link to all twelve.
-Below 1024 px the stage and the plates give way to one touch slider of all six projects (see "Phones: less
-scrolling" below).
+- **Desktop.** The row starts on the page's left margin and runs off the right edge of the screen, about two
+  and a half projects in view. A slide is as wide as that allows but never so tall that the heading, the
+  photographs and the controls do not fit one screen under the header (at 1440 × 900 each is 495 × 619 px; on
+  a 1280 × 720 laptop they are smaller and three and a bit are in view). The row can be dragged with the mouse
+  (a grab cursor; a flick carries on to the next project; it settles on a project when let go, and a drag
+  never opens the link it started on), moved with the buttons, scrolled sideways on a trackpad, or walked with
+  Tab, which brings each project fully into view. Photographs drift across the screen with the row; captions
+  of projects fully in view are crisp, and the one cut by the screen's edge is set back until it comes in.
+  On hover the photograph eases closer and the arrow extends.
+- **Phones and tablets.** The same slider, swiped: one project and the edge of the next on a phone, two and a
+  bit on a tablet (see "Phones: less scrolling" below).
+- Without JavaScript it is still a scrolling row (a thin scrollbar for a mouse); with reduced motion there is
+  no drift and the buttons jump rather than glide.
 
 ### 3. Construction and Joinery panels (homepage)
 
@@ -107,8 +115,8 @@ title rather than at the top of the photograph, where it fell on open sky.
 ## Page by page
 
 - **Home:** opening sequence and full-viewport hero; a white introduction: one statement with two photographs
-  set into the line, and three short facts (fifth pass); the
-  showcase; three further plates; the Construction/Joinery panels; testimonials at a large serif scale with a
+  set into the line, and three short facts (fifth pass); Selected Work, one slider of all six projects and
+  a closing "View more" card (sixth pass); the Construction/Joinery panels; testimonials at a large serif scale with a
   vertical mask between quotes (full quotes, changed only by the visitor); the enquiry as a closing statement
   beside the logo on thin rules.
 - **Work:** a dark opening with the title at its largest scale and an **index** of all twelve projects (one
@@ -139,7 +147,7 @@ title rather than at the top of the photograph, where it fell on open sky.
   only image with a dark, even sky for the white logo and navigation and a dark foreground for the headline,
   without heavy overlays. A second, detail photograph in the hero was tried and removed because it covered the
   roofline.
-- The showcase uses wider exteriors of the same projects where the listing photograph is a tight crop
+- The Selected Work slider uses wider exteriors of the same projects where the listing photograph is a tight crop
   (Victor Wharf: Clink-03; Kingstown Street: Kingstown-10; Newspaper House: Newspaper-07). The listing
   photographs remain on the Work page and the project pages. These are recorded as art-direction exceptions in
   `scripts/qa/content-coverage.py`.
@@ -149,7 +157,7 @@ title rather than at the top of the photograph, where it fell on open sky.
 ## Motion system
 
 One module (`src/scripts/motion.ts`) and four primitives shared by every page, the opening sequence
-(`intro.ts`) and the showcase (`showcase.ts`):
+(`intro.ts`) and the sliders (`rail.ts`):
 
 | Primitive | Behaviour | Timing |
 |---|---|---|
@@ -168,16 +176,18 @@ so nothing shifts (CLS 0 measured, including during the opening sequence).
 
 Fail-safes: hidden states exist only while `html.js` is set and `html.no-reveal` is not; if the motion script
 has not started within 3 s, `no-reveal` shows everything. With `prefers-reduced-motion: reduce` there are no
-reveals, no sequence, no sticky stage, no parallax and no view transitions.
+reveals, no sequence, no slider drift, no parallax and no view transitions.
 
 ### Loading ahead of the reader
 
 Photographs inside a closed frame have no visible area, so the browser's own lazy loading would not fetch them
 until the frame opened. The motion module therefore loads them itself, a little ahead of the reader:
 
-- Any image in a frame, or in a section marked `data-preload-group` (the homepage showcase, whose three
-  stages sit on top of each other), is switched to eager loading when it comes within about 1.2 screen
-  heights of the viewport.
+- Any image in a frame is switched to eager loading when it comes within about 1.2 screen heights of the
+  viewport.
+- A slider fetches its own photographs: those on screen as it comes within a screen, then one ahead once the
+  reader moves it. A project still off to the side has not been seen, so it is not opened (or fetched) when
+  the page is scrolled past the slider; it opens onto its photograph as it is brought into view.
 - The next-project passage on a case study is marked `data-preload="idle"`: its photograph is fetched when
   the page is idle, so the following project opens at once. Gallery photographs further down are not all
   fetched up front.
@@ -195,7 +205,8 @@ A third pass kept the direction above and adjusted proportions rather than addin
   screen with the roofline clear. Phones have their own setting, sized so the longest line fills the column.
 - **Rhythm:** the largest homepage gaps were cut by roughly 15–35%, each judged on its own (hero to
   introduction, introduction to the showcase, the plates after the showcase, the craftsmanship section); the
-  introduction's label now sits with its heading. The dark showcase keeps its own generous lead-in. The
+  introduction's label now sits with its heading. The dark showcase keeps its own generous lead-in (the
+  showcase and its plates were later replaced by one slider; see the sixth pass). The
   measurements are in the QA report, section 10.
 - **Phones:** the introduction heading no longer breaks "London-based" across lines; the enquiry form sits
   below its heading on phones and tablets; the Contact page no longer stacks two section paddings on its
@@ -268,6 +279,22 @@ how many projects there are:
   project pages, the "12 projects" line and the 01–12 numbers on the Work page are gone too.
 - **The header band is fully opaque** once past the opening. At 97% black, dark type on a white page
   showed faintly through it on a phone.
+
+## Sixth pass: one slider for Selected Work at every width
+
+Prompted by feedback that the phone version made more sense: on desktop the first three projects were shown
+one way (a pinned stage) and the other three another (separate plates below), while the phone showed all six
+in one slider.
+
+- **The desktop now has the phone's slider**, adapted to a large screen (section 2 above): the same six
+  projects, the same order, captions and closing "View more" card, about two and a half in view, dragged with
+  the mouse or moved with the buttons. The pinned stage, its index and the three plates are gone, and so is
+  the script that ran the stage.
+- **Less scrolling.** At 1440 × 900 Selected Work went from 4.75 screens of scrolling to about one, and the
+  homepage from 10.6 screens to 6.9 (1920 × 1080: 10.1 to 6.4). Phones are unchanged (6.9 screens).
+- Before and after at 1440 px: [screenshots/compare-selected-work-slider.jpg](screenshots/compare-selected-work-slider.jpg);
+  the slider at rest and mid-drag: `screenshots/home-selected-work-desktop.jpg` and
+  `screenshots/home-selected-work-drag-desktop.jpg`.
 
 ## Navigation
 

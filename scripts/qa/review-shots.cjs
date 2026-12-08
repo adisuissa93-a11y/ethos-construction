@@ -1,7 +1,7 @@
 // Review screenshots for docs/screenshots. Usage: node scripts/qa/review-shots.cjs <baseUrl> <outDir>
 // Folds at 1440×900 and 390×844 (2x), full pages at 1x, and the three signature moments:
-// the opening sequence (a strip of frames), the project showcase mid-transition and at rest,
-// and the craftsmanship panels with one panel expanded. Pages other than the sequence strip are
+// the opening sequence (a strip of frames), the Selected Work slider at rest and mid-drag, and
+// the craftsmanship panels with one panel expanded. Pages other than the sequence strip are
 // captured as repeat visits (the sequence already seen), so they show the finished state.
 const { chromium } = require('playwright');
 const { mkdirSync } = require('node:fs');
@@ -64,14 +64,18 @@ const scrollThrough = async (page) => {
     await seen(ctx);
     const page = await ctx.newPage();
     await page.goto(base + '/', { waitUntil: 'networkidle' });
-    const sc = await page.evaluate(() => { const r = document.querySelector('[data-showcase]').getBoundingClientRect(); return { top: r.top + scrollY, h: r.height }; });
-    const at = async (f, file) => {
-      await page.evaluate((y) => window.scrollTo(0, y), Math.round(sc.top + (sc.h - 900) * f));
-      await page.waitForTimeout(1300);
-      await page.screenshot({ path: `${out}/${file}`, ...jpeg });
-    };
-    await at(0, 'home-showcase-desktop.jpg');
-    await at(0.22, 'home-showcase-transition-desktop.jpg');
+    // Selected Work: its heading just under the header, at rest, then held mid-drag with the mouse.
+    const head = await page.evaluate(() => document.querySelector('.showcase__head').getBoundingClientRect().top + scrollY);
+    await page.evaluate((y) => window.scrollTo(0, y), Math.round(head - 110));
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `${out}/home-selected-work-desktop.jpg`, ...jpeg });
+    await page.mouse.move(980, 520);
+    await page.mouse.down();
+    for (let i = 1; i <= 12; i++) { await page.mouse.move(980 - i * 32, 520); await page.waitForTimeout(16); }
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: `${out}/home-selected-work-drag-desktop.jpg`, ...jpeg });
+    await page.mouse.up();
+    await page.waitForTimeout(1200);
     const craft = page.locator('.craft__panel');
     await craft.first().scrollIntoViewIfNeeded();
     await page.evaluate(() => window.scrollBy(0, 140));

@@ -106,10 +106,25 @@ lines = [
     '  as consent, the Google Map embed (replaced with an "Open in Google Maps" link), social icons with empty',
     '  links, the scroll-to-top emblem, duplicate mobile copies of headings, and the WordPress spam honeypot',
     '  label ("Δ").',
-    '- **Added interface wording** (navigation, not claims): "Selected work", "All projects", "View more",',
+    '- **Added interface wording** (navigation, not claims): "Selected work", "All projects",',
     '  "Construction and joinery", "Explore", "More projects", "Project info"/"Project team" (source labels in',
     '  natural case), "View all images (n)", "Open in Google Maps", "Policies", form validation messages, the',
-    '  preview notes on forms and policies, and the 404 page.',
+    '  preview notes on forms and policies, and the 404 page. The second design pass added: "Skip intro",',
+    '  "Replay introduction", "Index" (Work page), "View project", "Next project" / "Previous", the accessible name "Working with us" on the Contact page\'s recruitment note, and',
+    '  the section numbers ("01", "02"…). The project pages\' closing band ("Talk to us / About your project. /',
+    '  Get in touch") is the source\'s own call to action, re-set. The fourth pass added "Talk to us" (the same',
+    '  source wording) and slider controls; the fifth added "View more" (the slider\'s closing card) and "More',
+    '  about us"; the sixth added none (the desktop\'s Selected Work became the phone\'s slider, and the stage\'s',
+    '  "01 / 03" counter and index went with it). None of these states a fact about Ethos.',
+    '- **No project count (fifth pass, on request):** the site no longer says how many projects there are:',
+    '  "All 12 projects" became "All projects", the slider\'s closing card says "View more", and the "03 / 12"',
+    '  positions on project pages, the "12 projects" count and the 01–12 numbers on the Work page were removed.',
+    "- **Shortened on request (fifth pass):** the homepage introduction's two paragraphs (about 110 words)",
+    '  became one statement and three facts, every phrase lifted word for word from those paragraphs and the',
+    '  source heading (`scripts/audit/build-content.py`, `phrase()`): "Good design and quality construction',
+    '  enriches lives." / "London-based specialist main contractor" / "Prime residential and residential-led',
+    '  mixed-use projects" / "Three generations of construction expertise". Nothing was added. The rest of the',
+    '  two paragraphs is no longer on the site; the coverage check lists them as edited (below).',
     '',
     '## Page map',
     '',
@@ -130,6 +145,7 @@ for key, page in inv.items():
               f"- Title: {esc(page['title'])}",
               f"- Description: {esc(page.get('meta', {}).get('description'))}",
               f"- Coverage: {c['text_blocks_found']} text blocks found on the built page, {len(c['missing'])} missing" +
+              (f", {len(c['edited'])} shortened on request" if c.get('edited') else '') +
               (f"; notes: {'; '.join(c['notes'])}" if c['notes'] else ''), '',
               '| Source element | Content (start) | Status |', '|---|---|---|']
     img_status = {i['source']: i for i in c['images']}
@@ -144,7 +160,7 @@ for key, page in inv.items():
             continue
         text = esc(value)
         edited = next((e for e in c.get('edited', []) if value.startswith(e['text'][:40])), None)
-        status = f"edited on request: {esc(edited['reason'])}" if edited else 'present'
+        status = f"edited: {esc(edited['reason'])}" if edited else 'present'
         lines.append(f"| {kind} | {text[:110] + ('…' if len(text) > 110 else '')} | {status} |")
     lines.append('')
 open(os.path.join(ROOT, 'docs/content-inventory.md'), 'w', encoding='utf-8').write('\n'.join(lines))

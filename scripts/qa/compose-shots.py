@@ -47,7 +47,7 @@ def compare(before, after, out, label):
 # v1/home-selected-work-desktop.jpg and v1/home-construction-joinery-desktop.jpg were captured from the
 # first preview's build (commit 90ffbb1) with each section's top at the top of a 1440 x 900 screen.
 compare('v1/home-desktop.jpg', 'home-desktop.jpg', 'compare-home-hero.jpg', 'Homepage, first screen')
-compare('v1/home-selected-work-desktop.jpg', 'home-showcase-desktop.jpg', 'compare-home-showcase.jpg', 'Homepage, selected work')
+compare('v1/home-selected-work-desktop.jpg', 'home-selected-work-desktop.jpg', 'compare-home-selected-work.jpg', 'Homepage, selected work')
 compare('v1/home-construction-joinery-desktop.jpg', 'home-craft-desktop.jpg', 'compare-home-craft.jpg', 'Homepage, construction and joinery')
 compare('v1/project-harford-manor-desktop.jpg', 'project-harford-manor-desktop.jpg', 'compare-project-harford-manor.jpg', 'Project page, first screen')
 compare('v1/work-desktop.jpg', 'work-desktop.jpg', 'compare-work.jpg', 'Work, first screen')

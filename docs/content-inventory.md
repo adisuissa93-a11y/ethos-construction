@@ -32,7 +32,8 @@ Read this with the notes on wording and presentation changes at the top of the f
   the section numbers ("01", "02"…). The project pages' closing band ("Talk to us / About your project. /
   Get in touch") is the source's own call to action, re-set. The fourth pass added "Talk to us" (the same
   source wording) and slider controls; the fifth added "View more" (the slider's closing card) and "More
-  about us". None of these states a fact about Ethos.
+  about us"; the sixth added none (the desktop's Selected Work became the phone's slider, and the stage's
+  "01 / 03" counter and index went with it). None of these states a fact about Ethos.
 - **No project count (fifth pass, on request):** the site no longer says how many projects there are:
   "All 12 projects" became "All projects", the slider's closing card says "View more", and the "03 / 12"
   positions on project pages, the "12 projects" count and the 01–12 numbers on the Work page were removed.
@@ -84,13 +85,13 @@ Also mapped (no page of their own): `/portfolio-category/*` (one per project) an
 | h1 | from start to finish | present |
 | h6 | **ETHOS CONSTRUCTION** | present |
 | h3 | **London-based specialist main contractor** | present |
-| p | At Ethos Construction, we believe good design and quality construction enriches lives and adds substantial lon… | edited on request: now the statement "Good design and quality construction enriches lives." |
-| p | We are a specialist main contractor delivering prime residential and residential-led mixed-use projects in and… | edited on request: now the facts "Prime residential and residential-led mixed-use projects" and "Three generations of construction expertise" |
+| p | At Ethos Construction, we believe good design and quality construction enriches lives and adds substantial lon… | edited: Homepage introduction shortened on request: now the statement "Good design and quality construction enriches lives." (this paragraph's words) |
+| p | We are a specialist main contractor delivering prime residential and residential-led mixed-use projects in and… | edited: Homepage introduction shortened on request: now three facts in this paragraph's words ("Prime residential and residential-led mixed-use projects", "Three generations of construction expertise") |
 | image | `Ethos-Construction-Clink-12.jpg` | not on this page (art direction): Homepage Victor Wharf card uses Clink-03 (same project, exterior); Clink-12 remains on /work/ and /portfolio/victor-wharf/ |
 | h6 | Victor Wharf | present |
 | image | `Ethos-Construction-Harford-02.jpg` | present |
 | h6 | Harford Manor | present |
-| image | `Ethos-Construction-Kingstown-05.jpg` | present |
+| image | `Ethos-Construction-Kingstown-05.jpg` | not on this page (art direction): Homepage Selected Work slider uses Kingstown-10 (same project, the whole facade, suited to the tall frame); Kingstown-05 remains on /work/ and /portfolio/kingstown-street/ |
 | h6 | Kingstown Street | present |
 | image | `Ethos-Construction-Newspaper-09.jpg` | present |
 | h6 | Newspaper House | present |

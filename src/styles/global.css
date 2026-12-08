@@ -34,7 +34,7 @@
   --step-2: clamp(1.45rem, 1.2rem + 1vw, 2.1rem);                /* h3 */
   --step-3: clamp(1.95rem, 1.3rem + 2.4vw, 3.5rem);              /* h2 */
   --step-4: clamp(2.6rem, 1.4rem + 4.4vw, 6rem);                 /* statements */
-  --display-l: clamp(2.9rem, 1.1rem + 6vw, 8.25rem);             /* page titles, showcase */
+  --display-l: clamp(2.9rem, 1.1rem + 6vw, 8.25rem);             /* page titles */
   --display-xl: clamp(2.75rem, 0.9rem + 6.6vw, 9.25rem);         /* homepage headline */
 
   --leading-body: 1.62;
@@ -307,9 +307,28 @@ a:hover .media--zoom img, a:focus-visible .media--zoom img, button:hover .media-
    A row of slides that scrolls sideways with native momentum and snapping, used where a
    vertical stack would make a phone or tablet scroll for a long time. data-rail="tablet"
    applies below 1024 px, data-rail="phone" below 768 px; above that the same markup keeps its
-   own layout. Pure CSS (works without JavaScript); src/scripts/rail.ts adds the counter,
-   progress line, previous/next buttons, loading ahead and the drift. Each use sets --rail-w,
-   the width of a slide (the next one always shows at the edge, so it is clear there is more). */
+   own layout. data-rail="all" is a slider at every width (the homepage's Selected Work).
+   Pure CSS (works without JavaScript); src/scripts/rail.ts adds the counter, progress line,
+   previous/next buttons, dragging with a mouse, loading ahead and the drift. Each use sets
+   --rail-w, the width of a slide (the next one always shows at the edge, so it is clear there
+   is more). */
+[data-rail='all'] {
+  position: relative; display: flex; gap: var(--rail-gap, 12px); align-items: stretch;
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter);
+  margin-inline: calc(50% - 50vw); padding-inline: var(--gutter);
+  scrollbar-width: none; list-style: none;
+}
+[data-rail='all']::-webkit-scrollbar { display: none; }
+[data-rail='all'] > * { flex: 0 0 var(--rail-w, 82%); min-width: 0; margin: 0 !important; scroll-snap-align: start; scroll-snap-stop: always; }
+/* Without JavaScript there are no buttons and no dragging: a mouse user gets a thin scrollbar. */
+html:not(.js) [data-rail='all'] { scrollbar-width: thin; }
+/* Dragging with a mouse (rail.ts): snapping waits until the slide has been let go. */
+@media (hover: hover) and (pointer: fine) {
+  .is-rail[data-rail-drag] { cursor: grab; }
+  .is-rail.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+  .is-rail.is-dragging > * { pointer-events: none; }
+}
 @media (max-width: 1023px) {
   [data-rail='tablet'] {
     position: relative; display: flex; gap: var(--rail-gap, 12px); align-items: stretch;

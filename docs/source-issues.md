@@ -108,16 +108,18 @@ visibly thinner than the others.
   the same frame twice on one screen: the homepage (Clink-03) and the Construction page's "Selected
   work" card (Clink-06). Both are in `src/pages/index.astro` and `src/pages/construction.astro` and can be
   reverted in one line each. The Work listing and the project page are unchanged.
-- **The homepage showcase** (the three large projects) shows each project on a wide, full-height stage. Two
-  of the source's card photographs are tight or vertical crops that do not survive that format, so the
-  showcase uses another photograph of the same project: **Kingstown Street** shows Kingstown-10 (the whole
+- **The homepage's Selected Work slider** shows each project in a tall frame (it began as a wide,
+  full-height stage for three projects; since the sixth pass all six are in one slider at every width). Two
+  of the source's card photographs are tight crops that do not survive that format, so the slider uses
+  another photograph of the same project: **Kingstown Street** shows Kingstown-10 (the whole
   facade) instead of Kingstown-05, and **Newspaper House** shows Newspaper-07 (the balconies with the Shard)
-  instead of Newspaper-09. The source photographs remain on `/work/` and on each project page. The three
-  homepage exceptions are recorded, with these reasons, in `scripts/qa/content-coverage.py`, and each is one
-  line in `src/pages/index.astro`.
-- **Every caption names the project it shows.** The QA scripts check that the photograph, title and index
-  number in the showcase always belong to the same project while scrolling, and that every Work plate and
-  project opening carries its own project's name.
+  instead of Newspaper-09. The source photographs remain on `/work/` and on each project page. Newspaper-09
+  still appears on the homepage, set into the introduction, so the two remaining homepage exceptions
+  (Victor Wharf and Kingstown Street) are recorded, with these reasons, in `scripts/qa/content-coverage.py`;
+  each is one line in `src/pages/index.astro`.
+- **Every caption names the project it shows.** Each slide of the homepage slider is one link holding its
+  own photograph, name, place and value, and the QA scripts check that every Work plate and project opening
+  carries its own project's name.
 - No photograph was cropped destructively. Crops in the layout are CSS `object-fit` with a set focal point;
   the full frame opens in the image viewer.
 

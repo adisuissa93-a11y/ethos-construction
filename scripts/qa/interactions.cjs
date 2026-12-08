@@ -180,65 +180,109 @@ const active = (page) => page.evaluate(() => {
   }
 
 
-  // ---------------------------------------------------------------- project showcase (1440)
+  // ---------------------------------------------------------------- Selected Work slider on desktop (1440)
   {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
     await page.goto(base + '/', { waitUntil: 'networkidle' });
-    const geo = await page.evaluate(() => {
-      const s = document.querySelector('[data-showcase]');
-      const r = s.getBoundingClientRect();
-      return { top: r.top + scrollY, height: r.height, staged: s.classList.contains('is-stage') };
+    const sw = page.locator('.sw');
+    const bar = page.locator('.sw + .rail-bar');
+    const st = await sw.evaluate((r) => ({
+      rail: r.classList.contains('is-rail'),
+      role: r.parentElement.getAttribute('role'),
+      desc: r.parentElement.getAttribute('aria-roledescription'),
+      label: r.parentElement.getAttribute('aria-label'),
+      bar: !!r.parentElement.querySelector(':scope > .rail-bar:not([hidden])'),
+      slides: r.children.length,
+      links: [...r.children].map((li) => [...li.querySelectorAll('a')].filter((a) => a.tabIndex >= 0).length),
+      names: [...r.querySelectorAll('.sw__name')].map((n) => n.textContent.trim()),
+      edge: Math.round(r.children[0].getBoundingClientRect().left),
+      margin: Math.round(document.querySelector('.showcase__head').getBoundingClientRect().left),
+      inView: [...r.children].filter((li) => { const b = li.getBoundingClientRect(); return b.left < innerWidth && b.right > 0; }).length,
+      runsOff: r.children[2].getBoundingClientRect().right > innerWidth,
+      oldStage: !!document.querySelector('[data-showcase], .trio, [data-showcase-item]'),
+    }));
+    check('slider@1440: Selected Work is one slider on desktop too (a labelled carousel region with its controls)', st.rail && st.role === 'region' && st.desc === 'carousel' && st.label === 'Selected projects' && st.bar, JSON.stringify(st));
+    check('slider@1440: all six projects and the closing "View more" card, one link each', st.slides === 7 && st.names.length === 6 && st.links.every((n) => n === 1), JSON.stringify(st.names));
+    check('slider@1440: no separate three-project stage or plates remain', !st.oldStage);
+    check('slider@1440: the row starts on the page margin and runs off the right edge (about two and a half in view)', st.edge === st.margin && st.runsOff && st.inView === 3, `edge=${st.edge} margin=${st.margin} inView=${st.inView}`);
+    const eagerSet = () => sw.evaluate((r) => [...r.children].map((li, k) => (li.querySelector('img')?.loading === 'eager' ? k : -1)).filter((k) => k >= 0).join(','));
+    const e0 = await eagerSet();
+    const top = await page.evaluate(() => document.querySelector('.showcase__head').getBoundingClientRect().top + scrollY);
+    await page.evaluate((y) => window.scrollTo(0, y), top - 100);
+    await page.waitForTimeout(900);
+    const fit = await page.evaluate(() => {
+      const h = document.querySelector('.showcase__head').getBoundingClientRect();
+      const b = document.querySelector('.sw + .rail-bar').getBoundingClientRect();
+      return { span: Math.round(b.bottom - h.top), room: innerHeight - document.querySelector('.site-header').getBoundingClientRect().height };
     });
-    check('showcase: sticky stage on large screens', geo.staged && geo.height > 900 * 2, `height=${Math.round(geo.height)}`);
-    // The visible state at a scroll position: which figure is open, which text is active.
-    const state = () =>
-      page.evaluate(() => {
-        const items = [...document.querySelectorAll('[data-showcase-item]')];
-        const open = items.map((it) => {
-          const f = it.querySelector('[data-showcase-figure]');
-          const m = /inset\(\s*0(?:px)?\s+([\d.]+)%/.exec(getComputedStyle(f).clipPath);
-          return m ? Math.max(0, 100 - 2 * parseFloat(m[1])) : 100; // percentage of width open
-        });
-        // The frontmost (highest index) figure that is more than half open is what the reader sees.
-        let seen = 0;
-        open.forEach((o, k) => { if (o >= 50) seen = k; });
-        const active = items.findIndex((it) => it.classList.contains('is-active'));
-        const title = items[active]?.querySelector('.sc-title')?.textContent.trim();
-        const figTitle = items[seen]?.querySelector('.sc-title')?.textContent.trim();
-        const idx = [...document.querySelectorAll('[data-showcase-go]')].findIndex((b) => b.getAttribute('aria-current') === 'true');
-        const inertOthers = items.every((it, k) => (k === active) === !it.querySelector('.sc-text').closest('[inert]'));
-        return { open: open.map(Math.round), seen, active, idx, title, figTitle, inertOthers };
-      });
-    const range = geo.height - 900;
-    let matched = true;
-    const notes = [];
-    for (const f of [0, 0.15, 0.3, 0.45, 0.5, 0.62, 0.75, 0.9, 1]) {
-      await page.evaluate((y) => window.scrollTo(0, y), Math.round(geo.top + range * f));
-      await page.waitForTimeout(250);
-      const st = await state();
-      const ok = st.active === st.seen && st.idx === st.active && st.title === st.figTitle;
-      if (!ok) matched = false;
-      notes.push(`${f}:${st.seen}/${st.active}/${st.idx}`);
+    check('slider@1440: heading, photographs and controls fit one screen under the header', fit.span <= fit.room, JSON.stringify(fit));
+    const e1 = await eagerSet();
+    check('slider@1440: the photographs in view are fetched as it comes near (not all seven)', e1 === '0,1,2', `before=${e0} near=${e1}`);
+    const caps = () => sw.evaluate((r) => [...r.children].slice(0, 4).map((li) => Number(getComputedStyle(li.querySelector('.sw__cap')).opacity).toFixed(2)));
+    const c0 = await caps();
+    check('slider@1440: captions of projects fully in view are crisp; the one cut by the edge is set back', c0[0] === '1.00' && c0[1] === '1.00' && Number(c0[2]) < 0.6, c0.join(' '));
+    const edges = await sw.evaluate((r) => [...r.children].filter((li) => { const b = li.getBoundingClientRect(); return b.left < innerWidth && b.right > 0; }).every((li) => {
+      const m = li.querySelector('.media').getBoundingClientRect();
+      const i = li.querySelector('img').getBoundingClientRect();
+      return i.left <= m.left + 0.5 && i.right >= m.right - 0.5 && i.top <= m.top + 0.5 && i.bottom >= m.bottom - 0.5;
+    }));
+    check('slider@1440: drifting photographs always cover their frames', edges);
+    check('slider@1440: counter starts at 01 / 06; Previous disabled', (await bar.locator('.rail-count').textContent()).replace(/\s/g, '') === '01/06' && (await bar.locator('[data-rail-prev]').isDisabled()));
+    const state = () => page.evaluate(() => {
+      const r = document.querySelector('.sw');
+      const k = [...r.children].map((c) => c.offsetLeft - r.children[0].offsetLeft);
+      return { x: Math.round(r.scrollLeft), at: k.map(Math.round), count: document.querySelector('.sw + .rail-bar .rail-count').textContent.replace(/\s/g, ''), path: location.pathname, dragging: r.classList.contains('is-dragging'), cursor: getComputedStyle(r).cursor };
+    });
+    check('slider@1440: a mouse pointer shows it can be dragged', (await state()).cursor === 'grab');
+    // a slow drag of 300px, held still, then released over a project link
+    await page.mouse.move(700, 500);
+    await page.mouse.down();
+    for (let i = 1; i <= 20; i++) { await page.mouse.move(700 - i * 15, 500); await page.waitForTimeout(16); }
+    const mid = await state();
+    await page.waitForTimeout(200);
+    await page.mouse.up();
+    await page.waitForTimeout(1200);
+    const d1 = await state();
+    check('slider@1440: dragging with the mouse moves the row (snapping waits while it is held)', mid.x === 300 && mid.dragging && mid.cursor === 'grabbing', JSON.stringify(mid));
+    check('slider@1440: let go, it settles on the nearest project (02 / 06) and does not open the link under the pointer', d1.path === '/' && d1.x === d1.at[1] && d1.count === '02/06' && !d1.dragging, JSON.stringify(d1));
+    // a short quick flick carries on to the next project
+    await page.mouse.move(800, 500);
+    await page.mouse.down();
+    for (let i = 1; i <= 4; i++) { await page.mouse.move(800 - i * 20, 500); await page.waitForTimeout(8); }
+    await page.mouse.up();
+    await page.waitForTimeout(1200);
+    const d2 = await state();
+    check('slider@1440: a quick flick moves on one project (03 / 06)', d2.path === '/' && d2.x === d2.at[2] && d2.count === '03/06', JSON.stringify(d2));
+    await bar.locator('[data-rail-next]').click();
+    await page.waitForTimeout(1000);
+    const d3 = await state();
+    check('slider@1440: Next glides to the following project (04 / 06)', d3.x === d3.at[3] && d3.count === '04/06', JSON.stringify(d3));
+    await sw.evaluate((r) => r.scrollTo({ left: r.scrollWidth, behavior: 'auto' }));
+    await page.waitForTimeout(600);
+    const end = await sw.evaluate((r) => ({ right: Math.round(r.lastElementChild.getBoundingClientRect().right), margin: Math.round(document.querySelector('.showcase__head').getBoundingClientRect().right), loaded: [...r.children].filter((li) => { const b = li.getBoundingClientRect(); return b.right > 0 && b.left < innerWidth; }).every((li) => li.querySelector('img').loading === 'eager') }));
+    check('slider@1440: at the end the "View more" card closes the row on the right margin, 06 / 06, Next disabled', Math.abs(end.right - end.margin) <= 1 && (await bar.locator('.rail-count').textContent()).replace(/\s/g, '') === '06/06' && (await bar.locator('[data-rail-next]').isDisabled()), JSON.stringify(end));
+    check('slider@1440: every photograph on screen at the end is fetched', end.loaded);
+    // keyboard: Tab from the heading link walks the projects in order, each scrolled into view
+    await sw.evaluate((r) => r.scrollTo({ left: 0, behavior: 'auto' }));
+    await page.waitForTimeout(300);
+    await page.locator('.showcase__head .arrow-link').focus();
+    const order = [];
+    let allInView = true;
+    for (let i = 0; i < 7; i++) {
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(450);
+      const f = await page.evaluate(() => { const a = document.activeElement; const b = a.getBoundingClientRect(); return { href: a.getAttribute('href'), inView: b.left >= -1 && b.right <= innerWidth + 1 }; });
+      order.push(f.href);
+      if (!f.inView) allInView = false;
     }
-    check('showcase: visible photograph, title and index always match', matched, notes.join(' '));
-    // Rapid scrolling: thirty jumps with no settling, then rest.
-    for (let i = 0; i < 30; i++) {
-      await page.evaluate((y) => window.scrollTo(0, y), Math.round(geo.top + range * ((i * 37) % 100) / 100));
-      await page.waitForTimeout(16);
-    }
-    await page.evaluate((y) => window.scrollTo(0, y), Math.round(geo.top + range * 0.55));
+    check('slider@1440: Tab walks the six projects and the closing card in order, each brought fully into view', order.slice(0, 6).every((h) => /^\/portfolio\//.test(h)) && order[6] === '/work/' && allInView, order.join(' '));
+    // a plain click still opens the project
+    await sw.evaluate((r) => r.scrollTo({ left: 0, behavior: 'auto' }));
     await page.waitForTimeout(400);
-    const rest = await state();
-    check('showcase: rapid scrolling settles into a matched state', rest.active === rest.seen && rest.title === rest.figTitle && rest.inertOthers, JSON.stringify(rest));
-    // Index buttons scroll to their project (normal scrolling, no hijack).
-    await page.locator('[data-showcase-go]').nth(2).click();
-    await page.waitForTimeout(1400);
-    const s3 = await state();
-    check('showcase: index button 03 brings Newspaper House forward', s3.active === 2 && s3.seen === 2 && /Newspaper/.test(s3.title), JSON.stringify(s3));
-    check('showcase: inactive project texts are inert (no hidden tab stops)', s3.inertOthers);
-    const figLinks = await page.locator('[data-showcase-figure] a').evaluateAll((as) => as.every((a) => a.getAttribute('tabindex') === '-1' && a.getAttribute('aria-hidden') === 'true'));
-    check('showcase: image links are out of the tab order (one link per project)', figLinks);
+    const box = await sw.locator('.sw__slide').nth(1).boundingBox();
+    await Promise.all([page.waitForURL('**/portfolio/kingstown-street/'), page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)]);
+    check('slider@1440: a click (no drag) opens the project', page.url().endsWith('/portfolio/kingstown-street/'));
     await ctx.close();
   }
 
@@ -260,18 +304,10 @@ const active = (page) => page.evaluate(() => {
       edge: Math.round(r.children[0].getBoundingClientRect().left),
       slides: r.children.length,
       links: [...r.children].map((li) => [...li.querySelectorAll('a')].filter((a) => a.tabIndex >= 0).length),
-      desktopHidden: getComputedStyle(document.querySelector('.showcase__items')).display === 'none',
     }));
     check('slider@390: Selected Work is a slider (a labelled carousel region holding the list and its controls)', st.rail && st.list === 'list' && st.role === 'region' && st.desc === 'carousel' && st.label === 'Selected projects' && st.bar && st.scrolls, JSON.stringify(st));
     check('slider@390: the first project sits on the page margin (the next one shows at the edge)', st.edge === 20, `left=${st.edge}`);
     check('slider@390: six projects and a closing "View more" card, one link each', st.slides === 7 && st.links.every((n) => n === 1), JSON.stringify(st.links));
-    check('slider@390: the desktop showcase is not shown', st.desktopHidden);
-    const fetched = await page.evaluate(() => {
-      const names = [...document.querySelectorAll('.showcase__items img, .trio img')].map((i) => (i.getAttribute('src') || '').split('?')[0]).filter(Boolean);
-      const got = performance.getEntriesByType('resource').map((e) => new URL(e.name).pathname);
-      return names.filter((n) => got.includes(n)).length;
-    });
-    check('slider@390: hidden desktop photographs are not downloaded', fetched === 0, `${fetched} fetched`);
     const eagerSet = () => sw.evaluate((r) => [...r.children].map((li, k) => (li.querySelector('img')?.loading === 'eager' ? k : -1)).filter((k) => k >= 0).join(','));
     await sw.scrollIntoViewIfNeeded();
     await page.waitForTimeout(400);
@@ -345,7 +381,7 @@ const active = (page) => page.evaluate(() => {
     const page = await ctx.newPage();
     await page.goto(base + '/portfolio/harford-manor/', { waitUntil: 'networkidle' });
     const d = await page.evaluate(() => ({ rails: document.querySelectorAll('.is-rail').length, bars: [...document.querySelectorAll('.rail-bar')].filter((b) => !b.hidden).length, regions: document.querySelectorAll('[aria-roledescription="carousel"]').length }));
-    check('slider@1440: no slider on desktop (gallery keeps its layout, no carousel roles)', d.rails === 0 && d.bars === 0 && d.regions === 0, JSON.stringify(d));
+    check('slider@1440: a project gallery keeps its desktop layout (no slider, no carousel roles)', d.rails === 0 && d.bars === 0 && d.regions === 0, JSON.stringify(d));
     await ctx.close();
   }
 

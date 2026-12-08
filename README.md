@@ -11,13 +11,13 @@ in a clearly labelled demo mode until a delivery endpoint is configured (they ne
 
 | Document | What it covers |
 |---|---|
-| [docs/visual-direction.md](docs/visual-direction.md) | The design direction ("architecture revealed"): the opening sequence, project showcase and craftsmanship panels, typography, colour, imagery, motion, and why |
+| [docs/visual-direction.md](docs/visual-direction.md) | The design direction ("architecture revealed"): the opening sequence, the Selected Work slider and craftsmanship panels, typography, colour, imagery, motion, and why |
 | [docs/content-inventory.md](docs/content-inventory.md) | Every source page and text block, and where it lives now (generated) |
 | [docs/asset-manifest.md](docs/asset-manifest.md) | Every source image: origin, status, alt text, where it is used (generated) |
 | [docs/source-issues.md](docs/source-issues.md) | Contradictions and gaps found in the source, unavailable assets, open integrations |
 | [docs/redirects.md](docs/redirects.md) | URL mapping from the WordPress site |
 | [docs/qa-report.md](docs/qa-report.md) | The checks that were run and their results |
-| [docs/screenshots/](docs/screenshots/) | Screenshots of the final build at 1440 px and 390 px, the opening sequence frame by frame, `compare-*.jpg` before/after images against the first preview (kept in `screenshots/v1/`), `refine/`: before/after images for the refinement pass (hero at desktop and phone sizes, homepage rhythm, phone fixes), and `phones/`: the phone sliders, the split screen and "Talk to us", and (`fifth-*.jpg`) the shorter homepage introduction and the slider's "View more" card |
+| [docs/screenshots/](docs/screenshots/) | Screenshots of the final build at 1440 px and 390 px, the opening sequence frame by frame, `compare-*.jpg` before/after images against the first preview (kept in `screenshots/v1/`), `refine/`: before/after images for the refinement pass (hero at desktop and phone sizes, homepage rhythm, phone fixes), and `phones/`: the phone sliders, the split screen and "Talk to us", and (`fifth-*.jpg`) the shorter homepage introduction and the slider's "View more" card; `compare-selected-work-slider.jpg`: the desktop's Selected Work before and after it became one slider (sixth pass) |
 
 ## Quick start
 
@@ -145,8 +145,8 @@ npm run qa:text-over-image
   shortened on request is listed as edited, with where its words went).
 - `qa:audit` loads every page at 375, 390, 768, 1440 and 1920 px: console errors, failed requests, overflow,
   headings, images, text size, touch targets, skip link, internal links and anchors, and an axe-core scan.
-- `qa:interactions` exercises the menu, header, homepage showcase and craftsmanship panels (including the
-  split screen on phones), the touch sliders, the "Talk to us" button and panel, Work index, project pages
+- `qa:interactions` exercises the menu, header, craftsmanship panels (including the split screen on phones),
+  the sliders (the homepage's Selected Work on desktop too: mouse dragging, buttons, keyboard), the "Talk to us" button and panel, Work index, project pages
   (Back, next/previous, view-transition names), keyboard order, testimonials, image viewer, forms, section
   navigation, reduced motion, parallax rules and no-JavaScript behaviour, the homepage introduction, and that
   no page states a number of projects. It never submits a form and never
@@ -155,7 +155,8 @@ npm run qa:text-over-image
   replay, reduced motion, a slow or failed hero image, direct links, no JavaScript, and phones at 375 and 390.
 - `qa:reveals` checks image loading and reveals on a throttled connection: every frame opens onto a loaded
   photograph, nothing is left covered after fast scrolling, jumps or Back, the next project is prefetched,
-  and the showcase's photograph, title, place, value and link stay in step.
+  and the desktop slider opens every frame it shows onto its photograph, with its counter in step, through
+  rapid dragging, button presses and Back.
 - `qa:text-over-image` measures the contrast of white type over each opening photograph, the craftsmanship
   panels and the homepage slider's captions.
 - `qa:shots` rewrites the review screenshots in `docs/screenshots/`, the opening-sequence sheet and the
@@ -172,8 +173,8 @@ src/
   pages/            routes (index, about-us, work, construction, joinery, contact, [policy], portfolio/[slug], 404, robots.txt)
   layouts/Base.astro  document shell: meta, fonts, structured data, header, callback, footer
   components/       Header, Footer, TalkToUs, PageOpening, ProjectCard, Gallery, EnquiryBand, Viewer, SectionNav, ServiceSections, ...
-  scripts/          intro (opening sequence), showcase, motion (apertures, line reveals, header state, parallax), lines, menu, viewer, forms,
-                    rail (touch sliders), craft (split screen on phones), talk ("Talk to us" button and panel)
+  scripts/          intro (opening sequence), motion (apertures, line reveals, header state, parallax), lines, menu, viewer, forms,
+                    rail (sliders: touch, mouse dragging, keyboard), craft (split screen on phones), talk ("Talk to us" button and panel)
   styles/global.css design tokens and base styles
   content/          all copy and data (JSON)
   assets/images/    original photography and logos

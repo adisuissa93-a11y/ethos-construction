@@ -15,18 +15,17 @@ import { getAsset } from '../lib/images';
 // (A framed detail photograph was tried near the opposite edge and dropped: at every width it
 // covered part of the building.)
 const HERO = { image: 'Ethos-Construction-Harford-02.jpg', focus: '50% 64%', focusMobile: '44% 50%' };
-// The six homepage projects of the source: three in the showcase, three in the compact set.
-const featured = [
+// The six homepage projects of the source, in one slider at every width (sixth pass: the
+// desktop's pinned showcase of three and the three plates under it became the phone's slider).
+const selected = [
   { slug: 'victor-wharf', image: 'Ethos-Construction-Clink-03.jpg', focus: '58% 32%' },
   { slug: 'kingstown-street', image: 'Ethos-Construction-Kingstown-10.jpg', focus: '50% 62%' },
   { slug: 'newspaper-house', image: 'Ethos-Construction-Newspaper-07.jpg', focus: '42% 50%' },
-];
-const compact = [
   { slug: 'harford-manor', image: 'HM-5-scaled.jpg', focus: '46% 58%' },
   { slug: 'waterloo-road', image: 'Ethos-Construction-Waterloo-Rd-01.jpg', focus: '40% 50%' },
   { slug: 'ruislip-library', image: 'South-Ruislip-Library-2560px-Ethos-Construction.jpg', focus: '50% 58%' },
 ];
-const shown = [...featured, ...compact].map((f) => f.slug).sort().join();
+const shown = selected.map((f) => f.slug).sort().join();
 if (shown !== [...home.selectedWork].sort().join()) throw new Error('Homepage must keep all six source projects');
 
 const heroProject = getProject(home.hero.project);
@@ -63,8 +62,7 @@ const MORE = { image: 'Old-Police-Station-2560px-Ethos-Construction.jpg', focus:
 
 const introLogo = await getImage({ src: getAsset('ETHOS-wht.png'), width: 520, format: 'png' });
 const services = home.services;
-const featuredProjects = featured.map((f) => ({ ...f, p: getProject(f.slug) }));
-const compactProjects = compact.map((f) => ({ ...f, p: getProject(f.slug) }));
+const selectedProjects = selected.map((f) => ({ ...f, p: getProject(f.slug) }));
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
@@ -135,135 +133,60 @@ const pad = (n: number) => String(n).padStart(2, '0');
     </div>
   </section>
 
-  <!-- ===================================================== showcase -->
-  <section class="showcase on-dark" data-showcase data-preload-group aria-labelledby="showcase-title">
-    <div class="showcase__pin">
-      <div class="showcase__head container">
-        <h2 id="showcase-title" class="label">Selected work</h2>
-        <a class="arrow-link" href="/work/">All projects <span class="arrow" aria-hidden="true"></span></a>
-      </div>
-      <ol class="showcase__index" role="list" data-showcase-index hidden aria-label="Featured projects">
-        {
-          featuredProjects.map(({ p }, i) => (
-            <li>
-              <button type="button" data-showcase-go={i} aria-current={i === 0 ? 'true' : undefined}>
-                <span class="num" aria-hidden="true">{pad(i + 1)}</span>
-                <span>{p.name}</span>
-              </button>
-            </li>
-          ))
-        }
-      </ol>
-      <div class="showcase__items">
-        {
-          featuredProjects.map(({ p, image, focus }, i) => (
-            <div class="sc-item" data-showcase-item style={`--k:${i}`}>
-              <figure class="sc-figure" data-showcase-figure>
-                <a class="sc-figure__link" href={`/portfolio/${p.slug}/`} tabindex="-1" aria-hidden="true">
-                  <Img name={image} focus={focus} sizes="(min-width: 1024px) 62vw, 100vw" aperture vtProject={`/portfolio/${p.slug}/`} />
-                </a>
-              </figure>
-              <div class="sc-text">
-                <p class="sc-count num" aria-hidden="true">
-                  {pad(i + 1)} <span>/ {pad(featuredProjects.length)}</span>
-                </p>
-                <h3 class="sc-title">
-                  <span class="sc-mask">
-                    <span class="sc-line">{p.name}</span>
-                  </span>
-                </h3>
-                <p class="sc-meta">
-                  <span>{p.card.location}</span>
-                  <span class="num">{p.card.value}</span>
-                </p>
-                <a class="arrow-link sc-link" href={`/portfolio/${p.slug}/`}>
-                  View project<span class="visually-hidden">: {p.name}</span> <span class="arrow" aria-hidden="true" />
-                </a>
-              </div>
-            </div>
-          ))
-        }
-      </div>
-
-      <!-- Phones and tablets: all six projects in one touch slider (the stacked stages and the
-           three plates below are desktop layouts). The images are the same photographs. -->
-      <div class="sw-wrap container" data-rail-region>
-        <ol class="sw" role="list" data-rail="tablet" data-rail-motion data-rail-label="Selected projects">
-          {
-            [...featuredProjects, ...compactProjects].map(({ p, image, focus }, i) => (
-              <li class="sw__slide" style={i < 2 ? `--i:${i}` : undefined}>
-                <a class="sw__link" href={`/portfolio/${p.slug}/`}>
-                  <Img name={image} focus={focus} ratio="4 / 5" sizes="(min-width: 768px) 46vw, 84vw" aperture vtProject={`/portfolio/${p.slug}/`} />
-                  <span class="sw__shade" aria-hidden="true" />
-                  <span class="sw__num num" aria-hidden="true">{pad(i + 1)}</span>
-                  <div class="sw__cap">
-                    <h3 class="sw__name">{p.name}</h3>
-                    <span class="sw__meta">
-                      <span>{p.card.location}</span>
-                      <span class="num">{p.card.value}</span>
-                    </span>
-                    <span class="arrow-link sw__go" aria-hidden="true">
-                      View project <span class="arrow" />
-                    </span>
-                  </div>
-                </a>
-              </li>
-            ))
-          }
-          <li class="sw__slide sw__slide--all" data-rail-extra>
-            <a class="sw__link sw__all" href="/work/">
-              <Img name={MORE.image} alt="" focus={MORE.focus} ratio="4 / 5" sizes="(min-width: 768px) 30vw, 56vw" aperture />
-              <span class="sw__all-shade" aria-hidden="true" />
-              <div class="sw__cap sw__all-cap">
-                <span class="sw__all-text">
-                  View more<span class="visually-hidden"> projects</span>
-                </span>
-                <span class="arrow-link sw__go" aria-hidden="true">
-                  All projects <span class="arrow" />
-                </span>
-              </div>
-            </a>
-          </li>
-        </ol>
-      </div>
+  <!-- ===================================================== selected work -->
+  <!-- All six projects in one slider at every width: swiped on touch screens, dragged with a
+       mouse or moved with the buttons on a desktop. The closing card leads to the Work page. -->
+  <section class="showcase on-dark" aria-labelledby="showcase-title">
+    <div class="showcase__head container">
+      <h2 id="showcase-title" class="label">Selected work</h2>
+      <a class="arrow-link" href="/work/">All projects <span class="arrow" aria-hidden="true"></span></a>
     </div>
-  </section>
-
-  <!-- ===================================================== the other three -->
-  <section class="section trio" aria-labelledby="trio-title">
-    <div class="container">
-      <h2 id="trio-title" class="visually-hidden">More selected work</h2>
-      <div class="trio__grid">
+    <div class="sw-wrap" data-rail-region>
+      <ol class="sw" role="list" data-rail="all" data-rail-motion data-rail-drag data-rail-bar="container" data-rail-label="Selected projects">
         {
-          compactProjects.map(({ p, image, focus }, i) => (
-            <article class:list={['tr-item', `tr-item--${i + 1}`]}>
-              <a class="tr-item__link" href={`/portfolio/${p.slug}/`}>
+          selectedProjects.map(({ p, image, focus }, i) => (
+            <li class="sw__slide" style={i < 3 ? `--i:${i}` : undefined}>
+              <a class="sw__link" href={`/portfolio/${p.slug}/`}>
                 <Img
                   name={image}
                   focus={focus}
-                  ratio={i === 0 ? '21 / 9' : i === 1 ? '4 / 5' : '1 / 1'}
-                  sizes={i === 0 ? '(min-width: 1700px) 1680px, 92vw' : '(min-width: 960px) 38vw, 86vw'}
-                  aperture={i === 0 ? true : 'rise'}
+                  ratio="4 / 5"
+                  sizes="(min-width: 1024px) 36vw, (min-width: 768px) 46vw, 84vw"
+                  aperture
                   zoom
                   vtProject={`/portfolio/${p.slug}/`}
                 />
-                <div class="tr-item__cap">
-                  <span class="tr-item__num num" aria-hidden="true">{pad(i + 4)}</span>
-                  <h3 class="tr-item__name">{p.name}</h3>
-                  <p class="tr-item__label">{p.card.label}</p>
-                  <span class="arrow-link tr-item__arrow" aria-hidden="true"><span class="arrow" /></span>
+                <span class="sw__shade" aria-hidden="true" />
+                <span class="sw__num num" aria-hidden="true">{pad(i + 1)}</span>
+                <div class="sw__cap">
+                  <h3 class="sw__name">{p.name}</h3>
+                  <span class="sw__meta">
+                    <span>{p.card.location}</span>
+                    <span class="num">{p.card.value}</span>
+                  </span>
+                  <span class="arrow-link sw__go" aria-hidden="true">
+                    View project <span class="arrow" />
+                  </span>
                 </div>
               </a>
-            </article>
+            </li>
           ))
         }
-        <div class="trio__all">
-          <a class="trio__all-link" href="/work/">
-            <span class="serif">All projects</span>
-            <span class="arrow-link" aria-hidden="true"><span class="arrow"></span></span>
+        <li class="sw__slide sw__slide--all" data-rail-extra>
+          <a class="sw__link sw__all" href="/work/">
+            <Img name={MORE.image} alt="" focus={MORE.focus} ratio="4 / 5" sizes="(min-width: 1024px) 24vw, (min-width: 768px) 30vw, 56vw" aperture zoom />
+            <span class="sw__all-shade" aria-hidden="true" />
+            <div class="sw__cap sw__all-cap">
+              <span class="sw__all-text">
+                View more<span class="visually-hidden"> projects</span>
+              </span>
+              <span class="arrow-link sw__go" aria-hidden="true">
+                All projects <span class="arrow" />
+              </span>
+            </div>
           </a>
-        </div>
-      </div>
+        </li>
+      </ol>
     </div>
   </section>
 
@@ -320,7 +243,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 <script>
   import '../scripts/intro';
-  import '../scripts/showcase';
   import '../scripts/craft';
 </script>
 
@@ -654,7 +576,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     white-space: nowrap; /* "London-based" is one word: never broken at its hyphen */
   }
 
-  /* ================================================================ showcase */
+  /* ================================================================ selected work */
   .showcase {
     position: relative;
     background: var(--ink);
@@ -665,233 +587,17 @@ const pad = (n: number) => String(n).padStart(2, '0');
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--on-dark-line);
   }
-  .showcase__index {
-    margin: 0;
-  }
-  .showcase__items {
-    display: grid;
-    gap: var(--space-xl);
-    margin-top: var(--space-l);
-  }
-  .sc-item {
-    width: min(100% - 2 * var(--gutter), var(--max));
-    margin-inline: auto;
-    display: grid;
-    gap: var(--space-m);
-  }
-  .sc-figure {
-    position: relative;
-    margin: 0;
-  }
-  .sc-figure__link {
-    display: block;
-  }
-  .sc-figure :global(.media) {
-    aspect-ratio: 4 / 5;
-  }
-  .sc-text {
-    display: grid;
-    justify-items: start;
-    gap: 0.9rem;
-  }
-  .sc-count {
-    font-size: var(--step--1);
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    color: var(--on-dark);
-  }
-  .sc-count span {
-    color: var(--on-dark-muted);
-  }
-  .sc-title {
-    font-size: var(--display-l);
-    line-height: 0.96;
-    letter-spacing: -0.03em;
-    color: var(--on-dark);
-  }
-  .sc-mask,
-  .sc-line {
-    display: block;
-  }
-  .sc-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.5rem;
-    font-size: var(--step-1);
-    color: var(--on-dark);
-  }
-  .sc-meta span + span {
-    color: var(--on-dark-muted);
-  }
-
-  @media (min-width: 600px) and (max-width: 1023px) {
-    .sc-figure :global(.media) {
-      aspect-ratio: 16 / 11;
-    }
-  }
-
-  /* ---- stage mode (set by showcase.ts on large screens without reduced motion) */
-  .showcase:global(.is-stage) {
-    height: 250vh;
-    padding: 0;
-  }
-  :global(.is-stage) .showcase__pin {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    overflow: hidden;
-  }
-  :global(.is-stage) .showcase__head {
-    position: absolute;
-    z-index: 12;
-    left: var(--gutter);
-    right: var(--gutter);
-    top: calc(var(--header-h) + 2.2vh);
-    width: auto;
-  }
-  :global(.is-stage) .showcase__items {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    display: block;
-  }
-  :global(.is-stage) .sc-item {
-    display: contents;
-  }
-  :global(.is-stage) .sc-figure {
-    position: absolute;
-    z-index: calc(1 + var(--k));
-    left: 39vw;
-    right: var(--gutter);
-    top: calc(var(--header-h) + 2.2vh + 4.25rem);
-    bottom: 6vh;
-    --out: 0;
-  }
-  :global(.is-stage) .sc-item:not(:first-child) .sc-figure {
-    clip-path: inset(0 50% 0 50%);
-  }
-  :global(.is-stage) .sc-figure::after {
-    /* the outgoing photograph darkens slightly as the next opens over it */
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--ink);
-    opacity: calc(var(--out) * 0.5);
-    pointer-events: none;
-  }
-  :global(.is-stage) .sc-figure :global(.media) {
-    position: absolute;
-    inset: 0;
-    aspect-ratio: auto;
-    clip-path: none !important;
-  }
-  :global(.is-stage) .sc-figure :global(img) {
-    transition: none !important;
-    will-change: transform;
-  }
-  :global(.is-stage) .sc-text {
-    position: absolute;
-    z-index: 14;
-    left: var(--gutter);
-    bottom: 6vh;
-    width: calc(39vw - var(--gutter) - 2.5rem); /* the column left of the photograph: titles wrap, never overlap it */
-    gap: 0.75rem;
-    visibility: hidden;
-    transition: visibility 0s linear 420ms;
-  }
-  :global(.is-stage) .sc-item:global(.is-active) .sc-text {
-    visibility: visible;
-    transition-delay: 0s;
-  }
-  :global(.is-stage) .sc-title {
-    font-size: min(var(--display-l), 12.5vh, 6.4vw);
-    text-shadow: 0 2px 40px rgba(9, 9, 9, 0.35);
-  }
-  :global(.is-stage) .sc-mask {
-    overflow: hidden;
-    padding-bottom: 0.12em;
-    margin-bottom: -0.12em;
-  }
-  :global(.is-stage) .sc-line {
-    transform: translate3d(0, 105%, 0);
-    transition: transform 520ms var(--ease);
-  }
-  :global(.is-stage) .sc-item:global(.is-active) .sc-line {
-    transform: none;
-    transition: transform 900ms var(--ease) 60ms;
-  }
-  :global(.is-stage) .sc-count,
-  :global(.is-stage) .sc-meta,
-  :global(.is-stage) .sc-link {
-    opacity: 0;
-    transition: opacity 300ms var(--ease);
-  }
-  :global(.is-stage) .sc-item:global(.is-active) :is(.sc-count, .sc-meta, .sc-link) {
-    opacity: 1;
-    transition: opacity 600ms var(--ease) 220ms;
-  }
-  .showcase__index {
-    position: absolute;
-    z-index: 12;
-    left: var(--gutter);
-    top: calc(var(--header-h) + 2.2vh + 4.25rem);
-    display: grid;
-    gap: 0.15rem;
-  }
-  .showcase__index[hidden] {
-    display: none;
-  }
-  .showcase__index button {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    min-height: 40px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--on-dark-muted);
-    font-size: 1rem;
-    text-align: left;
-    transition: color var(--dur-fast) var(--ease);
-  }
-  .showcase__index button .num {
-    position: relative;
-    width: 3.25rem;
-    font-size: var(--step--1);
-    font-weight: 600;
-    letter-spacing: 0.12em;
-  }
-  .showcase__index button .num::after {
-    /* the active project's marker: a short rule that draws out */
-    content: '';
-    position: absolute;
-    left: 1.75rem;
-    top: 50%;
-    width: 1.1rem;
-    height: 1px;
-    background: currentColor;
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 420ms var(--ease);
-  }
-  .showcase__index button:hover,
-  .showcase__index button[aria-current='true'] {
-    color: var(--on-dark);
-  }
-  .showcase__index button[aria-current='true'] .num::after {
-    transform: scaleX(1);
-  }
-
-  /* ---- phones and tablets: one touch slider for all six projects */
   .sw-wrap {
-    display: none;
+    margin-top: var(--space-m);
   }
+  /* One slider at every width (global.css, data-rail="all"; rail.ts adds the controls). The
+     list reset (ol[role='list'] { padding: 0 }) outranks the global rail rule, so the rail's
+     side margins are restated here. */
   .sw {
     --rail-w: 84%;
     --rail-gap: 10px;
+    padding-inline: var(--gutter);
   }
   .sw__slide {
     position: relative;
@@ -901,6 +607,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
     display: block;
     color: var(--on-dark);
     text-decoration: none;
+  }
+  .sw__link:focus-visible {
+    outline-offset: -6px;
   }
   .sw__shade {
     position: absolute;
@@ -945,6 +654,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .sw__go {
     margin-top: 0.6rem;
   }
+  .sw__link:hover .sw__go :global(.arrow) {
+    width: 3.1em;
+  }
   /* The closing card: another project's photograph under a deeper shade, and an invitation
      to see more of the work (no count). */
   .sw__all-shade {
@@ -963,9 +675,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .sw__all-cap {
     gap: 0.9rem;
   }
-  .sw__all:hover .sw__go .arrow {
-    width: 3.1em;
-  }
   @media (prefers-reduced-motion: no-preference) {
     /* Captions of slides on their way out settle back a little; the current one is crisp. */
     .sw__cap,
@@ -974,111 +683,63 @@ const pad = (n: number) => String(n).padStart(2, '0');
       translate: 0 calc(min(var(--ad, 0), 1) * 14px);
     }
   }
-
-  @media (max-width: 1023px) {
-    .showcase__items,
-    .trio {
-      display: none;
-    }
-    .sw-wrap {
-      display: block;
-      margin-top: var(--space-m);
-    }
-    /* The list reset (ol[role='list'] { padding: 0 }) outranks the global rail rule, so the
-       rail's side margins are restated here. */
-    .sw {
-      padding-inline: var(--gutter);
-    }
-    .showcase__head {
-      border-bottom: 0;
-      padding-bottom: 0;
-    }
-  }
   @media (min-width: 768px) and (max-width: 1023px) {
     .sw {
       --rail-w: calc((100% - 10px) / 2.15);
     }
   }
 
-  /* ================================================================ the other three */
-  /* Rhythm: a breath after the dark showcase, then the three plates a little closer together,
-     and the section hands over to Construction and Joinery a quarter sooner (was 2xl). */
-  .trio {
-    padding-block: calc(var(--space-xl) * 0.8) var(--space-xl);
+  /* Desktop: the row starts on the page's left margin and runs off the right edge of the
+     screen, about two and a half projects in view. A slide is as wide as that allows, but never
+     so tall that the heading, the photographs and the controls do not fit one screen. */
+  @media (min-width: 1024px) {
+    /* the next section (Construction and Joinery) is dark too: no empty band between them */
+    .showcase {
+      padding-bottom: calc(var(--space-xl) * 0.35);
+    }
+    .showcase__head {
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--on-dark-line);
+    }
+    .sw {
+      --pad: max(var(--gutter), (100% - var(--max)) / 2);
+      --rail-gap: clamp(12px, 1.1vw, 20px);
+      --rail-w: min(calc((100% - 2 * var(--rail-gap)) / 2.6), max(18rem, (100svh - 17rem) * 0.8));
+      margin-inline: 0;
+      padding-inline: var(--pad);
+      scroll-padding-inline: var(--pad);
+    }
+    .sw__num {
+      top: 1.35rem;
+      left: 1.5rem;
+    }
+    .sw__cap {
+      left: 1.5rem;
+      right: 1.5rem;
+      bottom: 1.5rem;
+    }
+    .sw__name {
+      font-size: clamp(2.25rem, 1rem + 2.1vw, 3.25rem);
+    }
+    .sw__meta {
+      font-size: 1rem;
+    }
+    .sw__all-text {
+      font-size: clamp(3.5rem, 1.5rem + 3.6vw, 5.5rem);
+    }
   }
-  .trio__grid {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--col-gap);
-    row-gap: calc(var(--space-xl) * 0.8);
-    align-items: start;
-  }
-  .tr-item__link {
-    display: block;
-    color: inherit;
-    text-decoration: none;
-  }
-  .tr-item__cap {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: baseline;
-    column-gap: 1.25rem;
-    padding-top: 1.1rem;
-  }
-  .tr-item__num {
-    grid-row: span 2;
-    font-size: var(--step--1);
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    color: var(--muted);
-  }
-  .tr-item__name {
-    font-size: var(--step-3);
-    line-height: 1.05;
-    color: var(--ink);
-  }
-  .tr-item__label {
-    grid-column: 2;
-    color: var(--muted);
-  }
-  .tr-item__arrow {
-    grid-column: 3;
-    grid-row: 1;
-    align-self: center;
-  }
-  .tr-item--1 {
-    grid-column: 1 / -1;
-  }
-  .tr-item--1 .tr-item__name {
-    font-size: var(--step-4);
-  }
-  .tr-item--2 {
-    grid-column: 1 / span 5;
-  }
-  .tr-item--3 {
-    grid-column: 8 / span 5;
-    margin-top: clamp(3rem, 10vw, 10rem);
-  }
-  .trio__all {
-    grid-column: 1 / span 6;
-    display: grid;
-    justify-items: start;
-    gap: 1rem;
-    padding-top: var(--space-m);
-    border-top: 1px solid var(--ink);
-  }
-  .trio__all-link {
-    display: flex;
-    align-items: baseline;
-    gap: 1.5rem;
-    font-size: var(--step-4);
-    line-height: 1;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-    text-decoration: none;
-  }
-  .trio__all-link:hover .arrow {
-    width: 3.1em;
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    /* Every project fully in view keeps a crisp caption; the one cut by the screen's edge is
+       set back until it comes in, so a clipped title reads as "next", not as a fault. The
+       photographs drift across the screen with the row (rail.ts, --vis and --dv). */
+    .sw__cap,
+    .sw__num {
+      opacity: clamp(0.2, (var(--vis, 1) - 0.6) * 3, 1);
+      translate: 0 calc((1 - clamp(0, (var(--vis, 1) - 0.6) * 3, 1)) * 14px);
+    }
+    .sw:global(.is-rail) .sw__slide :global(img) {
+      translate: calc(var(--dv, 0) * -5%) 0;
+    }
   }
 
   /* ================================================================ craftsmanship */
@@ -1230,15 +891,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
     .intro-s__more {
       grid-column: 1 / -1;
       justify-self: start;
-    }
-    .tr-item--2 {
-      grid-column: 1 / span 6;
-    }
-    .tr-item--3 {
-      grid-column: 7 / span 6;
-    }
-    .trio__all {
-      grid-column: 1 / -1;
     }
     /* Without JavaScript: two full-width compositions, each panel followed by its own text. */
     .craft:not(:global(.is-split)) .craft__body {
@@ -1432,25 +1084,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
     }
     .intro-s__fact {
       font-size: var(--step-1);
-    }
-    .tr-item--2,
-    .tr-item--3 {
-      grid-column: 1 / -1;
-      margin-top: 0;
-    }
-    .tr-item--2 {
-      width: 86%;
-    }
-    .tr-item--3 {
-      width: 86%;
-      justify-self: end;
-    }
-    .tr-item--1 :global(.media) {
-      aspect-ratio: 4 / 5 !important;
-    }
-    .tr-item__name,
-    .tr-item--1 .tr-item__name {
-      font-size: var(--step-3);
     }
   }
 </style>

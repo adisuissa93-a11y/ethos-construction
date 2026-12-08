@@ -2,8 +2,9 @@
 
 What was checked, how, and what came out, for the second design pass ("architecture revealed"), the
 refinement pass that followed it (pacing, image reveals, phones; section 10) and the phone pass after that
-(sliders, the split screen and "Talk to us"; section 11), and the fifth pass (a shorter homepage
-introduction and no project count; section 12). Every number here comes from
+(sliders, the split screen and "Talk to us"; section 11), the fifth pass (a shorter homepage
+introduction and no project count; section 12) and the sixth pass (Selected Work as one slider at every
+width; section 13). Every number here comes from
 a run against the final production build (`npm run build`, served by `npm run preview`) in a Linux
 container with headless Chromium. Results that were not measured, or could not be, are listed at the end
 rather than estimated.
@@ -11,7 +12,8 @@ rather than estimated.
 Review screenshots of the final build are in [docs/screenshots/](screenshots/); the first pass is kept in
 [docs/screenshots/v1/](screenshots/v1/) for comparison, and the refinement pass's before/after images are in
 [docs/screenshots/refine/](screenshots/refine/), and the phone pass's in
-[docs/screenshots/phones/](screenshots/phones/) (the fifth pass's images are there too).
+[docs/screenshots/phones/](screenshots/phones/) (the fifth pass's images are there too). The sixth pass's
+before/after is [docs/screenshots/compare-selected-work-slider.jpg](screenshots/compare-selected-work-slider.jpg).
 
 ## Summary
 
@@ -24,10 +26,11 @@ Review screenshots of the final build are in [docs/screenshots/](screenshots/); 
 | Accessibility scan | axe-core 4.14 in the audit, at 375, 390 and 1440 | **0 violations** (WCAG 2.0/2.1/2.2 A and AA rules plus best-practice) |
 | Internal links and anchors | audit | 98 unique internal links, **0 broken**; every `#anchor` target exists |
 | Opening sequence | `npm run qa:intro` | **42/42 passed** (now including phones at 375 and 390) |
-| Image loading and reveals | `npm run qa:reveals` (new) | **17/17 passed** on a throttled 5 Mbit/s connection |
-| Interactions | `npm run qa:interactions` | **154/154 passed** (9 new in the fifth pass: introduction, closing card, no project count on 18 pages, opaque header) |
-| Text over photographs | `npm run qa:text-over-image` | 167 regions measured (the slider's closing card added: 16.4:1), **0 below** WCAG contrast at the 90th percentile |
+| Image loading and reveals | `npm run qa:reveals` | **20/20 passed** on a throttled 5 Mbit/s connection (the desktop slider's checks replaced the showcase's, section 13) |
+| Interactions | `npm run qa:interactions` | **164/164 passed** (sixth pass: 18 desktop slider checks replaced the 6 showcase checks and 2 phone checks that no longer applied) |
+| Text over photographs | `npm run qa:text-over-image` | 174 regions measured (the slider's captions at 1440 added: 6.25:1 or more), **0 below** WCAG contrast at the 90th percentile |
 | Phone page length | page height at 390 × 844 | homepage **12.8 → 7.6 → 6.8 screens** (sections 11, 12), Harford Manor 12.4 → 9.1, Construction 10.1 → 8.5 |
+| Desktop page length | page height at 1440 × 900 | homepage **10.6 → 6.9 screens**; Selected Work 4.75 screens → about 1 (section 13) |
 | Lab performance | Lighthouse 12, mobile and desktop | Performance 98–100 mobile and 99–100 desktop on all 8 pages tested; CLS 0 everywhere; Accessibility and Best Practices 100 |
 | External links | - | **not verified** (blocked by the build environment's network policy) |
 
@@ -108,7 +111,7 @@ The sequence animates only `transform`, `clip-path` and `opacity`. An earlier ve
 animating its size and position, which Lighthouse measured as a 0.19 layout shift; it was rebuilt from
 hairlines that scale, and the homepage CLS is now 0.
 
-## 5. Interaction tests (154/154)
+## 5. Interaction tests (164/164)
 
 `scripts/qa/interactions.cjs` drives the site with Playwright:
 
@@ -116,7 +119,7 @@ hairlines that scale, and the homepage CLS is now 0.
 |---|---|
 | Mobile menu (11) | toggle replaces the nav under 960 px; opens with `aria-expanded`; focus moves in; current page marked; page scroll locked; Tab stays inside; Escape closes; focus returns; scroll unlocked; links navigate |
 | Header (4) | stays at the top; transparent over an opening photograph and solid once past it; height constant (84 → 84 px); homepage CLS 0.0000 across load and scroll |
-| Showcase (6) | sticky stage on large screens without taking over the scroll; the visible photograph, title and index number belong to the same project at nine scroll positions; rapid scrolling settles into a matched state; the index buttons bring a project forward; off-stage projects are inert; one link per project |
+| Selected Work slider on desktop (18) | see section 13 |
 | Craftsmanship (4) | balanced at rest; hover expands a panel to about 60/40; the text below does not reflow; keyboard focus expands the focused panel |
 | Phone sliders, split screen, "Talk to us" (49) | see section 11 |
 | Fifth pass (9) | see section 12 |
@@ -179,6 +182,10 @@ the text measured.
 The fifth pass measured 167: the slider's new closing card ("View more" over a photograph under a deep
 shade) reads 16.4:1 at the 90th percentile and 14.8:1 at the 99th. The other figures are unchanged.
 
+The sixth pass measured 174: the slider is now on desktop too, so its seven captions are measured at 1440 as
+well. The lowest is Kingstown Street's at 6.25:1 (90th percentile) and 5.59:1 (99th); the closing card reads
+16.6:1. The phone figures are unchanged.
+
 ## 7. Performance (lab)
 
 Lighthouse 12.x, run one page at a time against the local preview server. Mobile uses Lighthouse's default
@@ -187,7 +194,7 @@ an empty session, so **the homepage figures include the opening sequence** (a fi
 
 | Page | Mobile perf. | FCP | LCP | TBT | CLS | Transfer | Desktop perf. | Desktop LCP |
 |---|---|---|---|---|---|---|---|---|
-| `/` | 99 | 1.2 s | 2.0 s | 0 ms | 0 | 542 KiB | 99 | 0.6 s |
+| `/` | 99 | 1.1 s | 2.0 s | 0 ms | 0 | 541 KiB | 99 | 0.7 s |
 | `/work/` | 100 | 1.0 s | 1.8 s | 0 ms | 0 | 345 KiB | 100 | 0.4 s |
 | `/about-us/` | 100 | 1.0 s | 1.8 s | 0 ms | 0 | 197 KiB | 100 | 0.5 s |
 | `/construction/` | 99 | 1.0 s | 2.0 s | 0 ms | 0 | 313 KiB | 100 | 0.6 s |
@@ -196,7 +203,8 @@ an empty session, so **the homepage figures include the opening sequence** (a fi
 | `/portfolio/harford-manor/` | 99 | 1.2 s | 2.1 s | 0 ms | 0 | 686 KiB | 100 | 0.6 s |
 | `/portfolio/victor-wharf/` | 98 | 1.2 s | 2.3 s | 0 ms | 0 | 683 KiB | 100 | 0.7 s |
 
-Re-run after the phone pass (the figures above). Scores and timings are unchanged from the refinement pass
+The homepage row was re-run after the sixth pass (desktop transfer 647 KiB; section 13); the other rows are
+from the phone pass. Re-run after the phone pass (the figures above). Scores and timings are unchanged from the refinement pass
 (within a tenth of a second). **Transfer rose on the pages with sliders**: the homepage 433 → 529 KiB and the
 two project pages about 390 → 685 KiB (Construction 309 → 313). Lighthouse's mobile run uses a 412 px
 screen, where the sliders are on. Their photographs are still `loading="lazy"`, and the slider's own
@@ -222,8 +230,9 @@ How to read these numbers honestly:
 - **Run-to-run variance is real**: a run made while other work is using the CPU can score several points
   lower; the figures above were taken one page at a time with nothing else running.
 - **INP cannot be measured in the lab.** Total Blocking Time is the lab proxy. The site's own JavaScript is
-  small and framework-free: a shared module of 10.9 KB (6.9 KB before the phone pass added the sliders),
-  the homepage's 9.6 KB (opening sequence, showcase, craftsmanship and its split screen), a 1.3 KB line
+  small and framework-free: a shared module of 13.0 KB (6.9 KB before the phone pass added the sliders, 11.0 KB
+  before the sixth pass added mouse dragging), the homepage's 7.4 KB (opening sequence, craftsmanship and its
+  split screen; 9.6 KB while it also ran the showcase), a 1.3 KB line
   splitter, and 5–12 KB inlined per page, which now includes the "Talk to us" panel's 3.1 KB (all
   uncompressed); nothing is loaded from third parties.
 - The LCP element on the homepage, inner-page and project openings is the full-width photograph, served as
@@ -325,10 +334,10 @@ screen, when it was revealed and when its photograph finished loading:
 `scripts/qa/reveals.cjs` (`npm run qa:reveals`) makes these checks repeatable (17 assertions): frames open
 onto loaded photographs on `/`, a project page and `/work/` at 5 Mbit/s; nothing covered after scrolling to
 the end, after an End-key jump, after scrolling back up, or after an instant jump to the bottom of a project
-page; the next project's photograph is prefetched while most of the gallery is not; the showcase photographs
-are loaded before the stage arrives; and the showcase's photograph, title, place, value and link stay
-together through rapid scrolling in both directions, quick index clicks (03, 01, 02), and Back from a case
-study (which also must not replay the opening sequence). With reduced motion no frame is ever clipped.
+page; the next project's photograph is prefetched while most of the gallery is not; and (until the sixth
+pass) the showcase kept photograph, title, place, value and link together through rapid scrolling, index
+clicks and Back from a case study. The sixth pass replaced those with the desktop slider's checks (section
+13). With reduced motion no frame is ever clipped.
 
 ### Phones (375, 390, 768)
 
@@ -481,7 +490,76 @@ LCP element is the headline text, and the hero is unchanged).
 The parallax checks moved to the About page's wide photograph (the homepage's parallax detail became part
 of the statement), and the contrast suite measures the closing card's caption.
 
-## 13. Not done, or not possible here
+## 13. Sixth pass: one slider for Selected Work at every width
+
+Requested change: on desktop the first three projects were shown one way (a pinned stage, "01 / 03") and the
+other three another (separate plates below), while the phone showed all six in one slider, which made more
+sense. The desktop should show them all as a slider, like the phone, presented well for a large screen.
+
+### What changed
+
+- **One slider at every width** (`data-rail="all"`). On desktop it starts on the page margin and runs off the
+  right edge, about two and a half projects in view (495 × 619 px each at 1440 × 900, 631 × 788 at
+  1920 × 1080; on a 1280 × 720 laptop, limited by height, 358 × 448 with three and a bit in view), so the
+  heading, photographs and controls fit one screen under the header. The same six projects, order,
+  captions and closing "View more" card as the phone.
+- **Desktop ways to move it:** dragging with the mouse (grab cursor; snapping waits while the row is held; a
+  flick carries on to the next project; it settles on a project when let go; a drag never opens the link it
+  started on), the previous/next buttons, a trackpad's sideways scroll, and Tab, which brings each project
+  fully into view. Hover eases the photograph closer and extends the arrow.
+- **Motion:** photographs drift across the screen with the row; captions of projects fully in view are
+  crisp, and the one cut by the screen's edge is set back (opacity about 0.35) until it comes in.
+- **Removed:** the pinned stage, its index and script (`showcase.ts`), the three plates and their "All
+  projects" link (the heading's "All projects" link and the closing card remain), and the preload group
+  that fetched the stage's three photographs together.
+- **Phones and tablets are unchanged** (same slide sizes, same page height).
+
+### Measured (previous commit and this one, same build and method)
+
+| | Before | After |
+|---|---|---|
+| Selected Work, 1440 × 900 | 4,277 px (4.75 screens) | **936 px (1.04 screens)** |
+| Homepage height, 1440 × 900 | 9,506 px (10.6 screens) | **6,166 px (6.9 screens)** |
+| Homepage height, 1920 × 1080 | 10.1 screens | 6.4 screens |
+| Homepage height, 390 × 844 | 6.9 screens | 6.9 screens (unchanged) |
+| Lighthouse homepage, mobile | 99; LCP 2.0 s; 542 KiB | 99; LCP 2.0 s; 541 KiB |
+| Lighthouse homepage, desktop | 99; LCP 0.6 s; 626 KiB | 99; LCP 0.7 s; 647 KiB |
+| Homepage script | 9.6 KB | 7.4 KB (the shared module grew 11.0 → 13.0 KB for dragging) |
+
+### What the tests assert
+
+`qa:interactions`, at 1440 × 900 (18): a labelled carousel region with its controls; six projects and the
+closing card, one link each; no stage or plates remain; the row starts on the page margin and runs off the
+right edge, three slides in view; heading, photographs and controls fit one screen under the header; the
+three photographs in view are fetched as it comes near, not all seven; captions in view are crisp and the
+cut one set back; drifting photographs always cover their frames; the counter starts at 01 / 06 with
+Previous disabled; a grab cursor; a 300 px mouse drag moves the row by 300 px with snapping off; let go, it
+settles on 02 / 06 without opening the link under the pointer; a quick flick moves on one project; Next
+glides to the next; at the end the closing card sits on the right margin, 06 / 06, Next disabled, and every
+photograph on screen is fetched; Tab walks all seven links in order, each brought fully into view; a plain
+click opens the project. The keyboard sweep (60 Tab stops, none hidden) still passes.
+
+`qa:reveals`, at 1440 × 900 (8, replacing 5): the three photographs in view are loaded a screen before the
+slider arrives; arriving, every frame on screen opens onto its photograph; rapid mouse drags in both
+directions settle on a project with the counter in step and no link opened; quick presses of Next end on a
+resting project in step; Back from a case study finds the slider in step with no opening sequence; scrolled
+past, the projects still off to the right are not opened unseen; moved to the end afterwards, every frame on
+screen opens onto its photograph.
+
+### Found and fixed during testing
+
+- **A focused project could stay half off screen.** Chrome does not scroll a link into view when it is partly
+  visible, so Tab could land on the third project, cut by the edge with its caption set back. The slider now
+  brings a focused project fully into view by the shortest move.
+- **Frames opened unseen.** When the page was scrolled past the slider, the "nothing left covered" rule
+  opened the frames of projects still off to the right, before their photographs had loaded (2 of 7 at
+  5 Mbit/s). Projects outside a slider's visible width are now left closed until they are brought into view.
+- **Focus after "Skip intro" (found while re-running the opening-sequence suite, unrelated to the slider).**
+  Skipping with the button left keyboard focus on that button as the overlay disappeared; Chrome moves it off
+  a hidden element only at the next frame, so one check failed about one run in three. Focus is now handed
+  to the page's main content (where the skip link leads) without moving the view; 4 runs of 4 passed after.
+
+## 14. Not done, or not possible here
 
 - **View transitions between pages** (Work plate → project opening) use the browser's cross-document View
   Transitions API. The tests check that the names are set correctly on both pages; the animation itself was
@@ -490,8 +568,11 @@ of the statement), and the contrast suite measures the closing card's caption.
   hosts. Check them once before launch ([source-issues.md](source-issues.md), 6.6).
 - **Real devices:** tested in Chromium only, with device emulation for touch and viewport sizes. Not tested
   in Safari (iOS or macOS) or Firefox. The opening sequence uses the Web Animations API and `clip-path`; the
-  showcase uses `position: sticky` and `inert`. All are widely supported, and the page works without them,
+  sliders use scroll snapping and pointer events. All are widely supported, and the page works without them,
   but a pass on an iPhone in Safari is the most important manual check outstanding.
+- **Dragging and trackpads on real desktops:** the desktop slider's mouse dragging was tested with
+  Playwright's mouse in Chromium; a trackpad's sideways scroll and the feel of the snap on a real Mac or
+  Windows laptop, and in Safari and Firefox, were not tried.
 - **Swiping on real phones:** the sliders use the browser's own scrolling and snapping
   (`scroll-snap-type`, `scroll-snap-stop`), and the split screen a simple swipe on pointer events. Both were
   tested with emulated touch in Chromium, not with a finger on an iPhone or an Android phone, where momentum

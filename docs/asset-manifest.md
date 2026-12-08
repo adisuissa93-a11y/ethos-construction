@@ -25,7 +25,7 @@ Totals: 90 source files; 69 shipped; 21 kept as variants/unused.
 
 | File | Status | Alt text | Used on (built site) | Source URL |
 |---|---|---|---|---|
-| `ETHOS-blk.png` | shipped | Ethos Construction | 21 pages (site-wide) | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/ETHOS-blk.png |
+| `ETHOS-blk.png` | shipped | Ethos Construction | - | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/ETHOS-blk.png |
 | `ETHOS-wht.png` | shipped | Ethos Construction | 21 pages (site-wide) | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/ETHOS-wht.png |
 | `Ethos-2.png` | not shipped: black tree emblem (2498x2399) used only as the source footer's scroll-to-top button; the new footer is near-black and needs no scroll-to-top (the header is sticky). The emblem appears via the logo files and favicon. | - | - | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-2.png |
 | `Pin-button-Ethos2.png` | not shipped: Google Maps marker for the contact map (map embed not carried into preview) | - | - | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Pin-button-Ethos2.png |
@@ -44,7 +44,7 @@ Totals: 90 source files; 69 shipped; 21 kept as variants/unused.
 |---|---|---|---|---|
 | `Background-01.jpg` | not shipped: darkened Harford Manor rear elevation used behind homepage testimonials and Harford CTA | - | - | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Background-01.jpg |
 | `Ethos-Construction-Harford-01.jpg` | shipped | Harford Manor from above: the house, terraces and lawns of the estate | /portfolio/harford-manor/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Harford-01.jpg |
-| `Ethos-Construction-Harford-02.jpg` | shipped | Harford Manor at dusk: the cedar-clad garden elevation lit from within | /, /construction/, /portfolio/harford-manor/, /portfolio/lant-street/, /portfolio/station-house/, /portfolio/victor-wharf/ … (7 pages) | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Harford-02.jpg |
+| `Ethos-Construction-Harford-02.jpg` | shipped | Harford Manor at dusk: the cedar-clad garden elevation lit from within | /, /construction/, /contact/, /cookie-policy/, /disclaimer-policy/, /portfolio/harford-manor/ … (9 pages) | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Harford-02.jpg |
 | `Ethos-Construction-Harford-04.jpg` | shipped | Wine room with an arched lattice of dark timber and brass joinery | /, /joinery/, /portfolio/harford-manor/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Harford-04.jpg |
 | `Ethos-Construction-Harford-06.jpg` | shipped | Harford Manor: living room with a curved sofa and full-height glazing onto the estate | /portfolio/harford-manor/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Harford-06.jpg |
 | `Ethos-Construction-Harford-07.jpg` | shipped | Harford Manor: timber-lined sauna with concealed lighting | /portfolio/harford-manor/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Harford-07.jpg |
@@ -56,7 +56,7 @@ Totals: 90 source files; 69 shipped; 21 kept as variants/unused.
 | `Ethos-Construction-Harford-16.jpg` | shipped | Harford Manor: dining room with a long table beneath a ring pendant | /portfolio/harford-manor/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Harford-16.jpg |
 | `Ethos-Construction-Harford-17.jpg` | shipped | Harford Manor: bathroom with a marble bath and views over the grounds | /portfolio/harford-manor/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Harford-17.jpg |
 | `Ethos-Construction-Harford-18.jpg` | shipped | Harford Manor: home cinema with upholstered seating | /portfolio/harford-manor/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Harford-18.jpg |
-| `HM-5-scaled.jpg` | shipped | Harford Manor at dusk: the cantilevered roof, chimney and glazed living spaces above the terrace | /, /contact/, /cookie-policy/, /disclaimer-policy/, /privacy-policy/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/HM-5-scaled.jpg |
+| `HM-5-scaled.jpg` | shipped | Harford Manor at dusk: the cantilevered roof, chimney and glazed living spaces above the terrace | / | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/HM-5-scaled.jpg |
 
 ## joinery
 
@@ -73,10 +73,10 @@ Totals: 90 source files; 69 shipped; 21 kept as variants/unused.
 | `Ethos-Construction-Kingstown-02.jpg` | shipped | Kingstown Street: open cantilevered staircase above a study area | /portfolio/kingstown-street/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Kingstown-02.jpg |
 | `Ethos-Construction-Kingstown-03.jpg` | shipped | Kingstown Street: white kitchen with timber wall units and a dining table | /portfolio/kingstown-street/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Kingstown-03.jpg |
 | `Ethos-Construction-Kingstown-04.jpg` | shipped | Kingstown Street: kitchen and dining space beside a dark stone balustrade | /portfolio/kingstown-street/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Kingstown-04.jpg |
-| `Ethos-Construction-Kingstown-05.jpg` | shipped | Kingstown Street: living space with a timber staircase rising beyond | /, /construction/, /portfolio/harford-manor/, /portfolio/kingstown-street/, /portfolio/station-house/, /portfolio/victor-wharf/ … (7 pages) | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Kingstown-05.jpg |
+| `Ethos-Construction-Kingstown-05.jpg` | shipped | Kingstown Street: living space with a timber staircase rising beyond | /construction/, /portfolio/harford-manor/, /portfolio/kingstown-street/, /work/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Kingstown-05.jpg |
 | `Ethos-Construction-Kingstown-06.jpg` | shipped | Kingstown Street: kitchen island faced in timber beneath a black steel shelf | /portfolio/kingstown-street/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Kingstown-06.jpg |
 | `Ethos-Construction-Kingstown-09.jpg` | shipped | Kingstown Street: bathroom beneath a rooflight | /portfolio/kingstown-street/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Kingstown-09.jpg |
-| `Ethos-Construction-Kingstown-10.jpg` | shipped | Kingstown Street: the painted brick mews facade with rooflights above | /portfolio/kingstown-street/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Kingstown-10.jpg |
+| `Ethos-Construction-Kingstown-10.jpg` | shipped | Kingstown Street: the painted brick mews facade with rooflights above | /, /portfolio/kingstown-street/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Kingstown-10.jpg |
 | `Ethos-projects-footer2.jpg` | not shipped: Kingstown Street mews view with a baked-in white wash (CTA background); no unwashed original found publicly | - | - | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-projects-footer2.jpg |
 
 ## lant-street
@@ -84,7 +84,7 @@ Totals: 90 source files; 69 shipped; 21 kept as variants/unused.
 | File | Status | Alt text | Used on (built site) | Source URL |
 |---|---|---|---|---|
 | `Ethos-projects-LS-01.jpg` | not shipped: same photograph as Lant-Street-2560px-Ethos-Construction.jpg, alternative crop (Work card on source) | - | - | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Ethos-projects-LS-01.jpg |
-| `Lant-Street-2560px-Ethos-Construction.jpg` | shipped | Lant Street: living room with fireplace and fitted shelving | /portfolio/lant-street/, /portfolio/long-lane/, /portfolio/old-police-station/, /portfolio/regency-street/, /work/ | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Lant-Street-2560px-Ethos-Construction.jpg |
+| `Lant-Street-2560px-Ethos-Construction.jpg` | shipped | Lant Street: living room with fireplace and fitted shelving | /portfolio/lant-street/, /portfolio/regency-street/, /work/ | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Lant-Street-2560px-Ethos-Construction.jpg |
 | `Lant-Street-cta-Ethos-Construction.jpg` | not shipped: darkened copy of the Lant Street image (CTA background) | - | - | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Lant-Street-cta-Ethos-Construction.jpg |
 
 ## long-lane
@@ -92,7 +92,7 @@ Totals: 90 source files; 69 shipped; 21 kept as variants/unused.
 | File | Status | Alt text | Used on (built site) | Source URL |
 |---|---|---|---|---|
 | `Long-Lane-2540px-Ethos-Construction.jpg` | not shipped: duplicate of Long-Lane-2560px-Ethos-Construction.jpg (Work card on source) | - | - | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Long-Lane-2540px-Ethos-Construction.jpg |
-| `Long-Lane-2560px-Ethos-Construction.jpg` | shipped | Long Lane: bathroom with timber vanity and full-height glazing | /portfolio/long-lane/, /portfolio/old-police-station/, /portfolio/preston-waye/, /portfolio/ruislip-library/, /work/ | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Long-Lane-2560px-Ethos-Construction.jpg |
+| `Long-Lane-2560px-Ethos-Construction.jpg` | shipped | Long Lane: bathroom with timber vanity and full-height glazing | /portfolio/long-lane/, /portfolio/old-police-station/, /work/ | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Long-Lane-2560px-Ethos-Construction.jpg |
 | `Long-Lane-cta-Ethos-Construction.jpg` | not shipped: darkened copy of the Long Lane image (CTA background) | - | - | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Long-Lane-cta-Ethos-Construction.jpg |
 
 ## newspaper-house
@@ -102,10 +102,10 @@ Totals: 90 source files; 69 shipped; 21 kept as variants/unused.
 | `Ethos-Construction-Newspaper-01.jpg` | shipped | Newspaper House: bedroom with fitted wardrobes | /portfolio/newspaper-house/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Newspaper-01.jpg |
 | `Ethos-Construction-Newspaper-02.jpg` | shipped | Newspaper House: bedroom with an upholstered headboard | /portfolio/newspaper-house/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Newspaper-02.jpg |
 | `Ethos-Construction-Newspaper-03.jpg` | shipped | Newspaper House: bathroom finished in grey tile | /portfolio/newspaper-house/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Newspaper-03.jpg |
-| `Ethos-Construction-Newspaper-04.jpg` | shipped | Newspaper House: staircase beside a textured end-grain timber wall | /portfolio/newspaper-house/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Newspaper-04.jpg |
+| `Ethos-Construction-Newspaper-04.jpg` | shipped | Newspaper House: staircase beside a textured end-grain timber wall | /, /portfolio/newspaper-house/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Newspaper-04.jpg |
 | `Ethos-Construction-Newspaper-05.jpg` | shipped | Newspaper House: open-plan kitchen, dining and living space | /portfolio/newspaper-house/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Newspaper-05.jpg |
-| `Ethos-Construction-Newspaper-07.jpg` | shipped | Newspaper House: brick facade with glass balconies, the Shard beyond | /portfolio/newspaper-house/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Newspaper-07.jpg |
-| `Ethos-Construction-Newspaper-09.jpg` | shipped | Newspaper House: the five-storey brick building on its street corner | /, /construction/, /portfolio/harford-manor/, /portfolio/kingstown-street/, /portfolio/newspaper-house/, /portfolio/victor-wharf/ … (7 pages) | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Newspaper-09.jpg |
+| `Ethos-Construction-Newspaper-07.jpg` | shipped | Newspaper House: brick facade with glass balconies, the Shard beyond | /, /portfolio/newspaper-house/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Newspaper-07.jpg |
+| `Ethos-Construction-Newspaper-09.jpg` | shipped | Newspaper House: the five-storey brick building on its street corner | /, /construction/, /portfolio/kingstown-street/, /portfolio/newspaper-house/, /work/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Newspaper-09.jpg |
 | `Ethos-Construction-NewspaperHse-cta.jpg` | not shipped: washed-out copy of Newspaper-09 (CTA background) | - | - | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-NewspaperHse-cta.jpg |
 
 ## old-police-station
@@ -113,7 +113,7 @@ Totals: 90 source files; 69 shipped; 21 kept as variants/unused.
 | File | Status | Alt text | Used on (built site) | Source URL |
 |---|---|---|---|---|
 | `Old-Police-Station-2540px-Ethos-Construction.jpg` | not shipped: duplicate of Old-Police-Station-2560px-Ethos-Construction.jpg (Work card on source) | - | - | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Old-Police-Station-2540px-Ethos-Construction.jpg |
-| `Old-Police-Station-2560px-Ethos-Construction.jpg` | shipped | Old Police Station: red-brick facade with arched windows | /portfolio/old-police-station/, /portfolio/preston-waye/, /portfolio/ruislip-library/, /portfolio/waterloo-road/, /work/ | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Old-Police-Station-2560px-Ethos-Construction.jpg |
+| `Old-Police-Station-2560px-Ethos-Construction.jpg` | shipped | Old Police Station: red-brick facade with arched windows | /, /portfolio/old-police-station/, /portfolio/preston-waye/, /work/ | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Old-Police-Station-2560px-Ethos-Construction.jpg |
 | `Old-Police-Station-cta-Ethos-Construction.jpg` | not shipped: darkened copy of the Old Police Station image (CTA background) | - | - | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Old-Police-Station-cta-Ethos-Construction.jpg |
 
 ## preston-waye
@@ -121,7 +121,7 @@ Totals: 90 source files; 69 shipped; 21 kept as variants/unused.
 | File | Status | Alt text | Used on (built site) | Source URL |
 |---|---|---|---|---|
 | `Preston-Way-2540px-Ethos-Construction.jpg` | not shipped: duplicate of Preston-Way-2560px-Ethos-Construction.jpg (Work card on source) | - | - | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Preston-Way-2540px-Ethos-Construction.jpg |
-| `Preston-Way-2560px-Ethos-Construction.jpg` | shipped | Preston Waye: bedroom interior | /portfolio/newspaper-house/, /portfolio/preston-waye/, /portfolio/ruislip-library/, /portfolio/waterloo-road/, /work/ | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Preston-Way-2560px-Ethos-Construction.jpg |
+| `Preston-Way-2560px-Ethos-Construction.jpg` | shipped | Preston Waye: bedroom interior | /portfolio/preston-waye/, /portfolio/ruislip-library/, /work/ | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Preston-Way-2560px-Ethos-Construction.jpg |
 | `Preston-Way-cta-Ethos-Construction.jpg` | not shipped: darkened copy of the Preston Waye image (CTA background) | - | - | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Preston-Way-cta-Ethos-Construction.jpg |
 
 ## regency-street
@@ -129,7 +129,7 @@ Totals: 90 source files; 69 shipped; 21 kept as variants/unused.
 | File | Status | Alt text | Used on (built site) | Source URL |
 |---|---|---|---|---|
 | `Ethos-projects-RS-01.jpg` | not shipped: same photograph as Regency-Street-2560px-Ethos-Construction.jpg, alternative crop (Work card on source) | - | - | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Ethos-projects-RS-01.jpg |
-| `Regency-Street-2560px-Ethos-Construction.jpg` | shipped | Regency Street: living room with river views towards Tower Bridge | /portfolio/long-lane/, /portfolio/old-police-station/, /portfolio/preston-waye/, /portfolio/regency-street/, /work/ | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Regency-Street-2560px-Ethos-Construction.jpg |
+| `Regency-Street-2560px-Ethos-Construction.jpg` | shipped | Regency Street: living room with river views towards Tower Bridge | /portfolio/long-lane/, /portfolio/regency-street/, /work/ | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Regency-Street-2560px-Ethos-Construction.jpg |
 | `Regency-Street-cta-Ethos-Construction.jpg` | not shipped: darkened copy of the Regency Street image (CTA background) | - | - | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Regency-Street-cta-Ethos-Construction.jpg |
 
 ## ruislip-library
@@ -137,14 +137,14 @@ Totals: 90 source files; 69 shipped; 21 kept as variants/unused.
 | File | Status | Alt text | Used on (built site) | Source URL |
 |---|---|---|---|---|
 | `Ethos-projects-SR-01.jpg` | not shipped: same photograph as South-Ruislip-Library-2560px-Ethos-Construction.jpg, alternative crop (Home/Work card on source) | - | - | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Ethos-projects-SR-01.jpg |
-| `South-Ruislip-Library-2560px-Ethos-Construction.jpg` | shipped | Ruislip Library: styled interior detail | /, /portfolio/kingstown-street/, /portfolio/newspaper-house/, /portfolio/ruislip-library/, /portfolio/waterloo-road/, /work/ | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/South-Ruislip-Library-2560px-Ethos-Construction.jpg |
+| `South-Ruislip-Library-2560px-Ethos-Construction.jpg` | shipped | Ruislip Library: styled interior detail | /, /portfolio/ruislip-library/, /portfolio/waterloo-road/, /work/ | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/South-Ruislip-Library-2560px-Ethos-Construction.jpg |
 | `South-Ruislip-Library-cta-Ethos-Construction.jpg` | not shipped: darkened copy of the Ruislip Library image (CTA background) | - | - | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/South-Ruislip-Library-cta-Ethos-Construction.jpg |
 
 ## station-house
 
 | File | Status | Alt text | Used on (built site) | Source URL |
 |---|---|---|---|---|
-| `Ethos-projects-FG-01.jpg` | shipped | Station House: rendered facade and glass balcony against a blue sky | /portfolio/lant-street/, /portfolio/long-lane/, /portfolio/regency-street/, /portfolio/station-house/, /work/ | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Ethos-projects-FG-01.jpg |
+| `Ethos-projects-FG-01.jpg` | shipped | Station House: rendered facade and glass balcony against a blue sky | /portfolio/lant-street/, /portfolio/station-house/, /work/ | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Ethos-projects-FG-01.jpg |
 | `Fortis-Green-cta-Ethos-Construction.jpg` | not shipped: darkened copy of Ethos-projects-FG-01.jpg (CTA background) | - | - | https://ethosconstruction.co.uk/wp-content/uploads/2022/09/Fortis-Green-cta-Ethos-Construction.jpg |
 
 ## victor-wharf
@@ -152,7 +152,7 @@ Totals: 90 source files; 69 shipped; 21 kept as variants/unused.
 | File | Status | Alt text | Used on (built site) | Source URL |
 |---|---|---|---|---|
 | `Ethos-Construction-Clink-02.jpg` | shipped | Victor Wharf: the glazed circular tower and its curved eaves, seen from the street (two views) | /portfolio/victor-wharf/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-02.jpg |
-| `Ethos-Construction-Clink-03.jpg` | shipped | Victor Wharf: the circular tower of meranti windows rising above the brick facade | /, /construction/, /portfolio/victor-wharf/, /work/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-03.jpg |
+| `Ethos-Construction-Clink-03.jpg` | shipped | Victor Wharf: the circular tower of meranti windows rising above the brick facade | /, /construction/, /portfolio/station-house/, /portfolio/victor-wharf/, /work/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-03.jpg |
 | `Ethos-Construction-Clink-04.jpg` | shipped | Victor Wharf: the curved bank of windows seen along a narrow lane | /portfolio/victor-wharf/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-04.jpg |
 | `Ethos-Construction-Clink-06.jpg` | shipped | Victor Wharf from Clink Street, with the ground floor restaurant and the tower beyond | /construction/, /portfolio/victor-wharf/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-06.jpg |
 | `Ethos-Construction-Clink-07.jpg` | shipped | Victor Wharf: limestone block-work wall and exposed steel column in a living space | /portfolio/victor-wharf/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-07.jpg |
@@ -160,7 +160,7 @@ Totals: 90 source files; 69 shipped; 21 kept as variants/unused.
 | `Ethos-Construction-Clink-09.jpg` | shipped | Victor Wharf: apartment living space with a kitchen beyond | /portfolio/victor-wharf/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-09.jpg |
 | `Ethos-Construction-Clink-10.jpg` | shipped | Victor Wharf: double-height living space beneath a curved gallery | /portfolio/victor-wharf/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-10.jpg |
 | `Ethos-Construction-Clink-11.jpg` | shipped | Victor Wharf: living room set within the curved wall of windows | /portfolio/victor-wharf/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-11.jpg |
-| `Ethos-Construction-Clink-12.jpg` | shipped | Victor Wharf: living room beside a full-height curved window wall | /construction/, /portfolio/lant-street/, /portfolio/regency-street/, /portfolio/station-house/, /work/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-12.jpg |
+| `Ethos-Construction-Clink-12.jpg` | shipped | Victor Wharf: living room beside a full-height curved window wall | /construction/, /work/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-12.jpg |
 | `Ethos-Construction-Clink-13.jpg` | shipped | Victor Wharf: living area beneath the curved gallery, hung with artwork | /portfolio/victor-wharf/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-13.jpg |
 | `Ethos-Construction-Clink-14.jpg` | shipped | The Victor Wharf tower seen behind the rose window of the Winchester Palace ruins | /portfolio/victor-wharf/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-14.jpg |
 | `Ethos-Construction-Clink-15.jpg` | not shipped: pixel-identical to Ethos-Construction-Clink-03.jpg (Construction page on source) | - | - | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Clink-15.jpg |
@@ -170,7 +170,7 @@ Totals: 90 source files; 69 shipped; 21 kept as variants/unused.
 
 | File | Status | Alt text | Used on (built site) | Source URL |
 |---|---|---|---|---|
-| `Ethos-Construction-Waterloo-Rd-01.jpg` | shipped | 250 Waterloo Road: the steel and glass facade from the street corner | /, /portfolio/harford-manor/, /portfolio/kingstown-street/, /portfolio/newspaper-house/, /portfolio/waterloo-road/, /work/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Waterloo-Rd-01.jpg |
+| `Ethos-Construction-Waterloo-Rd-01.jpg` | shipped | 250 Waterloo Road: the steel and glass facade from the street corner | /, /portfolio/newspaper-house/, /portfolio/waterloo-road/, /work/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Waterloo-Rd-01.jpg |
 | `Ethos-Construction-Waterloo-Rd-02.jpg` | shipped | Waterloo Road: open-plan apartment with living, dining and kitchen areas | /portfolio/waterloo-road/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Waterloo-Rd-02.jpg |
 | `Ethos-Construction-Waterloo-Rd-03.jpg` | shipped | Waterloo Road: living and dining space opening onto a terrace | /portfolio/waterloo-road/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Waterloo-Rd-03.jpg |
 | `Ethos-Construction-Waterloo-Rd-04.jpg` | shipped | Waterloo Road: apartment kitchen beneath a rooflight | /portfolio/waterloo-road/ | https://ethosconstruction.co.uk/wp-content/uploads/2020/09/Ethos-Construction-Waterloo-Rd-04.jpg |

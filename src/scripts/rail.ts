@@ -1,5 +1,5 @@
 /**
- * Rails: touch sliders for phones and tablets.
+ * Rails: sliders (touch sliders on phones and tablets; the homepage's Selected Work at every width).
  *
  * A rail is a row of slides ([data-rail]) laid out by CSS alone: on the screens where it applies
  * it scrolls sideways with the browser's own momentum and snapping, and without JavaScript it is
@@ -7,7 +7,12 @@
  *
  * - a counter ("02 / 06"), a progress line, and previous/next buttons (44 px) under the rail;
  * - a little motion tied to the swipe itself: each photograph drifts inside its frame and the
- *   captions of slides moving off settle back (the --d / --ad custom properties, CSS does the rest);
+ *   captions of slides moving off settle back (custom properties set per slide, CSS does the rest:
+ *   --d / --ad, the distance from its resting place in slide widths; --dv, its position across the
+ *   screen from -1 at the left edge to 1 at the right; --vis, the share of it on screen);
+ * - on a rail marked data-rail-drag, dragging with a mouse (touch and trackpads scroll natively):
+ *   the row follows the pointer, a flick carries on to the next slide, and it settles on a slide
+ *   when let go. A drag never opens the link it started on;
  * - loading ahead: native lazy loading cannot see sideways in a scroller, so as a rail comes within
  *   a screen of the reader the next slide's photograph is fetched, and once they start swiping the
  *   next two, so a frame never slides in empty. Nothing is fetched for a rail far down the page.
@@ -37,6 +42,7 @@ function initRail(rail: HTMLElement) {
   // list role, and the region then holds the controls too).
   const region = rail.closest<HTMLElement>('[data-rail-region]') ?? rail;
   const motion = rail.hasAttribute('data-rail-motion');
+  const draggable = rail.hasAttribute('data-rail-drag');
 
   // Controls, built once and shown only while the rail is active.
   const bar = document.createElement('div');
@@ -114,10 +120,17 @@ function initRail(rail: HTMLElement) {
     }
     if (p > 0.995) i = slides.length - 1;
     if (motion && !reduced.matches) {
+      const cw = rail.clientWidth;
       slides.forEach((sl, k) => {
         const d = Math.max(-1.5, Math.min(1.5, (pos[k] - x) / (widths[k] || 1)));
+        const l = lefts[k] - x;
+        const s = sizes[k] || 1;
+        const vis = Math.max(0, Math.min(l + s, cw) - Math.max(l, 0)) / s;
+        const dv = Math.max(-1, Math.min(1, (l + s / 2 - cw / 2) / (cw / 2 + s / 2)));
         sl.style.setProperty('--d', d.toFixed(3));
         sl.style.setProperty('--ad', Math.abs(d).toFixed(3));
+        sl.style.setProperty('--dv', dv.toFixed(3));
+        sl.style.setProperty('--vis', vis.toFixed(3));
       });
     }
     if (i !== active) {
@@ -156,6 +169,106 @@ function initRail(rail: HTMLElement) {
   );
   rail.addEventListener('pointerdown', () => (announced = true), { passive: true });
 
+  // Keyboard: a link that takes focus in a slide only partly on screen (the browser leaves those
+  // where they are) brings its slide fully into view, by the shortest move between resting places.
+  rail.addEventListener('focusin', (e) => {
+    if (!on) return;
+    const k = slides.findIndex((sl) => sl.contains(e.target as Node));
+    if (k < 0) return;
+    requestAnimationFrame(() => {
+      measure();
+      const cw = rail.clientWidth;
+      const max = rail.scrollWidth - cw;
+      const x = rail.scrollLeft;
+      const fits = (at: number) => lefts[k] - at >= -1 && lefts[k] + sizes[k] - at <= cw + 1;
+      if (fits(x)) return;
+      const options = pos.map((at) => Math.min(at, max)).filter(fits);
+      if (!options.length) return;
+      const best = options.reduce((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a));
+      announced = true;
+      engaged = true;
+      rail.scrollTo({ left: best, behavior: reduced.matches ? 'auto' : 'smooth' });
+    });
+  });
+
+  // Dragging with a mouse. Snapping is switched off while the row is held (CSS, .is-dragging) and
+  // back on once it has settled on a slide, so it never jumps on release.
+  if (draggable) {
+    let held: { id: number; x: number; left: number; moved: boolean; lastX: number; lastT: number; vx: number } | null = null;
+    let suppress = 0; // a click that ends a drag is not a click on the link
+    let settle: AbortController | null = null;
+    const release = () => {
+      settle?.abort();
+      settle = null;
+      rail.classList.remove('is-dragging');
+    };
+    rail.addEventListener('pointerdown', (e) => {
+      if (!on || e.pointerType !== 'mouse' || e.button !== 0) return;
+      held = { id: e.pointerId, x: e.clientX, left: rail.scrollLeft, moved: false, lastX: e.clientX, lastT: e.timeStamp, vx: 0 };
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!held || e.pointerId !== held.id) return;
+      const dx = e.clientX - held.x;
+      if (!held.moved) {
+        if (Math.abs(dx) < 6) return;
+        held.moved = true;
+        engaged = true;
+        release();
+        rail.classList.add('is-dragging');
+        try {
+          rail.setPointerCapture(e.pointerId);
+        } catch {
+          /* the window listeners still follow the pointer */
+        }
+      }
+      const dt = e.timeStamp - held.lastT;
+      if (dt > 0) held.vx = 0.7 * ((e.clientX - held.lastX) / dt) + 0.3 * held.vx;
+      held.lastX = e.clientX;
+      held.lastT = e.timeStamp;
+      rail.scrollLeft = held.left - dx;
+    });
+    const up = (e: PointerEvent) => {
+      if (!held || e.pointerId !== held.id) return;
+      const h = held;
+      held = null;
+      if (!h.moved) return;
+      suppress = e.timeStamp;
+      measure();
+      const max = rail.scrollWidth - rail.clientWidth;
+      // A flick carries on in its direction; a slide held still before release stays put.
+      const fling = e.timeStamp - h.lastT > 90 ? 0 : -h.vx * 240;
+      const aim = Math.max(0, Math.min(max, rail.scrollLeft + fling));
+      let k = 0;
+      pos.forEach((at, j) => {
+        if (Math.abs(Math.min(at, max) - aim) < Math.abs(Math.min(pos[k], max) - aim)) k = j;
+      });
+      settle = new AbortController();
+      const done = () => {
+        if (!held) release();
+      };
+      rail.addEventListener('scrollend', done, { once: true, signal: settle.signal });
+      const timer = setTimeout(done, 900); // browsers without scrollend, or nothing left to scroll
+      settle.signal.addEventListener('abort', () => clearTimeout(timer));
+      rail.scrollTo({ left: Math.min(pos[k], max), behavior: reduced.matches ? 'auto' : 'smooth' });
+    };
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+    rail.addEventListener(
+      'click',
+      (e) => {
+        if (suppress && e.timeStamp - suppress < 400) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        suppress = 0;
+      },
+      true,
+    );
+    rail.addEventListener('dragstart', (e) => {
+      if (on) e.preventDefault(); // links and photographs are not dragged out of the row
+    });
+  }
+
   // The next slide is fetched when the rail comes within a screen or so (vertically).
   if (!near) {
     const io = new IntersectionObserver(
@@ -193,8 +306,7 @@ function initRail(rail: HTMLElement) {
     } else {
       ['role', 'aria-roledescription', 'aria-label'].forEach((a) => region.removeAttribute(a));
       slides.forEach((sl) => {
-        sl.style.removeProperty('--d');
-        sl.style.removeProperty('--ad');
+        ['--d', '--ad', '--dv', '--vis'].forEach((v) => sl.style.removeProperty(v));
         sl.classList.remove('is-current');
       });
     }

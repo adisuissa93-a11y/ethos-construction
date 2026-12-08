@@ -81,7 +81,12 @@ function finish(how: 'settled' | 'skipped') {
     restoreLines(title);
     title.classList.add('is-split', 'is-in'); // finished state: visible, never re-hidden
   }
+  // Focus on the Skip button (or anything else in the overlay) would be left on an element that is
+  // about to disappear: hand it to the page, where the skip link leads, without moving the view.
+  const focused = document.activeElement;
+  const hadFocus = !!overlay && !!focused && overlay.contains(focused);
   root.classList.remove('intro-on', 'intro-running');
+  if (hadFocus) document.getElementById('main')?.focus({ preventScroll: true });
   root.dataset.introState = how; // read by the QA scripts
   // The reveal system skipped the hero while the intro owned it; it is already in its final state.
 }

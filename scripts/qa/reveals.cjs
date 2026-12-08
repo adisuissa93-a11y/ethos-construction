@@ -2,8 +2,9 @@
 //
 // Checks that photographs are fetched before they are needed, that a frame only opens onto a
 // loaded photograph, that nothing stays covered after the reader scrolls (or jumps) past it, and
-// that the homepage showcase keeps photograph, title, place, value and link together through rapid
-// scrolling, index clicks and a return from a project page. Results: qa-output/reveals.json.
+// that the homepage's Selected Work slider on a desktop opens every frame it shows onto a loaded
+// photograph, with the counter in step, through rapid dragging, button presses and a return from a
+// project page. Results: qa-output/reveals.json.
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -22,8 +23,12 @@ const apertures = (page) =>
       const r = el.getBoundingClientRect();
       const img = el.querySelector('img');
       const clip = getComputedStyle(el).clipPath;
+      // a slide beyond the visible width of its slider has not been seen yet: it opens when it is
+      // brought into view (checked with the slider below)
+      const rail = el.closest('.is-rail')?.getBoundingClientRect();
+      const aside = !!rail && (r.right <= rail.left + 1 || r.left >= rail.right - 1);
       return {
-        where: r.bottom <= 0 ? 'above' : r.top >= innerHeight ? 'below' : 'visible',
+        where: aside ? 'aside' : r.bottom <= 0 ? 'above' : r.top >= innerHeight ? 'below' : 'visible',
         open: el.classList.contains('is-in') && (clip === 'none' || /^inset\(0(px)?\)$/.test(clip)),
         loaded: !!img && img.complete && img.naturalWidth > 0,
         name: (img?.alt || '').slice(0, 30),
@@ -31,34 +36,35 @@ const apertures = (page) =>
     }),
   );
 
-// The showcase as the reader sees it, all from the DOM and computed styles.
-const showcase = (page) =>
+// The Selected Work slider as the reader sees it: which project rests at the left, what the counter
+// says, and whether every frame on screen is open onto a loaded photograph.
+const slider = (page) =>
   page.evaluate(() => {
-    const items = [...document.querySelectorAll('[data-showcase-item]')];
-    const open = items.map((it) => {
-      const f = it.querySelector('[data-showcase-figure]');
-      const m = /inset\(\s*0(?:px)?\s+([\d.]+)%/.exec(getComputedStyle(f).clipPath);
-      return m ? Math.max(0, 100 - 2 * parseFloat(m[1])) : 100;
+    const r = document.querySelector('.sw');
+    const kids = [...r.children];
+    const x = r.scrollLeft;
+    const max = r.scrollWidth - r.clientWidth;
+    const pos = kids.map((c) => Math.min(c.offsetLeft - kids[0].offsetLeft, max));
+    let rest = 0;
+    pos.forEach((p, k) => { if (Math.abs(p - x) < Math.abs(pos[rest] - x)) rest = k; });
+    if (x >= max - 2) rest = kids.length - 1;
+    const onScreen = kids.filter((li) => { const b = li.getBoundingClientRect(); return b.right > 0 && b.left < innerWidth && b.bottom > 0 && b.top < innerHeight; });
+    const frames = onScreen.map((li) => {
+      const a = li.querySelector('[data-aperture]');
+      const img = li.querySelector('img');
+      const clip = getComputedStyle(a).clipPath;
+      return { open: a.classList.contains('is-in') && (clip === 'none' || /^inset\(0(px)?\)$/.test(clip)), loaded: img.complete && img.naturalWidth > 0 };
     });
-    let seen = 0;
-    open.forEach((o, k) => { if (o >= 50) seen = k; });
-    const active = items.findIndex((it) => it.classList.contains('is-active'));
-    const it = items[active];
-    const fig = items[seen];
-    const visible = (el) => !!el && getComputedStyle(el).visibility !== 'hidden' && parseFloat(getComputedStyle(el).opacity) > 0;
     return {
-      seen,
-      active,
-      idx: [...document.querySelectorAll('[data-showcase-go]')].findIndex((b) => b.getAttribute('aria-current') === 'true'),
-      title: it?.querySelector('.sc-title')?.textContent.trim(),
-      meta: it?.querySelector('.sc-meta')?.textContent.replace(/\s+/g, ' ').trim(),
-      link: it?.querySelector('.sc-link')?.getAttribute('href'),
-      figLink: fig?.querySelector('.sc-figure__link')?.getAttribute('href'),
-      figLoaded: (() => { const i = fig?.querySelector('img'); return !!i && i.complete && i.naturalWidth > 0; })(),
-      textShown: visible(it?.querySelector('.sc-text')),
+      x: Math.round(x),
+      settled: Math.abs(pos[rest] - x) < 2,
+      rest: Math.min(rest, 5) + 1,
+      count: Number(document.querySelector('.sw + .rail-bar [data-rail-current]').textContent),
+      frames: frames.length,
+      allOpen: frames.every((f) => f.open && f.loaded),
     };
   });
-const synced = (s) => s.active === s.seen && s.idx === s.active && s.link === s.figLink && s.figLoaded && s.textShown;
+const inStep = (s) => s.settled && s.rest === s.count && s.frames >= 2 && s.allOpen;
 
 (async () => {
   const browser = await chromium.launch();
@@ -106,7 +112,7 @@ const synced = (s) => s.active === s.seen && s.idx === s.active && s.link === s.
     const empty = opened.filter((o) => !o.loaded);
     check(`loading ${route}: every frame opened onto a loaded photograph (5 Mbit/s, brisk scroll)`, opened.length > 0 && empty.length === 0, `${opened.length - empty.length}/${opened.length}${empty.length ? ' empty: ' + empty.map((e) => e.name).join(', ') : ''}`);
     const ap = await apertures(page);
-    check(`loading ${route}: nothing left covered after scrolling to the end`, ap.every((a) => a.where === 'below' || a.open), `${ap.filter((a) => a.open).length}/${ap.length} open`);
+    check(`loading ${route}: nothing left covered after scrolling to the end`, ap.every((a) => a.where === 'below' || a.where === 'aside' || a.open), `${ap.filter((a) => a.open).length}/${ap.length} open`);
     await ctx.close();
   }
 
@@ -157,46 +163,65 @@ const synced = (s) => s.active === s.seen && s.idx === s.active && s.link === s.
     await ctx.close();
   }
 
-  // ------------------------------------------------ showcase: rapid scrolling, index, Back
+  // ------------------------------------------------ Selected Work slider (desktop): loading, dragging, Back
   {
     const ctx = await context({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
     await page.goto(base + '/', { waitUntil: 'networkidle' });
-    const geo = await page.evaluate(() => { const s = document.querySelector('[data-showcase]'); const r = s.getBoundingClientRect(); return { top: r.top + scrollY, range: s.offsetHeight - innerHeight }; });
-    // Before the stage arrives, all three photographs are already fetched (the group preload).
-    await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), Math.round(geo.top - 900));
-    await page.waitForTimeout(900);
-    const pre = await page.evaluate(() => [...document.querySelectorAll('[data-showcase] img')].filter((i) => i.getClientRects().length).map((i) => i.complete && i.naturalWidth > 0));
-    check('showcase: all three photographs loaded before the stage reaches the screen', pre.length === 3 && pre.every(Boolean), JSON.stringify(pre));
-    // Rapid wheel scrolling down and back up through the stage, sampling as it goes.
+    const top = await page.evaluate(() => document.querySelector('.showcase__head').getBoundingClientRect().top + scrollY);
+    // A screen before the slider arrives, the photographs it will show are already fetched.
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), Math.round(top - 1000));
+    await page.waitForTimeout(1200);
+    const pre = await page.evaluate(() => [...document.querySelectorAll('.sw > li')].slice(0, 3).map((li) => { const i = li.querySelector('img'); return i.complete && i.naturalWidth > 0; }));
+    check('slider: the three photographs in view are loaded before the slider reaches the screen', pre.every(Boolean), JSON.stringify(pre));
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), Math.round(top - 100));
+    await page.waitForTimeout(1300);
+    const s0 = await slider(page);
+    check('slider: arriving, every frame on screen opens onto its photograph; counter 01', inStep(s0) && s0.count === 1, JSON.stringify(s0));
+    // Rapid drags back and forth with the mouse, then rest.
     let ok = true;
     const notes = [];
-    await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), Math.round(geo.top));
-    for (const dy of [400, 400, 400, 400, 400, -400, -400, 400, 400, -400, -400, -400, -400]) {
-      await page.mouse.wheel(0, dy);
-      await page.waitForTimeout(120);
-      const s = await showcase(page);
-      if (!synced(s)) { ok = false; notes.push(JSON.stringify(s)); }
+    for (const dx of [-420, -420, -160, 420, -700, -900, 300]) {
+      await page.mouse.move(720, 520);
+      await page.mouse.down();
+      for (let i = 1; i <= 6; i++) { await page.mouse.move(720 + (dx * i) / 6, 520); await page.waitForTimeout(10); }
+      await page.mouse.up();
+      await page.waitForTimeout(140);
     }
-    check('showcase: photograph, title, place, value and link stay together through rapid scrolling (down and up)', ok, notes.slice(0, 2).join(' '));
-    // Index clicks in quick succession, then rest.
-    const go = page.locator('[data-showcase-go]');
-    await go.nth(2).click();
-    await page.waitForTimeout(150);
-    await go.nth(0).click();
-    await page.waitForTimeout(150);
-    await go.nth(1).click();
-    await page.waitForTimeout(1500);
-    const afterClicks = await showcase(page);
-    check('showcase: quick index clicks (03, 01, 02) end on Kingstown Street, all in step', synced(afterClicks) && afterClicks.active === 1 && /Kingstown/.test(afterClicks.title) && /\/kingstown-street\/$/.test(afterClicks.link), JSON.stringify(afterClicks));
-    // Into the project and back again.
-    await Promise.all([page.waitForURL('**/portfolio/kingstown-street/'), page.locator('[data-showcase-item].is-active .sc-link').click()]);
+    await page.waitForTimeout(1400);
+    const s1 = await slider(page);
+    if (!inStep(s1) || page.url() !== base + '/') { ok = false; notes.push(JSON.stringify(s1), page.url()); }
+    check('slider: rapid drags in both directions settle on a project, counter in step, frames open and loaded, no link opened', ok, notes.join(' '));
+    // Next pressed in quick succession.
+    const next = page.locator('.sw + .rail-bar [data-rail-next]');
+    await page.evaluate(() => document.querySelector('.sw').scrollTo({ left: 0, behavior: 'instant' }));
+    await page.waitForTimeout(300);
+    for (let i = 0; i < 3; i++) { await next.click(); await page.waitForTimeout(120); }
+    await page.waitForTimeout(1400);
+    const s2 = await slider(page);
+    check('slider: quick presses of Next end on a resting project, all in step', inStep(s2) && s2.count >= 2, JSON.stringify(s2));
+    // Into a project and back again.
+    const target = await page.evaluate(() => { const r = document.querySelector('.sw'); const li = [...r.children].find((c) => { const b = c.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth; }); return li.querySelector('a').getAttribute('href'); });
+    await Promise.all([page.waitForURL('**' + target), page.locator(`.sw a[href="${target}"]`).click()]);
     await page.waitForTimeout(600);
     await page.goBack({ waitUntil: 'load' });
-    await page.waitForTimeout(900);
-    const back = await showcase(page);
-    check('showcase: back from the case study, the same project is shown, in step', synced(back) && back.active === 1 && /Kingstown/.test(back.title), JSON.stringify(back));
-    check('showcase: back from the case study, no opening sequence', !(await page.evaluate(() => document.documentElement.classList.contains('intro-on'))));
+    await page.waitForTimeout(1200);
+    const back = await slider(page);
+    check('slider: back from the case study, the slider is in step with every frame open', inStep(back), JSON.stringify(back));
+    check('slider: back from the case study, no opening sequence', !(await page.evaluate(() => document.documentElement.classList.contains('intro-on'))));
+    // Past the slider to the foot of the page and back: the projects not yet shown open (onto
+    // their photographs) only as they are brought in.
+    await page.evaluate(() => document.querySelector('.sw').scrollTo({ left: 0, behavior: 'instant' }));
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    await page.waitForTimeout(700);
+    const unseen = await page.evaluate(() => [...document.querySelectorAll('.sw > li')].slice(3).filter((li) => li.querySelector('[data-aperture]').classList.contains('is-in')).length);
+    check('slider: scrolled past, the projects still off to the right are not opened unseen', unseen === 0, `${unseen} opened`);
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), Math.round(top - 100));
+    await page.waitForTimeout(500);
+    for (let i = 0; i < 6; i++) { await next.click(); await page.waitForTimeout(150); }
+    await page.waitForTimeout(1600);
+    const s3 = await slider(page);
+    check('slider: then moved to the end, every frame on screen opens onto its photograph (06)', inStep(s3) && s3.count === 6, JSON.stringify(s3));
     await ctx.close();
   }
 
