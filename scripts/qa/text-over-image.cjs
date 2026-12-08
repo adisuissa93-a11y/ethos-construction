@@ -30,7 +30,7 @@ const targets = [
   ['/', '[data-craft-panel="2"] .craft__title', 'large'],
   ['/', '[data-craft-panel="2"] .craft__side', 'small'],
   // Selected Work on phones: each slide's caption (the slider is not shown on desktop).
-  ...[1, 2, 3, 4, 5, 6].map((n) => ['/', `.sw__slide:nth-child(${n}) .sw__cap`, 'small']),
+  ...[1, 2, 3, 4, 5, 6, 7].map((n) => ['/', `.sw__slide:nth-child(${n}) .sw__cap`, 'small']), // 7: the closing "View more" card
   ...projects.flatMap((s) => [
     [`/portfolio/${s}/`, '.p-open__name', 'large'],
     [`/portfolio/${s}/`, '.p-open__place', 'large'],

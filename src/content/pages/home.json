@@ -13,10 +13,20 @@
   },
   "intro": {
     "eyebrow": "ETHOS CONSTRUCTION",
-    "heading": "London-based specialist main contractor",
-    "body": [
-      "At Ethos Construction, we believe good design and quality construction enriches lives and adds substantial long-term value. We work collaboratively on every project to push boundaries and create inspiring buildings. From initial meetings to project handover, we offer a proactive approach.",
-      "We are a specialist main contractor delivering prime residential and residential-led mixed-use projects in and around London. With fully integrated professional and niche specialist teams, we can offer an unrivalled bespoke solution for each project we undertake. Three generations of construction expertise and experience is behind Ethos Construction, and we pride ourselves on being approachable and our meticulous eye for detail."
+    "statement": "Good design and quality construction enriches lives",
+    "facts": [
+      [
+        "London-based",
+        "specialist main contractor"
+      ],
+      [
+        "Prime residential",
+        "and residential-led mixed-use projects"
+      ],
+      [
+        "Three generations",
+        "of construction expertise"
+      ]
     ]
   },
   "selectedWork": [

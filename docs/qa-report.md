@@ -2,7 +2,8 @@
 
 What was checked, how, and what came out, for the second design pass ("architecture revealed"), the
 refinement pass that followed it (pacing, image reveals, phones; section 10) and the phone pass after that
-(sliders, the split screen and "Talk to us"; section 11). Every number here comes from
+(sliders, the split screen and "Talk to us"; section 11), and the fifth pass (a shorter homepage
+introduction and no project count; section 12). Every number here comes from
 a run against the final production build (`npm run build`, served by `npm run preview`) in a Linux
 container with headless Chromium. Results that were not measured, or could not be, are listed at the end
 rather than estimated.
@@ -10,7 +11,7 @@ rather than estimated.
 Review screenshots of the final build are in [docs/screenshots/](screenshots/); the first pass is kept in
 [docs/screenshots/v1/](screenshots/v1/) for comparison, and the refinement pass's before/after images are in
 [docs/screenshots/refine/](screenshots/refine/), and the phone pass's in
-[docs/screenshots/phones/](screenshots/phones/).
+[docs/screenshots/phones/](screenshots/phones/) (the fifth pass's images are there too).
 
 ## Summary
 
@@ -18,16 +19,16 @@ Review screenshots of the final build are in [docs/screenshots/](screenshots/); 
 |---|---|---|
 | Type check | `astro check` | 0 errors, 0 warnings, 0 hints |
 | Build | `astro build` | 22 HTML pages (21 routes + 404), sitemap, robots.txt; 0 warnings |
-| Content fidelity | `npm run qa:coverage` | every source text block and image has a home: **0 missing** across 21 pages (3 recorded art-direction exceptions on the homepage) |
+| Content fidelity | `npm run qa:coverage` | every source text block and image has a home: **0 missing** across 21 pages (2 recorded art-direction exceptions on the homepage; the homepage introduction's 2 paragraphs recorded as shortened on request, section 12) |
 | Page audit | `npm run qa:audit` | 21 routes × 5 widths (375, 390, 768, 1440, 1920): **0 issues** |
 | Accessibility scan | axe-core 4.14 in the audit, at 375, 390 and 1440 | **0 violations** (WCAG 2.0/2.1/2.2 A and AA rules plus best-practice) |
 | Internal links and anchors | audit | 98 unique internal links, **0 broken**; every `#anchor` target exists |
 | Opening sequence | `npm run qa:intro` | **42/42 passed** (now including phones at 375 and 390) |
 | Image loading and reveals | `npm run qa:reveals` (new) | **17/17 passed** on a throttled 5 Mbit/s connection |
-| Interactions | `npm run qa:interactions` | **145/145 passed** (49 new: sliders, split screen, "Talk to us") |
-| Text over photographs | `npm run qa:text-over-image` | 166 regions measured (12 new: slider captions, craft panels), **0 below** WCAG contrast at the 90th percentile |
-| Phone page length | page height at 390 × 844 | homepage **12.8 → 7.6 screens**, Harford Manor 12.4 → 9.1, Construction 10.1 → 8.5 (section 11) |
-| Lab performance | Lighthouse 12, mobile and desktop | Performance 98–100 mobile and 100 desktop on all 8 pages tested; CLS 0 everywhere; Accessibility and Best Practices 100 |
+| Interactions | `npm run qa:interactions` | **154/154 passed** (9 new in the fifth pass: introduction, closing card, no project count on 18 pages, opaque header) |
+| Text over photographs | `npm run qa:text-over-image` | 167 regions measured (the slider's closing card added: 16.4:1), **0 below** WCAG contrast at the 90th percentile |
+| Phone page length | page height at 390 × 844 | homepage **12.8 → 7.6 → 6.8 screens** (sections 11, 12), Harford Manor 12.4 → 9.1, Construction 10.1 → 8.5 |
+| Lab performance | Lighthouse 12, mobile and desktop | Performance 98–100 mobile and 99–100 desktop on all 8 pages tested; CLS 0 everywhere; Accessibility and Best Practices 100 |
 | External links | - | **not verified** (blocked by the build environment's network policy) |
 
 ## 1. Content fidelity
@@ -107,7 +108,7 @@ The sequence animates only `transform`, `clip-path` and `opacity`. An earlier ve
 animating its size and position, which Lighthouse measured as a 0.19 layout shift; it was rebuilt from
 hairlines that scale, and the homepage CLS is now 0.
 
-## 5. Interaction tests (145/145)
+## 5. Interaction tests (154/154)
 
 `scripts/qa/interactions.cjs` drives the site with Playwright:
 
@@ -118,6 +119,7 @@ hairlines that scale, and the homepage CLS is now 0.
 | Showcase (6) | sticky stage on large screens without taking over the scroll; the visible photograph, title and index number belong to the same project at nine scroll positions; rapid scrolling settles into a matched state; the index buttons bring a project forward; off-stage projects are inert; one link per project |
 | Craftsmanship (4) | balanced at rest; hover expands a panel to about 60/40; the text below does not reflow; keyboard focus expands the focused panel |
 | Phone sliders, split screen, "Talk to us" (49) | see section 11 |
+| Fifth pass (9) | see section 12 |
 | Work page (6) | the index lists all 12 projects and the plates the same 12 in the same order; the preview frame follows the pointer and keyboard focus; it is hidden from assistive technology; every plate names its own project as the transition target |
 | Project pages (7) | opens at the top with its title; the opening photograph is the transition destination; the header is transparent over it; Back returns to the same place on the Work page with no opening sequence; Next and Previous follow the Work order and wrap from the last project to the first |
 | Keyboard (2) | 60 Tab stops on the homepage, none on hidden or inert content; no project link repeated in sequence |
@@ -174,6 +176,9 @@ which is display type and needs 3:1; the smaller text below it sits on the darke
 floating "Talk to us" button is hidden while a region is captured, as the header is, since it is not part of
 the text measured.
 
+The fifth pass measured 167: the slider's new closing card ("View more" over a photograph under a deep
+shade) reads 16.4:1 at the 90th percentile and 14.8:1 at the 99th. The other figures are unchanged.
+
 ## 7. Performance (lab)
 
 Lighthouse 12.x, run one page at a time against the local preview server. Mobile uses Lighthouse's default
@@ -182,8 +187,8 @@ an empty session, so **the homepage figures include the opening sequence** (a fi
 
 | Page | Mobile perf. | FCP | LCP | TBT | CLS | Transfer | Desktop perf. | Desktop LCP |
 |---|---|---|---|---|---|---|---|---|
-| `/` | 99 | 1.1 s | 2.0 s | 0 ms | 0 | 529 KiB | 100 | 0.5 s |
-| `/work/` | 100 | 1.0 s | 1.8 s | 0 ms | 0 | 330 KiB | 100 | 0.4 s |
+| `/` | 99 | 1.2 s | 2.0 s | 0 ms | 0 | 542 KiB | 99 | 0.6 s |
+| `/work/` | 100 | 1.0 s | 1.8 s | 0 ms | 0 | 345 KiB | 100 | 0.4 s |
 | `/about-us/` | 100 | 1.0 s | 1.8 s | 0 ms | 0 | 197 KiB | 100 | 0.5 s |
 | `/construction/` | 99 | 1.0 s | 2.0 s | 0 ms | 0 | 313 KiB | 100 | 0.6 s |
 | `/joinery/` | 99 | 1.0 s | 2.2 s | 0 ms | 0 | 318 KiB | 100 | 0.6 s |
@@ -416,7 +421,67 @@ than GET leaves the page or the page navigates away from the site.
 - On touch screens a tapped button could keep its hover colours; the floating button's hover now applies
   only where there is a real pointer.
 
-## 12. Not done, or not possible here
+## 12. Fifth pass: a shorter introduction, and no project count
+
+Requested changes: the homepage should not say how many projects Ethos has done ("All 12 projects", the
+large "12" closing the slider); the closing card should read more like "View more"; and the introduction
+under the hero was too wordy and should carry more impact, with its photograph worked into the text.
+
+### What changed
+
+- **Introduction.** Two paragraphs became one statement, "Good design and quality construction enriches
+  lives.", set at 41 px on a phone and 99 px at 1440, with two photographs of Newspaper House set into the
+  line (its street corner after "good design"; its end-grain timber wall, the photograph the section used
+  before, after "quality construction"), and three facts: "London-based specialist main contractor", "Prime
+  residential and residential-led mixed-use projects", "Three generations of construction expertise". Every
+  phrase is lifted word for word from the source introduction and heading; `scripts/audit/build-content.py`
+  (`phrase()`) refuses to write the content files if one is not found there. The content check records the
+  two source paragraphs as shortened on request rather than missing.
+- **No project count anywhere.** "All projects" replaces "All 12 projects" (homepage header link, the plates'
+  closing link, project pages). The slider's closing card is now a photograph of another project (Old
+  Police Station) under a deep shade with "View more" and "All projects" (accessible name "View more
+  projects"). The "04 / 12" position on project openings and beside "Next project", the "12 projects" line on
+  the Work page and its 01–12 row and plate numbers were removed.
+- **Header.** The solid band is fully opaque (it was 97%, and dark type on a white page showed through it in
+  a screenshot from a phone).
+- **Line reveals.** Headings whose lines rise used to be put back from a copy when the motion ended; the
+  wrappers are now removed in place, so a photograph inside a heading keeps its loaded image and state.
+
+### Measured (previous commit and this one, same build and method)
+
+| | Before | After |
+|---|---|---|
+| Introduction words | 108 | **27** (label, statement, facts, link) |
+| Introduction height at 390 × 844 | 1,306 px (1.5 screens) | **669 px** (0.8 screens) |
+| Introduction height at 1440 × 900 | 1,179 px | 749 px |
+| Homepage height at 390 × 844 | 7.6 screens | **6.8 screens** |
+| Introduction photographs (phone) | one 49 KB file | 8 KB + 14 KB (240 px files for frames about 80 px wide) |
+| Slider closing card contrast ("View more") | - (no photograph) | **16.4:1** at the 90th percentile |
+| Homepage transfer, Lighthouse mobile | 529 KiB | 542 KiB (+13: the closing card's photograph, served at two thirds of its width under the shade) |
+| Homepage transfer, Lighthouse desktop | 376 KiB | 626 KiB (see below) |
+
+**Desktop transfer.** With the shorter introduction the showcase now starts about 750 px below the first
+screen, inside the distance at which its three photographs are fetched ahead as a group, so on a 1440 × 900
+screen they are fetched on arrival rather than at the first scroll (the reader reaches them one scroll
+later either way). The group now waits for the page's load event so it never competes with the hero
+photograph and the fonts. Desktop performance reads 99 rather than 100 (LCP 0.6 s rather than 0.5 s; the
+LCP element is the headline text, and the hero is unchanged).
+
+### Tests added (9, all passing)
+
+- the introduction is the one statement, in the source's words; two photographs in the line, decorative
+  (empty alternative text, hidden from screen readers); after the lines have risen both are still there and
+  loaded; the three facts, in order; the introduction fits within one 844 px screen;
+- the slider's closing card reads "View more", links to the Work page and its photograph loads; the
+  "Selected work" link reads "All projects";
+- on 18 pages (every main page and all 12 project pages) no text states a number of projects ("N projects",
+  "/ 12", "twelve");
+- the scrolled header band is `rgb(9, 9, 9)`.
+
+The parallax checks moved to the About page's wide photograph (the homepage's parallax detail became part
+of the statement), and the contrast suite measures the closing card's caption.
+
+## 13. Not done, or not possible here
 
 - **View transitions between pages** (Work plate → project opening) use the browser's cross-document View
   Transitions API. The tests check that the names are set correctly on both pages; the animation itself was

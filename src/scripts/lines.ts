@@ -1,9 +1,24 @@
 /**
  * Line masks for headings. Words are wrapped in masked spans that share their line's index
- * (--li), so each line rises as one; once the motion has settled the heading gets its
- * original markup back. Used by the reveal system and by the opening sequence.
+ * (--li), so each line rises as one; once the motion has settled the wrappers are removed again
+ * and the heading is left exactly as it was. Used by the reveal system and by the opening
+ * sequence.
+ *
+ * An element marked [data-line-item] inside a heading (a photograph set into the line) is
+ * masked and lifted like a word. The wrappers are taken off in place rather than the heading
+ * being rebuilt from a copy, so such an element keeps its loaded image and its state.
  */
-const originals = new WeakMap<HTMLElement, Node[]>();
+const splitHeadings = new WeakSet<HTMLElement>();
+
+function wrap(content: Node): HTMLElement {
+  const outer = document.createElement('span');
+  outer.className = 'w';
+  const inner = document.createElement('span');
+  inner.className = 'w__i';
+  inner.append(content);
+  outer.append(inner);
+  return outer;
+}
 
 export function splitLines(el: HTMLElement): number {
   if (el.classList.contains('is-split')) return Number(el.dataset.lineCount || 1);
@@ -13,31 +28,30 @@ export function splitLines(el: HTMLElement): number {
     el.dataset.lineCount = '1';
     return 1;
   }
-  originals.set(el, Array.from(el.childNodes).map((n) => n.cloneNode(true)));
+  splitHeadings.add(el);
+  const items = Array.from(el.querySelectorAll<HTMLElement>('[data-line-item]'));
   const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
   const texts: Text[] = [];
-  while (walker.nextNode()) texts.push(walker.currentNode as Text);
-  const words: HTMLElement[] = [];
+  while (walker.nextNode()) {
+    const t = walker.currentNode as Text;
+    if (!items.some((item) => item.contains(t))) texts.push(t);
+  }
   for (const t of texts) {
     if (t.parentElement?.closest('.visually-hidden')) continue;
     const frag = document.createDocumentFragment();
     for (const part of t.data.split(/(\s+)/)) {
       if (!part) continue;
-      if (/^\s+$/.test(part)) {
-        frag.append(part);
-        continue;
-      }
-      const outer = document.createElement('span');
-      outer.className = 'w';
-      const inner = document.createElement('span');
-      inner.className = 'w__i';
-      inner.textContent = part;
-      outer.append(inner);
-      frag.append(outer);
-      words.push(outer);
+      if (/^\s+$/.test(part)) frag.append(part);
+      else frag.append(wrap(document.createTextNode(part)));
     }
     t.replaceWith(frag);
   }
+  for (const item of items) {
+    const place = document.createComment('');
+    item.replaceWith(place);
+    place.replaceWith(wrap(item));
+  }
+  const words = Array.from(el.querySelectorAll<HTMLElement>('.w'));
   let line = -1;
   let lastTop = -Infinity;
   for (const w of words) {
@@ -54,10 +68,13 @@ export function splitLines(el: HTMLElement): number {
 }
 
 export function restoreLines(el: HTMLElement) {
-  const nodes = originals.get(el);
-  if (!nodes) return;
-  el.replaceChildren(...nodes);
-  originals.delete(el);
+  if (!splitHeadings.has(el)) return;
+  for (const w of Array.from(el.querySelectorAll<HTMLElement>('.w'))) {
+    const inner = w.firstElementChild;
+    w.replaceWith(...Array.from((inner ?? w).childNodes));
+  }
+  el.normalize();
+  splitHeadings.delete(el);
 }
 
 export function revealLines(el: HTMLElement) {

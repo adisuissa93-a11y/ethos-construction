@@ -5,9 +5,8 @@ import Img from '../components/Img.astro';
 import Testimonials from '../components/Testimonials.astro';
 import Rich from '../components/Rich.astro';
 import home from '../content/pages/home.json';
-import { getProject, projects, splitHeading } from '../lib/content';
+import { getProject, splitHeading } from '../lib/content';
 import { getAsset } from '../lib/images';
-import { inline } from '../lib/inline';
 
 /* ---- Art direction (presentation only; every word comes from the content files) ---- */
 // Hero: after reviewing the full collection, Harford Manor's dusk elevation (Harford-02): a
@@ -39,6 +38,28 @@ const breakAt = first.indexOf(' and ') + ' and'.length;
 const lineA = first.slice(0, breakAt);
 const lineB = first.slice(breakAt + 1);
 if (`${lineA} ${lineB} ${second}` !== home.hero.lines.join(' ')) throw new Error('Hero headline split altered the text');
+
+// Introduction (fifth pass): the source's two paragraphs gave way to one statement in their own
+// words, with two photographs of one building set into the line beside the words they
+// illustrate: "good design" (Newspaper House from the street) and "quality construction" (its
+// end-grain timber wall, the photograph the introduction used before).
+const CHIPS = [
+  { after: 'Good design', image: 'Ethos-Construction-Newspaper-09.jpg', focus: '60% 40%' },
+  { after: 'quality construction', image: 'Ethos-Construction-Newspaper-04.jpg', focus: '75% 20%' },
+];
+const statement: { text: string; chip?: (typeof CHIPS)[number] }[] = [];
+let statementRest = home.intro.statement;
+for (const chip of CHIPS) {
+  const end = statementRest.indexOf(chip.after) + chip.after.length;
+  if (end < chip.after.length) throw new Error(`Statement has no "${chip.after}"`);
+  statement.push({ text: statementRest.slice(0, end), chip });
+  statementRest = statementRest.slice(end);
+}
+statement.push({ text: `${statementRest}.` });
+// The slider's closing card: a photograph of a project that is not among the six above, so
+// the card promises more work without counting it. It sits under a deep shade, so it is served
+// at about two thirds of the slide's width (sizes below): the softness does not show.
+const MORE = { image: 'Old-Police-Station-2560px-Ethos-Construction.jpg', focus: '50% 50%' };
 
 const introLogo = await getImage({ src: getAsset('ETHOS-wht.png'), width: 520, format: 'png' });
 const services = home.services;
@@ -84,20 +105,33 @@ const pad = (n: number) => String(n).padStart(2, '0');
   <section class="section intro-s" aria-labelledby="intro-title">
     <div class="container intro-s__grid">
       <p class="label intro-s__eyebrow"><span class="intro-s__rule" data-rule aria-hidden="true"></span>{home.intro.eyebrow}</p>
-      <h2 id="intro-title" class="intro-s__heading" data-lines>
-        {home.intro.heading.split(' ').map((w, i) => (
-          <>
-            {i > 0 && ' '}
-            {w.includes('-') ? <span class="nowrap">{w}</span> : w}
-          </>
-        ))}
+      <h2 id="intro-title" class="intro-s__statement" data-lines>
+        {
+          statement.map(({ text, chip }) => (
+            <>
+              {text}
+              {chip && (
+                <>
+                  {' '}
+                  <span class="intro-s__chip" data-line-item aria-hidden="true">
+                    <Img name={chip.image} alt="" focus={chip.focus} sizes="(min-width: 960px) 12rem, 6rem" widths={[240, 400]} />
+                  </span>
+                </>
+              )}
+            </>
+          ))
+        }
       </h2>
-      <div class="intro-s__body">
-        {home.intro.body.map((p, i) => <p class:list={{ lead: i === 0 }} data-reveal style={`--i:${i}`} set:html={inline(p)} />)}
-      </div>
-      <figure class="intro-s__detail">
-        <Img name="Ethos-Construction-Newspaper-04.jpg" ratio="4 / 5" focus="58% 50%" sizes="(min-width: 960px) 22vw, 60vw" aperture parallax />
-      </figure>
+      <ul role="list" class="intro-s__facts">
+        {
+          home.intro.facts.map(([lead, rest], i) => (
+            <li data-reveal style={`--i:${i + 1}`}>
+              <span class="intro-s__fact">{lead.includes('-') ? <span class="nowrap">{lead}</span> : lead}</span> <span class="intro-s__fact-rest">{rest}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="arrow-link intro-s__more" href="/about-us/" data-reveal style="--i:4">More about us <span class="arrow" aria-hidden="true"></span></a>
     </div>
   </section>
 
@@ -106,7 +140,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <div class="showcase__pin">
       <div class="showcase__head container">
         <h2 id="showcase-title" class="label">Selected work</h2>
-        <a class="arrow-link" href="/work/">All {projects.length} projects <span class="arrow" aria-hidden="true"></span></a>
+        <a class="arrow-link" href="/work/">All projects <span class="arrow" aria-hidden="true"></span></a>
       </div>
       <ol class="showcase__index" role="list" data-showcase-index hidden aria-label="Featured projects">
         {
@@ -177,10 +211,17 @@ const pad = (n: number) => String(n).padStart(2, '0');
             ))
           }
           <li class="sw__slide sw__slide--all" data-rail-extra>
-            <a class="sw__all" href="/work/">
-              <span class="sw__all-num" aria-hidden="true">{projects.length}</span>
-              <span class="sw__all-text">All {projects.length} projects</span>
-              <span class="arrow-link" aria-hidden="true"><span class="arrow" /></span>
+            <a class="sw__link sw__all" href="/work/">
+              <Img name={MORE.image} alt="" focus={MORE.focus} ratio="4 / 5" sizes="(min-width: 768px) 30vw, 56vw" aperture />
+              <span class="sw__all-shade" aria-hidden="true" />
+              <div class="sw__cap sw__all-cap">
+                <span class="sw__all-text">
+                  View more<span class="visually-hidden"> projects</span>
+                </span>
+                <span class="arrow-link sw__go" aria-hidden="true">
+                  All projects <span class="arrow" />
+                </span>
+              </div>
             </a>
           </li>
         </ol>
@@ -218,7 +259,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
         }
         <div class="trio__all">
           <a class="trio__all-link" href="/work/">
-            <span class="serif">All {projects.length} projects</span>
+            <span class="serif">All projects</span>
             <span class="arrow-link" aria-hidden="true"><span class="arrow"></span></span>
           </a>
         </div>
@@ -546,35 +587,71 @@ const pad = (n: number) => String(n).padStart(2, '0');
     height: 1px;
     background: var(--ink);
   }
-  .intro-s__heading {
-    grid-column: 1 / span 8;
-    grid-row: 2;
-    font-size: var(--step-4);
-    line-height: 1;
-    letter-spacing: -0.025em;
+  /* One statement, set large, with two photographs in the line. Each photograph is the height
+     of a capital and sits on the baseline like a letter, so the line reads straight through. */
+  .intro-s__statement {
+    grid-column: 1 / span 11;
+    font-size: clamp(min(2.75rem, 11vw), 1.15rem + 5.6vw, 7rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    text-wrap: initial;
+  }
+  .intro-s__chip {
+    display: inline-block;
+    width: 1.9em;
+    height: 0.72em;
+    margin-inline: 0.04em;
+    vertical-align: baseline;
+  }
+  .intro-s__chip :global(.media) {
+    height: 100%;
+  }
+  .intro-s__chip :global(img) {
+    object-position: var(--focus);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* the photograph settles inside its frame as its line rises */
+    :global(html.js:not(.no-reveal)) .intro-s__chip :global(img) {
+      transform: scale(1.28);
+      transition: transform 1500ms var(--ease) 220ms;
+    }
+    :global(html.js:not(.no-reveal)) .intro-s__statement:global(.is-in) .intro-s__chip :global(img) {
+      transform: none;
+    }
+  }
+  /* Three short facts under a rule each: what Ethos is, what it builds, what stands behind it. */
+  .intro-s__facts {
+    grid-column: 1 / span 9;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    margin: calc(var(--space-l) - var(--space-m)) 0 0;
+  }
+  .intro-s__facts li {
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--ink);
+  }
+  .intro-s__fact {
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.1;
     color: var(--ink);
   }
-  .intro-s__body {
-    grid-column: 7 / span 6;
-    grid-row: 3;
-    display: grid;
-    gap: 1.25rem;
-    max-width: 40rem;
-    margin-top: calc(var(--space-l) - var(--space-m));
+  .intro-s__fact-rest {
+    color: var(--muted);
   }
-  .intro-s__detail {
-    grid-column: 2 / span 3;
-    grid-row: 3;
-    margin: var(--space-l) 0 0;
+  .intro-s__more {
+    grid-column: 10 / span 3;
+    align-self: end;
+    justify-self: end;
+    color: var(--ink);
   }
   .nowrap {
     white-space: nowrap; /* "London-based" is one word: never broken at its hyphen */
-  }
-  .intro-s__body .lead {
-    font-family: var(--font-serif);
-    font-size: var(--step-2);
-    line-height: 1.35;
-    color: var(--ink);
   }
 
   /* ================================================================ showcase */
@@ -868,28 +945,26 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .sw__go {
     margin-top: 0.6rem;
   }
-  .sw__all {
-    display: grid;
-    align-content: space-between;
-    justify-items: start;
-    height: 100%;
-    min-height: 100%;
-    aspect-ratio: 4 / 5;
-    padding: 1.1rem;
-    border: 1px solid var(--on-dark-line);
-    color: var(--on-dark);
-    text-decoration: none;
-  }
-  .sw__all-num {
-    font-family: var(--font-serif);
-    font-size: clamp(6rem, 40vw, 11rem);
-    line-height: 0.85;
-    letter-spacing: -0.04em;
+  /* The closing card: another project's photograph under a deeper shade, and an invitation
+     to see more of the work (no count). */
+  .sw__all-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(9, 9, 9, 0.92) 0%, rgba(9, 9, 9, 0.8) 38%, rgba(9, 9, 9, 0.55) 70%, rgba(9, 9, 9, 0.45) 100%);
+    pointer-events: none;
   }
   .sw__all-text {
     font-family: var(--font-serif);
-    font-size: clamp(1.9rem, 1.2rem + 3.4vw, 2.8rem);
-    line-height: 1;
+    font-size: clamp(3rem, 1.6rem + 7vw, 4.75rem);
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    color: var(--on-dark);
+  }
+  .sw__all-cap {
+    gap: 0.9rem;
+  }
+  .sw__all:hover .sw__go .arrow {
+    width: 3.1em;
   }
   @media (prefers-reduced-motion: no-preference) {
     /* Captions of slides on their way out settle back a little; the current one is crisp. */
@@ -1148,17 +1223,13 @@ const pad = (n: number) => String(n).padStart(2, '0');
   /* ================================================================ tablet and below */
   @media (max-width: 959px) {
     .intro-s__eyebrow,
-    .intro-s__heading {
+    .intro-s__statement,
+    .intro-s__facts {
       grid-column: 1 / -1;
     }
-    .intro-s__body {
+    .intro-s__more {
       grid-column: 1 / -1;
-      grid-row: auto;
-    }
-    .intro-s__detail {
-      grid-column: 6 / -1;
-      grid-row: auto;
-      margin-top: calc(var(--space-l) - var(--space-m));
+      justify-self: start;
     }
     .tr-item--2 {
       grid-column: 1 / span 6;
@@ -1346,8 +1417,21 @@ const pad = (n: number) => String(n).padStart(2, '0');
       align-items: flex-start;
       gap: 0.25rem;
     }
-    .intro-s__detail {
-      grid-column: 4 / -1;
+    /* Phones: the facts become three compact rows under hairlines. */
+    .intro-s__facts {
+      grid-template-columns: 1fr;
+      margin-top: 0;
+    }
+    .intro-s__facts li {
+      gap: 0.15rem;
+      padding-block: 0.8rem;
+      border-top-color: var(--line);
+    }
+    .intro-s__facts li:first-child {
+      border-top-color: var(--ink);
+    }
+    .intro-s__fact {
+      font-size: var(--step-1);
     }
     .tr-item--2,
     .tr-item--3 {

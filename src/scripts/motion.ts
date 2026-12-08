@@ -59,11 +59,18 @@ function initPreload() {
     }
   };
   const grouped = new Set<HTMLImageElement>();
+  const groups: [HTMLElement, HTMLImageElement[]][] = [];
   document.querySelectorAll<HTMLElement>('[data-preload-group]').forEach((g) => {
     const imgs = lazyImgs(g);
     imgs.forEach((i) => grouped.add(i));
-    add(g, imgs);
+    groups.push([g, imgs]);
   });
+  // A group (the showcase's three photographs, about 380 KB) waits for the page's load event: with
+  // a short introduction it is already "near" on arrival, and fetching it then would compete with
+  // the hero photograph and the fonts.
+  const watchGroups = () => groups.forEach(([g, imgs]) => add(g, imgs));
+  if (document.readyState === 'complete') watchGroups();
+  else window.addEventListener('load', watchGroups, { once: true });
   document.querySelectorAll<HTMLElement>('[data-aperture]').forEach((a) => {
     add(a.parentElement, lazyImgs(a).filter((i) => !grouped.has(i)));
   });

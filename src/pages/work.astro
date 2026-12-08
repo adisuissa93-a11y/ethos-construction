@@ -17,7 +17,6 @@ import { getProject } from '../lib/content';
 import { inline } from '../lib/inline';
 
 const list = work.order.map((slug) => getProject(slug));
-const pad = (n: number) => String(n).padStart(2, '0');
 const [first, ...rest] = work.intro;
 // Editorial rhythm, repeated every four projects: wide, offset narrow, narrow, wide-offset.
 const layout = [
@@ -43,14 +42,12 @@ const focusFor: Record<string, string> = { 'victor-wharf': '50% 40%' };
       <div class="wk-index__head">
         <span class="wk-index__rule" data-rule aria-hidden="true"></span>
         <h2 class="label" id="index-title">Index</h2>
-        <span class="label wk-index__count num">{pad(list.length)} projects</span>
       </div>
       <ol role="list" class="wk-index__list" aria-labelledby="index-title">
         {
           list.map((p, i) => (
             <li>
               <a class="wk-row" href={`/portfolio/${p.slug}/`} data-row={i}>
-                <span class="wk-row__num num" aria-hidden="true">{pad(i + 1)}</span>
                 <span class="wk-row__name">{p.name}</span>
                 <span class="wk-row__place">{p.card.location}</span>
                 <span class="wk-row__value num">{p.card.value}</span>
@@ -71,7 +68,6 @@ const focusFor: Record<string, string> = { 'victor-wharf': '50% 40%' };
           }
         </div>
         <p class="wk-index__caption">
-          <span class="num" data-preview-num>01</span>
           <span data-preview-name>{list[0].name}</span>
         </p>
       </div>
@@ -91,7 +87,6 @@ const focusFor: Record<string, string> = { 'victor-wharf': '50% 40%' };
                   project={p}
                   ratio={l.ratio}
                   focus={focusFor[p.slug]}
-                  index={i + 1}
                   headingLevel="h3"
                   size={l.cls === 'w-a' ? 'large' : 'default'}
                   sizes={l.sizes}
@@ -114,7 +109,6 @@ const focusFor: Record<string, string> = { 'victor-wharf': '50% 40%' };
   if (root) {
     const rows = Array.from(root.querySelectorAll<HTMLElement>('[data-row]'));
     const previews = Array.from(root.querySelectorAll<HTMLElement>('[data-preview]'));
-    const num = root.querySelector<HTMLElement>('[data-preview-num]');
     const name = root.querySelector<HTMLElement>('[data-preview-name]');
     let current = 0;
     const show = (i: number) => {
@@ -124,7 +118,6 @@ const focusFor: Record<string, string> = { 'victor-wharf': '50% 40%' };
         p.classList.toggle('is-active', k === i);
       });
       rows.forEach((r, k) => r.classList.toggle('is-current', k === i));
-      if (num) num.textContent = String(i + 1).padStart(2, '0');
       if (name) name.textContent = rows[i].querySelector('.wk-row__name')?.textContent ?? '';
       current = i;
     };
@@ -209,7 +202,7 @@ const focusFor: Record<string, string> = { 'victor-wharf': '50% 40%' };
   }
   .wk-row {
     display: grid;
-    grid-template-columns: 3rem minmax(0, 1fr) auto 4.5rem 3rem;
+    grid-template-columns: minmax(0, 1fr) auto 4.5rem 3rem;
     align-items: baseline;
     gap: 1rem;
     padding-block: clamp(0.85rem, 0.6rem + 0.6vw, 1.25rem);
@@ -217,11 +210,6 @@ const focusFor: Record<string, string> = { 'victor-wharf': '50% 40%' };
     color: var(--on-dark-muted);
     text-decoration: none;
     transition: color var(--dur-fast) var(--ease);
-  }
-  .wk-row__num {
-    font-size: var(--step--1);
-    font-weight: 600;
-    letter-spacing: 0.1em;
   }
   .wk-row__name {
     font-family: var(--font-serif);
@@ -403,15 +391,15 @@ const focusFor: Record<string, string> = { 'victor-wharf': '50% 40%' };
       font-size: clamp(4.5rem, 26vw, 7rem);
     }
     .wk-row {
-      grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr) auto;
       row-gap: 0.15rem;
     }
     .wk-row__place {
-      grid-column: 2;
+      grid-column: 1;
       grid-row: 2;
     }
     .wk-row__value {
-      grid-column: 3;
+      grid-column: 2;
       grid-row: 1 / span 2;
       align-self: center;
     }

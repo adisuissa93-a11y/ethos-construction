@@ -27,6 +27,8 @@ interface Props {
   vtSelf?: boolean;
   /** Load eagerly without the priority treatment (e.g. the first image below a hero). */
   eager?: boolean;
+  /** Explicit srcset widths for small frames (the default ladder starts at 480 px). */
+  widths?: number[];
 }
 
 const {
@@ -45,10 +47,11 @@ const {
   vtProject,
   vtSelf = false,
   eager = false,
+  widths: widthsOverride,
 } = Astro.props;
 
 const meta = getAsset(name);
-const widths = widthsFor(meta, maxWidth);
+const widths = widthsOverride ? widthsOverride.filter((w) => w <= meta.width) : widthsFor(meta, maxWidth);
 const img = await getImage({ src: meta, widths, format: 'webp', quality: 78 });
 // Above-the-fold images (priority) also get an AVIF source: smaller, so the largest paint lands sooner.
 const avif = priority ? await getImage({ src: meta, widths, format: 'avif', quality: 58 }) : null;

@@ -106,7 +106,8 @@ title rather than at the top of the photograph, where it fell on open sky.
 
 ## Page by page
 
-- **Home:** opening sequence and full-viewport hero; a white introduction with one detail photograph; the
+- **Home:** opening sequence and full-viewport hero; a white introduction: one statement with two photographs
+  set into the line, and three short facts (fifth pass); the
   showcase; three further plates; the Construction/Joinery panels; testimonials at a large serif scale with a
   vertical mask between quotes (full quotes, changed only by the visitor); the enquiry as a closing statement
   beside the logo on thin rules.
@@ -206,7 +207,7 @@ Prompted by feedback that the phone version scrolled for too long, and that the 
 did not work on a phone:
 
 - **Sliders instead of stacks.** Three places that stacked photographs one under another on a phone are now
-  touch sliders: Selected Work on the homepage (all six projects plus an "All 12 projects" card, below
+  touch sliders: Selected Work on the homepage (all six projects plus a closing card, below
   1024 px, two and a bit slides at a time on a tablet), the photographs on every project page, and Selected
   work on the Construction page (both below 768 px). They use the browser's own scrolling, momentum and
   snapping, so they feel native and still swipe without JavaScript. The script adds what a reader needs
@@ -242,6 +243,31 @@ delighted to hear from you…". It is warmer than "Contact", and less of a sales
   form on the same page. It also gives the address and a link to the contact page. It is a modal dialog
   (focus moves in and goes round inside, Escape or a tap outside closes it, focus returns to the button). Without
   JavaScript both buttons are links to the contact page.
+
+## Fifth pass: a shorter introduction, and no project count
+
+Prompted by feedback that the introduction under the hero was too wordy, and that the site should not say
+how many projects there are:
+
+- **The introduction is one statement.** The source's two paragraphs (about 110 words, two screens on a
+  phone) became "Good design and quality construction enriches lives." set large (40–100 px), and three
+  short facts under hairlines: "London-based / specialist main contractor", "Prime residential / and
+  residential-led mixed-use projects", "Three generations / of construction expertise", then "More about
+  us". Every phrase is lifted word for word from the source introduction and heading; the content
+  generator refuses any phrase it cannot find there. The section went from 108 words and 1,306 px at
+  390 × 844 to 27 words and 669 px (under one screen), and the homepage from 7.6 to 6.8 screens.
+- **The photograph is part of the sentence.** The detail photograph that stood beside the old paragraphs
+  (Newspaper House's end-grain timber wall) now sits in the line itself, after "quality construction", and
+  the same building's street corner sits after "good design". Each is the height of a capital and stands on
+  the baseline like a letter, so the line still reads straight through. They rise with their line and settle
+  inside their frames. They are decorative (no alternative text, hidden from screen readers), so the heading
+  reads as the sentence alone. Each is a 240 or 400 px file (8–36 KB).
+- **No count.** "All 12 projects" is now "All projects" (homepage and project pages). The slider's last
+  card no longer shows a large "12": it is a photograph of another project under a deep shade, with "View
+  more" and "All projects", so it promises more work without counting it. The "04 / 12" positions on
+  project pages, the "12 projects" line and the 01–12 numbers on the Work page are gone too.
+- **The header band is fully opaque** once past the opening. At 97% black, dark type on a white page
+  showed faintly through it on a phone.
 
 ## Navigation
 

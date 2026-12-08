@@ -56,6 +56,15 @@ def strip_md(t):
     return re.sub(r'\*\*|(?<![\w])_|_(?![\w])', '', t).strip()
 
 
+def phrase(page, block_prefix, text):
+    """Return a phrase lifted word for word from the block that starts with block_prefix (only
+    its first letter may change case, where it now starts a line)."""
+    block = strip_md(T(page, block_prefix))
+    if text not in block and (text[:1].swapcase() + text[1:]) not in block:
+        sys.exit(f'[{page}] phrase {text!r} not found in {block_prefix!r}')
+    return text
+
+
 def filename(url):
     return url.rsplit('/', 1)[-1]
 
@@ -219,10 +228,19 @@ home = {
         'lines': [T('home', 'Creating impact and building quality,', ['h1']), T('home', 'from start to finish', ['h1'])],
         'image': img('HM-5-scaled.jpg'), 'project': 'harford-manor',
     },
+    # Fifth pass, on request: the two source paragraphs (about 110 words) were too much under the
+    # hero, so the introduction is now one statement and three short facts, every phrase lifted
+    # word for word from the source's introduction (checked by phrase()). Nothing is added.
     'intro': {
         'eyebrow': strip_md(T('home', '**ETHOS CONSTRUCTION**')),
-        'heading': strip_md(T('home', '**London-based specialist main contractor**')),
-        'body': [T('home', 'At Ethos Construction, we believe'), T('home', 'We are a specialist main contractor delivering')],
+        'statement': phrase('home', 'At Ethos Construction, we believe', 'Good design and quality construction enriches lives'),
+        'facts': [
+            [phrase('home', '**London-based', 'London-based'), phrase('home', '**London-based', 'specialist main contractor')],
+            [phrase('home', 'We are a specialist main contractor', 'Prime residential'),
+             phrase('home', 'We are a specialist main contractor', 'and residential-led mixed-use projects')],
+            [phrase('home', 'We are a specialist main contractor', 'Three generations'),
+             phrase('home', 'We are a specialist main contractor', 'of construction expertise')],
+        ],
     },
     'selectedWork': HOME_SIX,
     # Routes into the two service pages. Excerpts are whole sentences lifted from those pages;

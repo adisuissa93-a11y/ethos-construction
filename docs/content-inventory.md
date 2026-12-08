@@ -24,14 +24,24 @@ Read this with the notes on wording and presentation changes at the top of the f
   as consent, the Google Map embed (replaced with an "Open in Google Maps" link), social icons with empty
   links, the scroll-to-top emblem, duplicate mobile copies of headings, and the WordPress spam honeypot
   label ("Δ").
-- **Added interface wording** (navigation, not claims): "Selected work", "All 12 projects",
+- **Added interface wording** (navigation, not claims): "Selected work", "All projects",
   "Construction and joinery", "Explore", "More projects", "Project info"/"Project team" (source labels in
   natural case), "View all images (n)", "Open in Google Maps", "Policies", form validation messages, the
   preview notes on forms and policies, and the 404 page. The second design pass added: "Skip intro",
-  "Replay introduction", "Index" (Work page), "View project", "Next project" / "Previous", the project
-  position ("03 / 12"), the accessible name "Working with us" on the Contact page's recruitment note, and
+  "Replay introduction", "Index" (Work page), "View project", "Next project" / "Previous", the accessible name "Working with us" on the Contact page's recruitment note, and
   the section numbers ("01", "02"…). The project pages' closing band ("Talk to us / About your project. /
-  Get in touch") is the source's own call to action, re-set. None of these states a fact about Ethos.
+  Get in touch") is the source's own call to action, re-set. The fourth pass added "Talk to us" (the same
+  source wording) and slider controls; the fifth added "View more" (the slider's closing card) and "More
+  about us". None of these states a fact about Ethos.
+- **No project count (fifth pass, on request):** the site no longer says how many projects there are:
+  "All 12 projects" became "All projects", the slider's closing card says "View more", and the "03 / 12"
+  positions on project pages, the "12 projects" count and the 01–12 numbers on the Work page were removed.
+- **Shortened on request (fifth pass):** the homepage introduction's two paragraphs (about 110 words)
+  became one statement and three facts, every phrase lifted word for word from those paragraphs and the
+  source heading (`scripts/audit/build-content.py`, `phrase()`): "Good design and quality construction
+  enriches lives." / "London-based specialist main contractor" / "Prime residential and residential-led
+  mixed-use projects" / "Three generations of construction expertise". Nothing was added. The rest of the
+  two paragraphs is no longer on the site; the coverage check lists them as edited (below).
 
 ## Page map
 
@@ -66,7 +76,7 @@ Also mapped (no page of their own): `/portfolio-category/*` (one per project) an
 - Source: https://ethosconstruction.co.uk/
 - Title: Ethos Construction \| London and the Home Counties, UK
 - Description: Ethos Construction is a specialist main contractor delivering prime residential projects in and around London and the Home Counties
-- Coverage: 25 text blocks found on the built page, 0 missing
+- Coverage: 23 text blocks found on the built page, 0 missing, 2 shortened on request
 
 | Source element | Content (start) | Status |
 |---|---|---|
@@ -74,8 +84,8 @@ Also mapped (no page of their own): `/portfolio-category/*` (one per project) an
 | h1 | from start to finish | present |
 | h6 | **ETHOS CONSTRUCTION** | present |
 | h3 | **London-based specialist main contractor** | present |
-| p | At Ethos Construction, we believe good design and quality construction enriches lives and adds substantial lon… | present |
-| p | We are a specialist main contractor delivering prime residential and residential-led mixed-use projects in and… | present |
+| p | At Ethos Construction, we believe good design and quality construction enriches lives and adds substantial lon… | edited on request: now the statement "Good design and quality construction enriches lives." |
+| p | We are a specialist main contractor delivering prime residential and residential-led mixed-use projects in and… | edited on request: now the facts "Prime residential and residential-led mixed-use projects" and "Three generations of construction expertise" |
 | image | `Ethos-Construction-Clink-12.jpg` | not on this page (art direction): Homepage Victor Wharf card uses Clink-03 (same project, exterior); Clink-12 remains on /work/ and /portfolio/victor-wharf/ |
 | h6 | Victor Wharf | present |
 | image | `Ethos-Construction-Harford-02.jpg` | present |

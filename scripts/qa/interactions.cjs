@@ -264,7 +264,7 @@ const active = (page) => page.evaluate(() => {
     }));
     check('slider@390: Selected Work is a slider (a labelled carousel region holding the list and its controls)', st.rail && st.list === 'list' && st.role === 'region' && st.desc === 'carousel' && st.label === 'Selected projects' && st.bar && st.scrolls, JSON.stringify(st));
     check('slider@390: the first project sits on the page margin (the next one shows at the edge)', st.edge === 20, `left=${st.edge}`);
-    check('slider@390: six projects and an "All projects" card, one link each', st.slides === 7 && st.links.every((n) => n === 1), JSON.stringify(st.links));
+    check('slider@390: six projects and a closing "View more" card, one link each', st.slides === 7 && st.links.every((n) => n === 1), JSON.stringify(st.links));
     check('slider@390: the desktop showcase is not shown', st.desktopHidden);
     const fetched = await page.evaluate(() => {
       const names = [...document.querySelectorAll('.showcase__items img, .trio img')].map((i) => (i.getAttribute('src') || '').split('?')[0]).filter(Boolean);
@@ -635,17 +635,19 @@ const active = (page) => page.evaluate(() => {
   {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
-    await page.goto(base + '/', { waitUntil: 'networkidle' });
+    // The About page's wide photograph (the homepage's parallax detail became part of the
+    // introduction's statement in the fifth pass).
+    await page.goto(base + '/about-us/', { waitUntil: 'networkidle' });
     await page.evaluate(() => document.querySelector('[data-parallax]').closest('.media').scrollIntoView({ block: 'end' }));
     await page.mouse.wheel(0, 200);
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(700);
     const py = await page.evaluate(() => document.querySelector('[data-parallax]')?.style.getPropertyValue('--py'));
     check('parallax: applied on desktop (fine pointer) and small', !!py && Math.abs(parseFloat(py)) < 40, `--py=${py}`);
     await ctx.close();
     const touch = await browser.newContext({ viewport: { width: 1024, height: 1366 }, hasTouch: true, isMobile: true });
     const tp = await touch.newPage();
-    await tp.goto(base + '/', { waitUntil: 'networkidle' });
-    await tp.evaluate(() => window.scrollTo(0, 300));
+    await tp.goto(base + '/about-us/', { waitUntil: 'networkidle' });
+    await tp.evaluate(() => document.querySelector('[data-parallax]').closest('.media').scrollIntoView({ block: 'end' }));
     await tp.waitForTimeout(300);
     const tpy = await tp.evaluate(() => document.querySelector('[data-parallax]')?.style.getPropertyValue('--py'));
     check('parallax: off on touch devices', !tpy, `--py=${tpy}`);
@@ -677,6 +679,71 @@ const active = (page) => page.evaluate(() => {
     const href = await page.locator('.gallery__item').first().getAttribute('href');
     const res = await page.request.get(base + href);
     check('no-JS: gallery links open the large image', res.ok() && /image\//.test(res.headers()['content-type'] || ''), href);
+    await ctx.close();
+  }
+
+  // ---------------------------------------------------------------- fifth pass: introduction, no project count
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    await page.goto(base + '/', { waitUntil: 'networkidle' });
+    const intro = page.locator('.intro-s');
+    await intro.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(2600); // the statement's lines rise, then their wrappers come off
+    const st = await page.evaluate(() => {
+      const h = document.querySelector('.intro-s__statement');
+      const chips = [...h.querySelectorAll('.intro-s__chip')];
+      return {
+        text: h.textContent.replace(/\s+/g, ' ').trim(),
+        chips: chips.length,
+        hidden: chips.every((c) => c.getAttribute('aria-hidden') === 'true' && c.querySelector('img').getAttribute('alt') === ''),
+        loaded: chips.map((c) => c.querySelector('img').naturalWidth > 0),
+        inLine: chips.map((c) => { const r = c.getBoundingClientRect(); return r.width > 40 && r.height > 20 && getComputedStyle(c).display === 'inline-block'; }),
+        unwrapped: !h.querySelector('.w'),
+        facts: [...document.querySelectorAll('.intro-s__facts li')].map((li) => li.textContent.replace(/\s+/g, ' ').trim()),
+        height: Math.round(document.querySelector('.intro-s').getBoundingClientRect().height),
+      };
+    });
+    check('intro@390: one statement in Ethos\'s words', st.text === 'Good design and quality construction enriches lives.', st.text);
+    check('intro@390: two photographs set into the line, hidden from assistive technology', st.chips === 2 && st.hidden && st.inLine.every(Boolean), JSON.stringify(st.inLine));
+    check('intro@390: after the lines have risen the photographs are still there and loaded', st.unwrapped && st.loaded.every(Boolean), JSON.stringify(st.loaded));
+    check('intro@390: three short facts', st.facts.join(' | ') === 'London-based specialist main contractor | Prime residential and residential-led mixed-use projects | Three generations of construction expertise', st.facts.join(' | '));
+    check('intro@390: the whole introduction fits in one screen', st.height <= 844, `${st.height}px`);
+    // The slider's closing card
+    await page.locator('.sw').scrollIntoViewIfNeeded();
+    await page.evaluate(() => { const r = document.querySelector('.sw'); r.scrollTo({ left: r.scrollWidth, behavior: 'instant' }); });
+    await page.waitForTimeout(1200);
+    const last = await page.evaluate(() => {
+      const a = document.querySelector('.sw__slide--all a');
+      const img = a.querySelector('img');
+      const words = (el) => el.textContent.replace(/\s+/g, ' ').trim();
+      return { href: a.getAttribute('href'), name: words(a.querySelector('.sw__all-text')), label: words(a.querySelector('.sw__go')), labelHidden: a.querySelector('.sw__go').getAttribute('aria-hidden') === 'true', loaded: img.complete && img.naturalWidth > 0 };
+    });
+    check('slider@390: the closing card reads "View more" (no count), links to Work and its photograph loads', last.href === '/work/' && last.name === 'View more projects' && last.label === 'All projects' && last.labelHidden && last.loaded, JSON.stringify(last));
+    check('home: "Selected work" links to "All projects"', (await page.locator('.showcase__head .arrow-link').textContent()).trim() === 'All projects');
+    await ctx.close();
+  }
+  {
+    // No page states how many projects there are: no "12 projects", no "04 / 12" counters.
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto(base + '/work/', { waitUntil: 'networkidle' });
+    const slugs = await page.locator('.wk-row').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+    const routes = ['/', '/work/', '/about-us/', '/construction/', '/joinery/', '/contact/', ...slugs];
+    const counted = [];
+    for (const r of routes) {
+      await page.goto(base + r, { waitUntil: 'domcontentloaded' });
+      const t = await page.evaluate(() => document.body.textContent.replace(/\s+/g, ' '));
+      const m = t.match(/\b\d+\s+projects\b|\/\s*12\b|\btwelve\b/i);
+      if (m) counted.push(`${r}: "${m[0]}"`);
+    }
+    check(`no project count on any of ${routes.length} pages`, counted.length === 0 && routes.length === 18, counted.join('; '));
+    // The scrolled header is fully opaque (at 0.97 dark type showed through it on a phone).
+    await page.goto(base + '/about-us/', { waitUntil: 'networkidle' });
+    await page.evaluate(() => scrollTo(0, 1600));
+    await page.waitForTimeout(700);
+    const bg = await page.evaluate(() => getComputedStyle(document.querySelector('[data-header]')).backgroundColor);
+    check('header: the solid band is fully opaque', bg === 'rgb(9, 9, 9)', bg);
     await ctx.close();
   }
 

@@ -106,7 +106,7 @@ lines = [
     '  as consent, the Google Map embed (replaced with an "Open in Google Maps" link), social icons with empty',
     '  links, the scroll-to-top emblem, duplicate mobile copies of headings, and the WordPress spam honeypot',
     '  label ("Δ").',
-    '- **Added interface wording** (navigation, not claims): "Selected work", "All 12 projects",',
+    '- **Added interface wording** (navigation, not claims): "Selected work", "All projects", "View more",',
     '  "Construction and joinery", "Explore", "More projects", "Project info"/"Project team" (source labels in',
     '  natural case), "View all images (n)", "Open in Google Maps", "Policies", form validation messages, the',
     '  preview notes on forms and policies, and the 404 page.',
@@ -143,7 +143,9 @@ for key, page in inv.items():
             lines.append(f"| image | `{name}` | {esc(st.get('status', '-'))}{(': ' + esc(st['reason'])) if st.get('reason') else ''} |")
             continue
         text = esc(value)
-        lines.append(f"| {kind} | {text[:110] + ('…' if len(text) > 110 else '')} | present |")
+        edited = next((e for e in c.get('edited', []) if value.startswith(e['text'][:40])), None)
+        status = f"edited on request: {esc(edited['reason'])}" if edited else 'present'
+        lines.append(f"| {kind} | {text[:110] + ('…' if len(text) > 110 else '')} | {status} |")
     lines.append('')
 open(os.path.join(ROOT, 'docs/content-inventory.md'), 'w', encoding='utf-8').write('\n'.join(lines))
 print('wrote docs/asset-manifest.md and docs/content-inventory.md')

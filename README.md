@@ -17,7 +17,7 @@ in a clearly labelled demo mode until a delivery endpoint is configured (they ne
 | [docs/source-issues.md](docs/source-issues.md) | Contradictions and gaps found in the source, unavailable assets, open integrations |
 | [docs/redirects.md](docs/redirects.md) | URL mapping from the WordPress site |
 | [docs/qa-report.md](docs/qa-report.md) | The checks that were run and their results |
-| [docs/screenshots/](docs/screenshots/) | Screenshots of the final build at 1440 px and 390 px, the opening sequence frame by frame, `compare-*.jpg` before/after images against the first preview (kept in `screenshots/v1/`), `refine/`: before/after images for the refinement pass (hero at desktop and phone sizes, homepage rhythm, phone fixes), and `phones/`: the phone sliders, the split screen and "Talk to us" |
+| [docs/screenshots/](docs/screenshots/) | Screenshots of the final build at 1440 px and 390 px, the opening sequence frame by frame, `compare-*.jpg` before/after images against the first preview (kept in `screenshots/v1/`), `refine/`: before/after images for the refinement pass (hero at desktop and phone sizes, homepage rhythm, phone fixes), and `phones/`: the phone sliders, the split screen and "Talk to us", and (`fifth-*.jpg`) the shorter homepage introduction and the slider's "View more" card |
 
 ## Quick start
 
@@ -141,13 +141,15 @@ npm run qa:reveals
 npm run qa:text-over-image
 ```
 
-- `qa:coverage` checks that every source text block and image appears on its destination page.
+- `qa:coverage` checks that every source text block and image appears on its destination page (text
+  shortened on request is listed as edited, with where its words went).
 - `qa:audit` loads every page at 375, 390, 768, 1440 and 1920 px: console errors, failed requests, overflow,
   headings, images, text size, touch targets, skip link, internal links and anchors, and an axe-core scan.
 - `qa:interactions` exercises the menu, header, homepage showcase and craftsmanship panels (including the
   split screen on phones), the touch sliders, the "Talk to us" button and panel, Work index, project pages
   (Back, next/previous, view-transition names), keyboard order, testimonials, image viewer, forms, section
-  navigation, reduced motion, parallax rules and no-JavaScript behaviour. It never submits a form and never
+  navigation, reduced motion, parallax rules and no-JavaScript behaviour, the homepage introduction, and that
+  no page states a number of projects. It never submits a form and never
   follows a `tel:` or `mailto:` link.
 - `qa:intro` checks the homepage opening sequence: first and repeat visits, skip (button, Escape, scroll),
   replay, reduced motion, a slow or failed hero image, direct links, no JavaScript, and phones at 375 and 390.

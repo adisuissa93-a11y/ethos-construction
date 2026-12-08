@@ -81,9 +81,16 @@ ART_DIRECTION = {
     ('/', 'Ethos-Construction-Kingstown-05.jpg'): 'Homepage showcase uses Kingstown-10 (same project, the whole facade, '
                                                  'suited to the wide stage); Kingstown-05 remains on /work/ and '
                                                  '/portfolio/kingstown-street/',
-    ('/', 'Ethos-Construction-Newspaper-09.jpg'): 'Homepage showcase uses Newspaper-07 (same project, balconies with the '
-                                                 'Shard, suited to the wide stage); Newspaper-09 remains on /work/ and '
-                                                 '/portfolio/newspaper-house/',
+}
+
+# Source text deliberately shortened on request (fifth pass). Each entry names where its words
+# went; build-content.py checks that every phrase used is lifted word for word.
+EDITED = {
+    ('/', 'At Ethos Construction, we believe'): 'Homepage introduction shortened on request: now the statement '
+        '"Good design and quality construction enriches lives." (this paragraph\'s words)',
+    ('/', 'We are a specialist main contractor delivering'): 'Homepage introduction shortened on request: now three facts '
+        'in this paragraph\'s words ("Prime residential and residential-led mixed-use projects", '
+        '"Three generations of construction expertise")',
 }
 
 report = {}
@@ -96,7 +103,7 @@ for key, page in INV.items():
         missing_total += 1
         continue
     text, raw = page_text(path)
-    found, missing, images, notes = 0, [], [], []
+    found, missing, images, notes, edited = 0, [], [], [], []
     seen = set()
     for block in page['blocks']:
         kind, value = block[0], block[1]
@@ -128,8 +135,11 @@ for key, page in INV.items():
                 continue
             seen.add(n)
             candidates = {n, n.replace(': ', ' '), n.rstrip(':'), n.replace(' – ', ' ')}
+            reason = next((why for (route_, prefix), why in EDITED.items() if route_ == r and part.startswith(prefix)), None)
             if any(c in text for c in candidates):
                 found += 1
+            elif reason:
+                edited.append({'kind': kind, 'text': part, 'reason': reason})
             else:
                 missing.append({'kind': kind, 'text': part})
                 missing_total += 1
@@ -141,7 +151,7 @@ for key, page in INV.items():
     src_desc = page.get('meta', {}).get('description')
     if src_desc and (not desc or norm(desc.group(1)) != norm(src_desc)):
         notes.append('meta description differs from source')
-    report[key] = {'route': r, 'text_blocks_found': found, 'missing': missing, 'images': images, 'notes': notes}
+    report[key] = {'route': r, 'text_blocks_found': found, 'missing': missing, 'edited': edited, 'images': images, 'notes': notes}
 
 os.makedirs(os.path.join(ROOT, 'qa-output'), exist_ok=True)
 json.dump(report, open(os.path.join(ROOT, 'qa-output/content-coverage.json'), 'w', encoding='utf-8'), indent=2, ensure_ascii=False)
@@ -157,5 +167,7 @@ for key, r in report.items():
           f"{sum(1 for i in imgs if i['status'] == 'MISSING')} missing" + (f" | {'; '.join(r['notes'])}" if r['notes'] else ''))
     for m in r['missing']:
         print(f"    MISSING {m['kind']}: {m['text'][:140]}")
+    for m in r.get('edited', []):
+        print(f"    EDITED  {m['kind']}: {m['text'][:70]}... -> {m['reason'][:90]}")
 print('TOTAL MISSING:', missing_total)
 sys.exit(1 if missing_total else 0)

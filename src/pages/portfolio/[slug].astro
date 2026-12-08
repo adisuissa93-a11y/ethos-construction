@@ -74,7 +74,6 @@ if (rest.length !== g1.length + g2.length) throw new Error(`Image accounting fai
             <li><a href="/work/">Work</a></li>
             <li><span aria-current="page">{name}</span></li>
           </ol>
-          <span class="crumbs__pos num" aria-hidden="true">{pad(position)} / {pad(projects.length)}</span>
         </nav>
         <h1 class="p-open__title" data-lines>
           <span class="p-open__name">{name}</span><span class="visually-hidden">, </span>
@@ -208,7 +207,7 @@ if (rest.length !== g1.length + g2.length) throw new Error(`Image accounting fai
       <Img name={next.hero} focus={next.heroFocus} sizes="100vw" class="p-next__media" aperture vtProject={`/portfolio/${next.slug}/`} />
       <span class="p-next__shade" aria-hidden="true"></span>
       <span class="container p-next__text">
-        <span class="label p-next__label" id="next-label">Next project <span class="num">{pad(position % projects.length + 1)} / {pad(projects.length)}</span></span>
+        <span class="label p-next__label" id="next-label">Next project</span>
         <span class="p-next__name">{nextName}</span>
         <span class="p-next__meta">
           {next.card.location} <span class="num">{next.card.value}</span>
@@ -220,7 +219,7 @@ if (rest.length !== g1.length + g2.length) throw new Error(`Image accounting fai
       <a class="arrow-link arrow-link--back" href={`/portfolio/${prev.slug}/`}>
         <span class="arrow" aria-hidden="true"></span> Previous: {prevName}
       </a>
-      <a class="arrow-link" href="/work/">All {projects.length} projects <span class="arrow" aria-hidden="true"></span></a>
+      <a class="arrow-link" href="/work/">All projects <span class="arrow" aria-hidden="true"></span></a>
     </div>
   </nav>
 
@@ -304,8 +303,7 @@ if (rest.length !== g1.length + g2.length) throw new Error(`Image accounting fai
     /* white, not the muted grey: this sits on a photograph, so hierarchy comes from weight */
     color: var(--on-dark);
   }
-  .crumbs [aria-current],
-  .crumbs__pos {
+  .crumbs [aria-current] {
     font-weight: 400;
   }
   .crumbs ol {
@@ -330,9 +328,6 @@ if (rest.length !== g1.length + g2.length) throw new Error(`Image accounting fai
   .crumbs a:hover {
     text-decoration: underline;
     text-underline-offset: 0.25em;
-  }
-  .crumbs__pos {
-    letter-spacing: 0.08em;
   }
   .p-open__title {
     display: grid;
@@ -614,9 +609,6 @@ if (rest.length !== g1.length + g2.length) throw new Error(`Image accounting fai
     gap: 1rem;
     color: var(--on-dark);
   }
-  .p-next__label .num {
-    color: var(--on-dark-muted);
-  }
   .p-next__name {
     font-family: var(--font-serif);
     font-size: var(--display-l);
@@ -685,9 +677,6 @@ if (rest.length !== g1.length + g2.length) throw new Error(`Image accounting fai
     }
     .p-team__list {
       grid-template-columns: 1fr;
-    }
-    .crumbs__pos {
-      display: none;
     }
   }
 </style>
