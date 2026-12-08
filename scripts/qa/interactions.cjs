@@ -242,26 +242,196 @@ const active = (page) => page.evaluate(() => {
     await ctx.close();
   }
 
-  // ---------------------------------------------------------------- showcase + craft on phones
+  // ---------------------------------------------------------------- sliders on phones (390)
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     const page = await ctx.newPage();
     await page.goto(base + '/', { waitUntil: 'networkidle' });
-    const m = await page.evaluate(() => {
-      const s = document.querySelector('[data-showcase]');
-      const items = [...document.querySelectorAll('[data-showcase-item]')];
-      return {
-        staged: s.classList.contains('is-stage'),
-        inert: document.querySelectorAll('[data-showcase] [inert]').length,
-        indexHidden: document.querySelector('[data-showcase-index]').hidden || getComputedStyle(document.querySelector('[data-showcase-index]')).display === 'none',
-        links: items.map((it) => [...it.querySelectorAll('a')].filter((a) => a.tabIndex >= 0).length),
-        clips: items.map((it) => getComputedStyle(it.querySelector('[data-showcase-figure]')).clipPath),
-      };
+    const sw = page.locator('.sw');
+    const bar = page.locator('.sw + .rail-bar');
+    const st = await sw.evaluate((r) => ({
+      rail: r.classList.contains('is-rail'),
+      list: r.getAttribute('role'),
+      role: r.parentElement.getAttribute('role'),
+      desc: r.parentElement.getAttribute('aria-roledescription'),
+      label: r.parentElement.getAttribute('aria-label'),
+      bar: !!r.parentElement.querySelector(':scope > .rail-bar:not([hidden])'),
+      scrolls: r.scrollWidth > r.clientWidth,
+      edge: Math.round(r.children[0].getBoundingClientRect().left),
+      slides: r.children.length,
+      links: [...r.children].map((li) => [...li.querySelectorAll('a')].filter((a) => a.tabIndex >= 0).length),
+      desktopHidden: getComputedStyle(document.querySelector('.showcase__items')).display === 'none',
+    }));
+    check('slider@390: Selected Work is a slider (a labelled carousel region holding the list and its controls)', st.rail && st.list === 'list' && st.role === 'region' && st.desc === 'carousel' && st.label === 'Selected projects' && st.bar && st.scrolls, JSON.stringify(st));
+    check('slider@390: the first project sits on the page margin (the next one shows at the edge)', st.edge === 20, `left=${st.edge}`);
+    check('slider@390: six projects and an "All projects" card, one link each', st.slides === 7 && st.links.every((n) => n === 1), JSON.stringify(st.links));
+    check('slider@390: the desktop showcase is not shown', st.desktopHidden);
+    const fetched = await page.evaluate(() => {
+      const names = [...document.querySelectorAll('.showcase__items img, .trio img')].map((i) => (i.getAttribute('src') || '').split('?')[0]).filter(Boolean);
+      const got = performance.getEntriesByType('resource').map((e) => new URL(e.name).pathname);
+      return names.filter((n) => got.includes(n)).length;
     });
-    check('showcase@390: vertical sequence (no sticky stage, nothing inert)', !m.staged && m.inert === 0, JSON.stringify(m));
-    check('showcase@390: one tab stop per project', m.links.every((n) => n === 1), JSON.stringify(m.links));
-    const panels = await page.locator('.craft__panel').evaluateAll((ps) => ps.map((p) => Math.round(p.getBoundingClientRect().width)));
-    check('craft@390: two full-width compositions', panels.length === 2 && panels.every((w) => w >= 340), JSON.stringify(panels));
+    check('slider@390: hidden desktop photographs are not downloaded', fetched === 0, `${fetched} fetched`);
+    const eagerSet = () => sw.evaluate((r) => [...r.children].map((li, k) => (li.querySelector('img')?.loading === 'eager' ? k : -1)).filter((k) => k >= 0).join(','));
+    await sw.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(400);
+    const e0 = await eagerSet();
+    check('slider@390: as it comes near, the first two photographs are fetched (not all six)', e0 === '0,1', e0);
+    check('slider@390: counter starts at 01 / 06', (await bar.locator('.rail-count').textContent()).replace(/\s/g, '') === '01/06');
+    check('slider@390: Previous disabled at the start', await bar.locator('[data-rail-prev]').isDisabled());
+    const nb = await bar.locator('[data-rail-next]').boundingBox();
+    check('slider@390: buttons at least 44px', nb && nb.width >= 44 && nb.height >= 44, nb && `${Math.round(nb.width)}x${Math.round(nb.height)}`);
+    await bar.locator('[data-rail-next]').click();
+    await page.waitForTimeout(900);
+    const two = await page.evaluate(() => ({ count: document.querySelector('.sw + .rail-bar .rail-count').textContent.replace(/\s/g, ''), x: document.querySelector('.sw').scrollLeft, at: document.querySelectorAll('.sw > *')[1].offsetLeft - document.querySelectorAll('.sw > *')[0].offsetLeft }));
+    check('slider@390: Next glides to the second project (02 / 06)', two.count === '02/06' && Math.abs(two.x - two.at) < 3, JSON.stringify(two));
+    check('slider@390: position announced politely', /2 of 6/.test(await bar.locator('[data-rail-status]').textContent()));
+    const e1 = await eagerSet();
+    check('slider@390: once the reader moves on, the next two are fetched ahead', e1 === '0,1,2,3', e1);
+    // a swipe is the browser's own scrolling: jump to the end as a long swipe would
+    await sw.evaluate((r) => r.scrollTo({ left: r.scrollWidth, behavior: 'auto' }));
+    await page.waitForTimeout(500);
+    check('slider@390: at the end the counter reads 06 / 06 and Next is disabled', (await bar.locator('.rail-count').textContent()).replace(/\s/g, '') === '06/06' && (await bar.locator('[data-rail-next]').isDisabled()));
+    const seenAtEnd = await sw.evaluate((r) => [...r.children].filter((li) => { const b = li.getBoundingClientRect(); return b.right > 0 && b.left < innerWidth; }).every((li) => !li.querySelector('img') || li.querySelector('img').loading === 'eager'));
+    check('slider@390: after a long swipe to the end, every photograph on screen is fetched', seenAtEnd);
+
+    // Construction and Joinery: a split screen
+    const craft = page.locator('[data-craft]');
+    await craft.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    const c1 = await craft.evaluate((c) => {
+      const ps = [...c.querySelectorAll('[data-craft-panel]')];
+      const ws = ps.map((p) => Math.round(p.getBoundingClientRect().width));
+      const picks = [...c.querySelectorAll('[data-craft-pick]')];
+      return { split: c.classList.contains('is-split'), ws, top: ps.map((p) => Math.round(p.getBoundingClientRect().top)), picks: picks.map((b) => [b.hidden, b.getAttribute('aria-expanded'), b.getAttribute('aria-controls')]), texts: [1, 2].map((n) => getComputedStyle(document.getElementById('craft-text-' + n)).display !== 'none') };
+    });
+    check('craft@390: both panels side by side in one screen', c1.split && c1.top[0] === c1.top[1] && c1.ws[0] > c1.ws[1] * 3, JSON.stringify(c1));
+    check('craft@390: the narrow panel has a labelled control; only the open panel\'s text shows', c1.picks[0][0] && !c1.picks[1][0] && c1.picks[1][1] === 'false' && c1.picks[1][2] === 'craft-text-2' && c1.texts[0] && !c1.texts[1], JSON.stringify(c1));
+    const pb = await page.locator('[data-craft-panel="2"] [data-craft-pick]').boundingBox();
+    check('craft@390: the control is the whole narrow strip (well over 44px)', pb && pb.width >= 44 && pb.height >= 300, pb && `${Math.round(pb.width)}x${Math.round(pb.height)}`);
+    await page.locator('[data-craft-panel="2"] [data-craft-pick]').tap();
+    await page.waitForTimeout(900);
+    const c2 = await craft.evaluate((c) => ({ active: c.dataset.active, ws: [...c.querySelectorAll('[data-craft-panel]')].map((p) => Math.round(p.getBoundingClientRect().width)), text2: getComputedStyle(document.getElementById('craft-text-2')).display !== 'none' }));
+    check('craft@390: tapping Joinery opens it, with its text', c2.active === '2' && c2.ws[1] > c2.ws[0] * 3 && c2.text2, JSON.stringify(c2));
+    await page.locator('[data-craft-panels]').evaluate((box) => {
+      const r = box.getBoundingClientRect();
+      const y = r.top + r.height / 2;
+      const ev = (type, x) => box.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'touch', clientX: x, clientY: y, isPrimary: true }));
+      ev('pointerdown', r.left + r.width * 0.2);
+      ev('pointerup', r.left + r.width * 0.8);
+    });
+    await page.waitForTimeout(300);
+    check('craft@390: a swipe to the right goes back to Construction', (await craft.getAttribute('data-active')) === '1');
+    await page.locator('[data-craft-panel="2"] [data-craft-pick]').focus();
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(300);
+    check('craft@390: keyboard: Enter on the control opens the panel and moves focus to its link', (await craft.getAttribute('data-active')) === '2' && /Joinery/i.test(await active(page)), await active(page));
+
+    // Project photographs and the Construction page's selected work
+    await page.goto(base + '/portfolio/harford-manor/', { waitUntil: 'networkidle' });
+    const far = await page.locator('.gallery').last().evaluate((g) => [...g.querySelectorAll('img')].filter((i) => i.loading === 'eager').length);
+    check('slider@390: a slider far down the page fetches nothing yet', far === 0, `${far} fetched`);
+    const g = await page.locator('.gallery').evaluateAll((gs) => gs.map((g) => ({ rail: g.classList.contains('is-rail'), count: g.nextElementSibling?.querySelector('.rail-count')?.textContent.replace(/\s/g, ''), n: g.querySelectorAll('.gallery__item').length, h: [...g.querySelectorAll('.gallery__item')].map((i) => Math.round(i.getBoundingClientRect().height)) })));
+    check('slider@390: project galleries are sliders of equal-height photographs', g.length > 0 && g.every((x) => x.rail && x.count === `01/${String(x.n).padStart(2, '0')}` && new Set(x.h).size === 1), JSON.stringify(g));
+    await page.goto(base + '/construction/', { waitUntil: 'networkidle' });
+    const rel = await page.locator('.related__grid').evaluate((r) => ({ rail: r.classList.contains('is-rail'), n: r.children.length, tops: [...r.children].map((c) => Math.round(c.getBoundingClientRect().top)) }));
+    check('slider@390: Construction "Selected work" is a slider', rel.rail && rel.n === 3 && new Set(rel.tops).size === 1, JSON.stringify(rel));
+    await ctx.close();
+  }
+
+  // ---------------------------------------------------------------- sliders off on desktop (1440)
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto(base + '/portfolio/harford-manor/', { waitUntil: 'networkidle' });
+    const d = await page.evaluate(() => ({ rails: document.querySelectorAll('.is-rail').length, bars: [...document.querySelectorAll('.rail-bar')].filter((b) => !b.hidden).length, regions: document.querySelectorAll('[aria-roledescription="carousel"]').length }));
+    check('slider@1440: no slider on desktop (gallery keeps its layout, no carousel roles)', d.rails === 0 && d.bars === 0 && d.regions === 0, JSON.stringify(d));
+    await ctx.close();
+  }
+
+  // ---------------------------------------------------------------- Talk to us (390 + 1440)
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    const posts = [];
+    page.on('request', (r) => r.method() !== 'GET' && posts.push(`${r.method()} ${r.url()}`));
+    const navs = [];
+    page.on('framenavigated', (f) => f === page.mainFrame() && navs.push(f.url()));
+    for (const r of ['/', '/about-us/', '/work/', '/construction/', '/joinery/', '/portfolio/victor-wharf/', '/privacy-policy/', '/contact/']) {
+      await page.goto(base + r, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(300);
+      const f = await page.locator('[data-ttu-float]').evaluate((a) => ({ shown: getComputedStyle(a).display !== 'none' && getComputedStyle(a).visibility !== 'hidden', href: a.getAttribute('href'), text: a.textContent.trim(), w: a.getBoundingClientRect().width, h: a.getBoundingClientRect().height }));
+      if (r === '/contact/') {
+        // The contact page opens on its own form: the button steps aside until it scrolls away.
+        check('talk@390 /contact/: steps aside while the page\'s own form is on screen', !f.shown && f.href === '/contact/', JSON.stringify(f));
+      } else {
+        check(`talk@390 ${r}: "Talk to us" visible on arrival (a link to the contact page without JavaScript)`, f.shown && f.href === '/contact/' && f.text === 'Talk to us' && f.h >= 44, JSON.stringify(f));
+      }
+    }
+    await page.goto(base + '/about-us/', { waitUntil: 'networkidle' });
+    await page.locator('[data-ttu-float]').tap();
+    await page.waitForTimeout(700);
+    const dlg = page.locator('dialog[data-ttu]');
+    check('talk@390: opens a modal panel (the button says so: aria-haspopup="dialog")', (await dlg.evaluate((d) => d.open && d.matches(':modal'))) && (await page.locator('[data-ttu-float]').getAttribute('aria-haspopup')) === 'dialog');
+    check('talk@390: focus on Close', (await active(page)).includes('Close'), await active(page));
+    const routes = await dlg.locator('.ttu__route').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    check('talk@390: telephone, email and call back routes', routes.length === 3 && routes[0].startsWith('tel:') && routes[1].startsWith('mailto:') && routes[2] === '#callback', routes.join(' '));
+    const sheet = await dlg.locator('.ttu__sheet').boundingBox();
+    check('talk@390: a sheet that rises from the bottom edge', sheet && Math.abs(sheet.y + sheet.height - 844) < 2 && sheet.width === 390, sheet && JSON.stringify(sheet));
+    check('talk@390: page scroll locked', (await page.evaluate(() => document.documentElement.style.overflow)) === 'hidden');
+    let inside = true;
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press('Tab');
+      inside = inside && (await page.evaluate(() => !!document.activeElement.closest('dialog[open]')));
+    }
+    check('talk@390: Tab goes round the panel (stays inside)', inside);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(800);
+    check('talk@390: Escape closes and focus returns to the button', !(await dlg.evaluate((d) => d.open)) && (await active(page)).includes('ttu-float'), await active(page));
+    // "Request a Call Back" takes the reader to the form on the same page (nothing is submitted)
+    await page.locator('[data-ttu-float]').tap();
+    await page.waitForTimeout(700);
+    await dlg.locator('[data-ttu-form]').tap();
+    await page.waitForTimeout(1600);
+    const cb = await page.evaluate(() => ({ open: document.querySelector('dialog[data-ttu]').open, focus: document.activeElement?.id, top: Math.round(document.getElementById('callback').getBoundingClientRect().top) }));
+    check('talk@390: Call back closes the panel and puts the cursor in the form\'s first field', !cb.open && /^callback-/.test(cb.focus || '') && cb.top < 844, JSON.stringify(cb));
+    await page.waitForTimeout(500);
+    check('talk@390: the floating button steps aside while the form is on screen', await page.locator('[data-ttu-float]').evaluate((a) => a.classList.contains('is-away') && getComputedStyle(a).visibility === 'hidden'));
+    // and while a slider's buttons pass beneath it
+    await page.goto(base + '/', { waitUntil: 'networkidle' });
+    await page.evaluate(() => { const b = document.querySelector('.sw + .rail-bar'); scrollBy(0, b.getBoundingClientRect().bottom - innerHeight + 20); });
+    await page.waitForTimeout(700);
+    const over = await page.evaluate(() => { const f = document.querySelector('[data-ttu-float]'); const n = document.querySelector('.sw + .rail-bar [data-rail-next]').getBoundingClientRect(); const hit = document.elementFromPoint(n.left + n.width / 2, n.top + n.height / 2); return { away: f.classList.contains('is-away'), hit: !!hit?.closest('[data-rail-next]') }; });
+    check('talk@390: steps aside while a slider\'s buttons pass beneath it (they stay tappable)', over.away && over.hit, JSON.stringify(over));
+    // folds while scrolling down, unfolds on the way back up
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.waitForTimeout(300);
+    for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 150); await page.waitForTimeout(50); }
+    await page.waitForTimeout(600);
+    const down = await page.locator('[data-ttu-float]').evaluate((a) => [a.classList.contains('is-compact'), Math.round(a.getBoundingClientRect().width)]);
+    for (let i = 0; i < 2; i++) { await page.mouse.wheel(0, -150); await page.waitForTimeout(50); }
+    await page.waitForTimeout(600);
+    const up = await page.locator('[data-ttu-float]').evaluate((a) => [a.classList.contains('is-compact'), Math.round(a.getBoundingClientRect().width)]);
+    check('talk@390: folds to a 48px mark while scrolling down, unfolds when scrolling up', down[0] && down[1] === 48 && !up[0] && up[1] > 100, `${down} / ${up}`);
+    check('talk: no form submitted and no tel:/mailto: followed', posts.length === 0 && navs.every((u) => u.startsWith(base)), posts.join(' '));
+    await ctx.close();
+  }
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto(base + '/work/', { waitUntil: 'networkidle' });
+    const h = await page.evaluate(() => ({ float: getComputedStyle(document.querySelector('[data-ttu-float]')).display, cta: document.querySelector('.nav-cta')?.textContent.trim(), contact: !!document.querySelector('.nav-desktop a[href="/contact/"]:not(.nav-cta)') }));
+    check('talk@1440: the header carries "Talk to us" (the floating button is not shown); Contact stays in the navigation', h.float === 'none' && h.cta === 'Talk to us' && h.contact, JSON.stringify(h));
+    await page.locator('.nav-cta').click();
+    await page.waitForTimeout(800);
+    const sheet = await page.locator('dialog[data-ttu] .ttu__sheet').boundingBox();
+    check('talk@1440: a side panel from the right', sheet && Math.round(sheet.x + sheet.width) === 1440 && sheet.height === 900 && sheet.width <= 460, sheet && JSON.stringify(sheet));
+    await page.mouse.click(200, 450);
+    await page.waitForTimeout(800);
+    check('talk@1440: a click outside the panel closes it; focus returns to the header button', !(await page.locator('dialog[data-ttu]').evaluate((d) => d.open)) && (await active(page)).includes('nav-cta'), await active(page));
+    await page.goto(base + '/contact/', { waitUntil: 'networkidle' });
+    const c = await page.evaluate(() => ({ form: document.querySelector('[data-ttu-form]').getAttribute('href'), more: !!document.querySelector('.ttu__more') }));
+    check('talk: on the contact page, Call back leads to its own form and there is no "Contact page" link', c.form === '#enquiry' && !c.more, JSON.stringify(c));
     await ctx.close();
   }
 
@@ -501,6 +671,8 @@ const active = (page) => page.evaluate(() => {
     await page.goto(base + '/', { waitUntil: 'load' });
     const t = await page.locator('.t-slide').evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().height > 0 && getComputedStyle(e).visibility !== 'hidden').length);
     check('no-JS: every testimonial readable', t === 6, `${t} visible`);
+    const nj = await page.evaluate(() => ({ sw: document.querySelector('.sw').scrollWidth > document.querySelector('.sw').clientWidth, craft: [...document.querySelectorAll('.craft__panel')].map((p) => Math.round(p.getBoundingClientRect().width)), float: document.querySelector('[data-ttu-float]').getAttribute('href') }));
+    check('no-JS: Selected Work still swipes; craft panels stacked full width; "Talk to us" links to the contact page', nj.sw && nj.craft.every((w) => w >= 340) && nj.float === '/contact/', JSON.stringify(nj));
     await page.goto(base + '/portfolio/harford-manor/', { waitUntil: 'load' });
     const href = await page.locator('.gallery__item').first().getAttribute('href');
     const res = await page.request.get(base + href);

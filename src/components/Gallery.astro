@@ -8,7 +8,7 @@
  * Full plates run to the edges of the window. `tone="dark"` sets it inside a dark chapter.
  */
 import Img from './Img.astro';
-import { viewerImage } from '../lib/images';
+import { getAsset, viewerImage } from '../lib/images';
 
 interface Props {
   images: string[];
@@ -47,7 +47,16 @@ const sizesFor = (kind: Kind, k: number) =>
         : '(min-width: 960px) 30vw, 92vw';
 ---
 
-<div class:list={['gallery container', `gallery--${tone}`]} role="group" aria-label={label}>
+<div
+  class:list={['gallery container', `gallery--${tone}`]}
+  role="group"
+  aria-label={label}
+  data-rail="phone"
+  data-rail-slides=".gallery__item"
+  data-rail-label={label}
+  data-rail-bar="container"
+  data-rail-motion
+>
   {
     rows.map((row) => (
       <div class:list={['gallery__row', `gallery__row--${row.kind}`]}>
@@ -57,6 +66,7 @@ const sizesFor = (kind: Kind, k: number) =>
             href={large[item.index - startIndex].src}
             data-viewer-open={viewer}
             data-viewer-index={item.index}
+            style={`--ar:${(getAsset(item.name).width / getAsset(item.name).height).toFixed(4)}`}
           >
             <Img name={item.name} sizes={sizesFor(row.kind, k)} zoom aperture={apertureFor(row.kind, k)} />
             <span class="visually-hidden">(view larger)</span>
@@ -111,24 +121,35 @@ const sizesFor = (kind: Kind, k: number) =>
   .gallery__row--pair-rev .gallery__item:last-child {
     grid-column: 7 / span 6;
   }
+  /* Phones: the photographs become one sideways rail of equal height, each at its own
+     proportions (only a very wide photograph is trimmed at the sides to fit the screen). A tap
+     still opens the image viewer at that photograph, uncropped. */
   @media (max-width: 767px) {
     .gallery {
-      gap: var(--space-m);
+      --rail-h: min(66vw, 420px);
+      --rail-gap: 10px;
+      display: flex;
+      width: auto;
+      gap: var(--rail-gap);
     }
     .gallery__row {
-      row-gap: var(--space-m);
+      display: contents;
     }
-    .gallery__row .gallery__item {
-      grid-column: 1 / -1 !important;
-      margin-top: 0 !important;
+    .gallery .gallery__item {
+      flex: 0 0 auto;
+      width: min(calc(var(--rail-h) * var(--ar, 1.5)), 86vw);
+      height: var(--rail-h);
+      margin: 0 !important;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
     }
-    .gallery__row--pair .gallery__item:last-child,
-    .gallery__row--pair-rev .gallery__item:first-child {
-      width: 78%;
-      justify-self: end;
+    .gallery__item :global(.media) {
+      height: 100%;
     }
-    .gallery__row--inset .gallery__item {
-      width: 88%;
+    .gallery__item :global(img) {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
   }
 </style>

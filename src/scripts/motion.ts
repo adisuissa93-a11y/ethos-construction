@@ -27,6 +27,11 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
    [data-preload="idle"] loads as soon as the page is idle (the next project on a project page). */
 const lazyImgs = (scope: ParentNode) => Array.from(scope.querySelectorAll<HTMLImageElement>('img[loading="lazy"]'));
 const load = (img: HTMLImageElement) => {
+  // An image with no box is in a layout this screen does not show (the desktop showcase on a
+  // phone, which has its own slider): leave it to native lazy loading, which never fetches it.
+  if (!img.getClientRects().length) return;
+  // A slider that is active (src/scripts/rail.ts) fetches its own photographs as the reader swipes.
+  if (img.closest('.is-rail')) return;
   if (img.loading === 'lazy') img.loading = 'eager';
 };
 

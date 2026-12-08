@@ -8,6 +8,7 @@ import { getImage } from 'astro:assets';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Callback from '../components/Callback.astro';
+import TalkToUs from '../components/TalkToUs.astro';
 import { getAsset } from '../lib/images';
 import site from '../content/site.json';
 
@@ -54,6 +55,10 @@ const org = {
   },
   sameAs: site.social.map((s) => s.href),
 };
+// Where "Request a Call Back" in the Talk to us panel leads: the form at the foot of this page,
+// the contact page's own form, or (on pages without a form) the contact page.
+const path = Astro.url.pathname;
+const formHref = showCallback ? '#callback' : path === '/contact/' ? '#enquiry' : '/contact/#enquiry';
 const crumbs = breadcrumbs && {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -138,6 +143,7 @@ const crumbs = breadcrumbs && {
     <slot name="intro" />
     <a class="skip-link" href="#main">Skip to content</a>
     <Header />
+    <TalkToUs formHref={formHref} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
@@ -146,6 +152,7 @@ const crumbs = breadcrumbs && {
     <script>
       import '../scripts/motion';
       import '../scripts/forms';
+      import '../scripts/rail';
     </script>
   </body>
 </html>

@@ -1,14 +1,16 @@
 # QA report
 
-What was checked, how, and what came out, for the second design pass ("architecture revealed") and the
-refinement pass that followed it (pacing, image reveals, phones; section 10). Every number here comes from
+What was checked, how, and what came out, for the second design pass ("architecture revealed"), the
+refinement pass that followed it (pacing, image reveals, phones; section 10) and the phone pass after that
+(sliders, the split screen and "Talk to us"; section 11). Every number here comes from
 a run against the final production build (`npm run build`, served by `npm run preview`) in a Linux
 container with headless Chromium. Results that were not measured, or could not be, are listed at the end
 rather than estimated.
 
 Review screenshots of the final build are in [docs/screenshots/](screenshots/); the first pass is kept in
 [docs/screenshots/v1/](screenshots/v1/) for comparison, and the refinement pass's before/after images are in
-[docs/screenshots/refine/](screenshots/refine/).
+[docs/screenshots/refine/](screenshots/refine/), and the phone pass's in
+[docs/screenshots/phones/](screenshots/phones/).
 
 ## Summary
 
@@ -19,11 +21,12 @@ Review screenshots of the final build are in [docs/screenshots/](screenshots/); 
 | Content fidelity | `npm run qa:coverage` | every source text block and image has a home: **0 missing** across 21 pages (3 recorded art-direction exceptions on the homepage) |
 | Page audit | `npm run qa:audit` | 21 routes × 5 widths (375, 390, 768, 1440, 1920): **0 issues** |
 | Accessibility scan | axe-core 4.14 in the audit, at 375, 390 and 1440 | **0 violations** (WCAG 2.0/2.1/2.2 A and AA rules plus best-practice) |
-| Internal links and anchors | audit | 96 unique internal links, **0 broken**; every `#anchor` target exists |
+| Internal links and anchors | audit | 98 unique internal links, **0 broken**; every `#anchor` target exists |
 | Opening sequence | `npm run qa:intro` | **42/42 passed** (now including phones at 375 and 390) |
 | Image loading and reveals | `npm run qa:reveals` (new) | **17/17 passed** on a throttled 5 Mbit/s connection |
-| Interactions | `npm run qa:interactions` | **99/99 passed** |
-| Text over photographs | `npm run qa:text-over-image` | 154 regions measured, **0 below** WCAG contrast at the 90th percentile |
+| Interactions | `npm run qa:interactions` | **145/145 passed** (49 new: sliders, split screen, "Talk to us") |
+| Text over photographs | `npm run qa:text-over-image` | 166 regions measured (12 new: slider captions, craft panels), **0 below** WCAG contrast at the 90th percentile |
+| Phone page length | page height at 390 × 844 | homepage **12.8 → 7.6 screens**, Harford Manor 12.4 → 9.1, Construction 10.1 → 8.5 (section 11) |
 | Lab performance | Lighthouse 12, mobile and desktop | Performance 98–100 mobile and 100 desktop on all 8 pages tested; CLS 0 everywhere; Accessibility and Best Practices 100 |
 | External links | - | **not verified** (blocked by the build environment's network policy) |
 
@@ -104,7 +107,7 @@ The sequence animates only `transform`, `clip-path` and `opacity`. An earlier ve
 animating its size and position, which Lighthouse measured as a 0.19 layout shift; it was rebuilt from
 hairlines that scale, and the homepage CLS is now 0.
 
-## 5. Interaction tests (99/99)
+## 5. Interaction tests (145/145)
 
 `scripts/qa/interactions.cjs` drives the site with Playwright:
 
@@ -112,8 +115,9 @@ hairlines that scale, and the homepage CLS is now 0.
 |---|---|
 | Mobile menu (11) | toggle replaces the nav under 960 px; opens with `aria-expanded`; focus moves in; current page marked; page scroll locked; Tab stays inside; Escape closes; focus returns; scroll unlocked; links navigate |
 | Header (4) | stays at the top; transparent over an opening photograph and solid once past it; height constant (84 → 84 px); homepage CLS 0.0000 across load and scroll |
-| Showcase (8) | sticky stage on large screens without taking over the scroll; the visible photograph, title and index number belong to the same project at nine scroll positions; rapid scrolling settles into a matched state; the index buttons bring a project forward; off-stage projects are inert; one link per project; at 390 px a plain vertical sequence with nothing inert |
-| Craftsmanship (5) | balanced at rest; hover expands a panel to about 60/40; the text below does not reflow; keyboard focus expands the focused panel; two full-width compositions on phones |
+| Showcase (6) | sticky stage on large screens without taking over the scroll; the visible photograph, title and index number belong to the same project at nine scroll positions; rapid scrolling settles into a matched state; the index buttons bring a project forward; off-stage projects are inert; one link per project |
+| Craftsmanship (4) | balanced at rest; hover expands a panel to about 60/40; the text below does not reflow; keyboard focus expands the focused panel |
+| Phone sliders, split screen, "Talk to us" (49) | see section 11 |
 | Work page (6) | the index lists all 12 projects and the plates the same 12 in the same order; the preview frame follows the pointer and keyboard focus; it is hidden from assistive technology; every plate names its own project as the transition target |
 | Project pages (7) | opens at the top with its title; the opening photograph is the transition destination; the header is transparent over it; Back returns to the same place on the Work page with no opening sequence; Next and Previous follow the Work order and wrap from the last project to the first |
 | Keyboard (2) | 60 Tab stops on the homepage, none on hidden or inert content; no project link repeated in sequence |
@@ -124,9 +128,10 @@ hairlines that scale, and the homepage CLS is now 0.
 | Section navigation (4) | sticks below the header; an anchored section clears both bars; the current section is marked on scroll; a direct `#anchor` URL lands below the bars |
 | Reduced motion (3) | all content visible immediately; no parallax; no smooth scrolling |
 | Parallax (2) | applied on a fine pointer and kept small; off on touch devices |
-| No JavaScript (6) | content visible on three page types; the menu link falls back to the footer navigation; all six testimonials readable; gallery links open the large image |
+| No JavaScript (7) | content visible on three page types; the menu link falls back to the footer navigation; all six testimonials readable; gallery links open the large image; Selected Work still swipes, the craft panels stack and "Talk to us" links to the contact page |
 
-**Forms:** at no point was a real enquiry sent. The tests assert that no network request leaves the page.
+**Forms:** at no point was a real enquiry sent. The tests assert that no network request leaves the page,
+and the "Talk to us" tests that no `tel:` or `mailto:` link is followed.
 
 ## 6. Text over photographs
 
@@ -145,6 +150,9 @@ header while it is transparent). Automated checkers such as axe cannot judge con
 
 Regions: the header navigation and logo over all 16 openings, the homepage headline and credit, the
 About/Construction/Joinery titles, and each of the 12 project openings' name, place, breadcrumb and facts row.
+The phone pass added the Construction and Joinery panels' titles and links (and, on phones, the narrow
+panel's vertical name) and the captions of the six homepage slides on phones, each measured at its
+resting place in the slider.
 
 | Run | Regions | Below threshold (90th percentile) |
 |---|---|---|
@@ -160,6 +168,11 @@ At the 99th percentile (the very brightest pixels in a box, such as a lamp) two 
 Station House breadcrumb (4.07:1) and the homepage headline at 1440 (2.73:1; its 90th percentile is 4.42:1,
 against 3:1 needed). These are small highlights behind parts of letters, not whole words, and are left as
 they are. The refinement pass re-measured all 154 regions after the hero headline was resized: still 0 below.
+The phone pass measured 166 (0 below at the 90th percentile). At the 99th, one new region is below: the
+second slide's caption (Kingstown Street's white render) at 3.62:1. The box includes the project name,
+which is display type and needs 3:1; the smaller text below it sits on the darkest part of the shade. The
+floating "Talk to us" button is hidden while a region is captured, as the header is, since it is not part of
+the text measured.
 
 ## 7. Performance (lab)
 
@@ -169,19 +182,29 @@ an empty session, so **the homepage figures include the opening sequence** (a fi
 
 | Page | Mobile perf. | FCP | LCP | TBT | CLS | Transfer | Desktop perf. | Desktop LCP |
 |---|---|---|---|---|---|---|---|---|
-| `/` | 99 | 1.1 s | 2.0 s | 0 ms | 0 | 433 KiB | 100 | 0.5 s |
-| `/work/` | 100 | 1.0 s | 1.8 s | 0 ms | 0 | 326 KiB | 100 | 0.4 s |
-| `/about-us/` | 100 | 1.0 s | 1.8 s | 0 ms | 0 | 193 KiB | 100 | 0.5 s |
-| `/construction/` | 99 | 1.0 s | 2.0 s | 0 ms | 0 | 309 KiB | 100 | 0.6 s |
-| `/joinery/` | 99 | 0.9 s | 2.0 s | 0 ms | 0 | 314 KiB | 100 | 0.6 s |
-| `/contact/` | 100 | 0.8 s | 1.4 s | 0 ms | 0 | 99 KiB | 100 | 0.3 s |
-| `/portfolio/harford-manor/` | 99 | 1.2 s | 2.1 s | 0 ms | 0 | 388 KiB | 100 | 0.6 s |
-| `/portfolio/victor-wharf/` | 98 | 1.2 s | 2.3 s | 0 ms | 0 | 428 KiB | 100 | 0.7 s |
+| `/` | 99 | 1.1 s | 2.0 s | 0 ms | 0 | 529 KiB | 100 | 0.5 s |
+| `/work/` | 100 | 1.0 s | 1.8 s | 0 ms | 0 | 330 KiB | 100 | 0.4 s |
+| `/about-us/` | 100 | 1.0 s | 1.8 s | 0 ms | 0 | 197 KiB | 100 | 0.5 s |
+| `/construction/` | 99 | 1.0 s | 2.0 s | 0 ms | 0 | 313 KiB | 100 | 0.6 s |
+| `/joinery/` | 99 | 1.0 s | 2.2 s | 0 ms | 0 | 318 KiB | 100 | 0.6 s |
+| `/contact/` | 100 | 1.0 s | 1.6 s | 0 ms | 0 | 104 KiB | 100 | 0.4 s |
+| `/portfolio/harford-manor/` | 99 | 1.2 s | 2.1 s | 0 ms | 0 | 686 KiB | 100 | 0.6 s |
+| `/portfolio/victor-wharf/` | 98 | 1.2 s | 2.3 s | 0 ms | 0 | 683 KiB | 100 | 0.7 s |
 
-Re-run after the refinement pass (the figures above). Scores and timings are within a tenth of a second of
-the previous pass. Project pages now transfer 19–48 KiB more, because the next project's photograph is
-fetched once the page is idle so that the next case study opens at once; it is requested after the page has
-loaded and does not compete with the opening photograph.
+Re-run after the phone pass (the figures above). Scores and timings are unchanged from the refinement pass
+(within a tenth of a second). **Transfer rose on the pages with sliders**: the homepage 433 → 529 KiB and the
+two project pages about 390 → 685 KiB (Construction 309 → 313). Lighthouse's mobile run uses a 412 px
+screen, where the sliders are on. Their photographs are still `loading="lazy"`, and the slider's own
+script fetches only the slides on screen once a slider comes near. The extra images are fetched by
+Chrome itself: recent versions apply the lazy-loading distance sideways inside scrolling rows as well as
+downwards, so the next few slides of each slider within reach are fetched ahead, which is the browser's
+intended behaviour for carousels. They are requested after the opening photograph, at the size each
+slide displays them, and do not affect LCP or the score. On a project page that is up to six gallery
+photographs (about 300 KiB) that a reader swiping the gallery would load a moment later anyway. Hidden
+desktop layouts download nothing on a phone (tested).
+
+The refinement pass's note still applies: project pages fetch the next project's photograph once the page
+is idle (19–48 KiB), so that the next case study opens at once.
 
 Accessibility and Best Practices were 100 on every run. **SEO scored 69 only because preview builds are
 `noindex`** (the single failing audit is "Page is blocked from indexing"); with `PUBLIC_INDEXING=true` that
@@ -194,9 +217,10 @@ How to read these numbers honestly:
 - **Run-to-run variance is real**: a run made while other work is using the CPU can score several points
   lower; the figures above were taken one page at a time with nothing else running.
 - **INP cannot be measured in the lab.** Total Blocking Time is the lab proxy. The site's own JavaScript is
-  small and framework-free: a shared module of 6.9 KB (5.1 KB before the image preloader was added), the
-  homepage's 8.4 KB (opening sequence, showcase, craftsmanship), a 1.3 KB line splitter, and 4–12 KB inlined per page (uncompressed); nothing is loaded
-  from third parties.
+  small and framework-free: a shared module of 10.9 KB (6.9 KB before the phone pass added the sliders),
+  the homepage's 9.6 KB (opening sequence, showcase, craftsmanship and its split screen), a 1.3 KB line
+  splitter, and 5–12 KB inlined per page, which now includes the "Talk to us" panel's 3.1 KB (all
+  uncompressed); nothing is loaded from third parties.
 - The LCP element on the homepage, inner-page and project openings is the full-width photograph, served as
   AVIF with a WebP fallback, sized by `srcset`, requested with `fetchpriority="high"`, never lazy-loaded.
   The opening sequence waits for that image (up to 1.6 s) rather than hiding it.
@@ -319,7 +343,80 @@ Checked and left as they were: navigation and the menu at all three widths, the 
 are always visible; nothing depends on hover), galleries and the image viewer (swipe tested), forms (labels,
 errors and 44 px controls), no horizontal overflow on any route, reduced motion and keyboard use.
 
-## 11. Not done, or not possible here
+## 11. Phones: sliders, split screen and "Talk to us"
+
+The fourth pass answered three points of feedback: the phone version scrolled for too long, the
+Construction/Joinery split screen did not work on a phone, and there was no call to action within reach on
+every page. Before/after images are in [docs/screenshots/phones/](screenshots/phones/).
+
+### Less scrolling (390 × 844, page height in screens)
+
+| Page | Before | After | What changed |
+|---|---|---|---|
+| `/` | 12.8 | **7.6** | Selected Work (4.9 screens: three stages and three plates) is one slider; Construction and Joinery (2.2 screens) is one split screen |
+| `/portfolio/harford-manor/` | 12.4 | **9.1** | both photograph galleries are sliders |
+| `/construction/` | 10.1 | **8.5** | Selected work (three cards one under another) is a slider |
+| `/work/` | 10.9 | 10.6 | enquiry block only (the Work index is the page's content and stays a list) |
+| `/about-us/` | 8.8 | 8.5 | enquiry block only |
+| `/joinery/` | 7.4 | 7.1 | enquiry block only |
+| `/portfolio/ruislip-library/` | 5.4 | 5.2 | enquiry block only (one photograph, no gallery) |
+| `/contact/` | 3.4 | 3.4 | (no enquiry block) |
+
+"Enquiry block only": on phones the block at the foot of the page no longer repeats the address, telephone
+and email that the footer gives just below (about a third of a screen).
+
+Measured with the same script before and after (scroll height ÷ 844). "Before" is the refinement pass
+(commit 6e3311f).
+
+### What the tests assert
+
+`qa:interactions` replaced its three old phone checks (a vertical showcase, two stacked craft panels) with
+49 new ones (145 in all, all passing):
+
+| Area | What is asserted |
+|---|---|
+| Homepage slider (14) | a labelled carousel region (`aria-roledescription="carousel"`, "Selected projects") holding the list, which keeps its list role, and its controls; six projects plus "All 12 projects", one link each; the first sits on the page margin with the next showing at the edge; the desktop showcase is not shown and **its photographs are not downloaded** on a phone; as the slider comes near only the first two photographs are fetched, and once the reader moves on the next two; "01 / 06" with Previous disabled; 44 px buttons; Next glides exactly to the second project and announces "2 of 6"; after a long swipe to the end "06 / 06", Next disabled, and every photograph on screen fetched |
+| Other sliders (3) | project galleries are sliders of equal-height photographs with their own counters; a slider further down the page fetches nothing yet; Construction's selected work is a slider |
+| Split screen (6) | both panels side by side in one screen; the narrow one carries a labelled control (`aria-expanded`, `aria-controls`) the size of the whole strip; only the open panel's text shows; a tap opens Joinery with its text; a swipe goes back; Enter on the control opens the panel and moves focus to its link |
+| Desktop (1) | at 1440 no slider, no counter and no carousel roles: the layouts are unchanged |
+| "Talk to us" on phones (20) | visible on arrival on seven page types, a link to the contact page without JavaScript (on the contact page it steps aside while that page's own form is on screen); opens a modal sheet from the bottom edge (`aria-haspopup="dialog"`), focus on Close, telephone / email / call back routes, page scroll locked, Tab goes round inside, Escape closes and returns focus; Call back closes the panel and puts the cursor in the form on the same page; the button steps aside over a form and over a slider's buttons (which stay tappable); it folds to a 48 px mark while scrolling down and unfolds on the way up; nothing submitted, no `tel:` or `mailto:` followed |
+| "Talk to us" on desktop (4) | the header carries it (no floating button) and Contact stays in the navigation; a side panel from the right; a click outside closes it and focus returns to the header button; on the contact page Call back leads to that page's own form and there is no "Contact page" link |
+| No JavaScript (1) | Selected Work still swipes, the craft panels stack at full width, "Talk to us" is a link to the contact page |
+
+No form was submitted and no `tel:` or `mailto:` link was followed: the test fails if any request other
+than GET leaves the page or the page navigates away from the site.
+
+### Found and fixed during testing
+
+- The floating button covered a slider's Next button when that row was at the foot of the screen. It now
+  steps aside while any control it would cover passes beneath it (only for what lies under its own box, so
+  it stays on the first screen beside "View our work").
+- On a tablet the hero's "View our work" and a project opening's "View all images" sit at the bottom right,
+  under the button: both openings now leave room for it below 1100 px. Lifting those rows put them on
+  lighter photography, so the project openings' shade rises with them (Kingstown Street had dropped to
+  4.24:1; now above 4.5:1).
+- On a touch tablet in landscape the split screen's "+" overlapped "Explore Joinery". The split screen is now
+  used only below 960 px; above it both panels show in full with their own links.
+- Tab could leave the panel after its last link (to the browser's own controls); it now goes round.
+- The slider's counter ("/ 06") was 3.9:1 on white; it is now set back by weight rather than opacity
+  (4.5:1 or better on both grounds).
+- The slider made its own list into the carousel region, which removed the list's role (axe:
+  `aria-allowed-role`, `listitem`), and its label repeated the section's (`landmark-unique`). The region is
+  now a wrapper named "Selected projects". The floating button now has its own landmark ("Talk to us"),
+  since axe reported it as content outside any landmark.
+- Restoring the list role brought back the global list reset (`padding: 0`), which outranks the rail rule,
+  so the first slide touched the screen edge. The slider restates its margin. A test now checks it.
+- The first slider caption measured 3.24:1 over Victor Wharf's sky; the caption's shade is deeper (all six
+  captions now 5.59–6.2:1 at the 90th percentile).
+- The first version fetched each slider's first three photographs as soon as the page loaded, wherever the
+  slider was, and the homepage showcase's "load the whole section" rule fetched all six of its slides.
+  Sliders now fetch only what is on screen as they come near, and one more once the reader swipes; a
+  slider further down the page fetches nothing (tested). Chrome's own lazy loading still fetches a few
+  slides ahead, so Lighthouse's transfer figures rose (section 7).
+- On touch screens a tapped button could keep its hover colours; the floating button's hover now applies
+  only where there is a real pointer.
+
+## 12. Not done, or not possible here
 
 - **View transitions between pages** (Work plate → project opening) use the browser's cross-document View
   Transitions API. The tests check that the names are set correctly on both pages; the animation itself was
@@ -330,7 +427,14 @@ errors and 44 px controls), no horizontal overflow on any route, reduced motion 
   in Safari (iOS or macOS) or Firefox. The opening sequence uses the Web Animations API and `clip-path`; the
   showcase uses `position: sticky` and `inert`. All are widely supported, and the page works without them,
   but a pass on an iPhone in Safari is the most important manual check outstanding.
-- **Screen readers:** not tested (section 3).
+- **Swiping on real phones:** the sliders use the browser's own scrolling and snapping
+  (`scroll-snap-type`, `scroll-snap-stop`), and the split screen a simple swipe on pointer events. Both were
+  tested with emulated touch in Chromium, not with a finger on an iPhone or an Android phone, where momentum
+  and snapping feel are the browser's own. Worth trying on a real iPhone in Safari before launch, together
+  with the "Talk to us" sheet (a native `<dialog>`, supported in Safari since 15.4).
+- **Screen readers:** not tested (section 3). The sliders follow the carousel pattern (a labelled region
+  with `aria-roledescription`, a polite live status, labelled buttons) and the panel is a native modal
+  dialog, but neither was heard with VoiceOver or NVDA.
 - **Field performance and INP:** only measurable after deployment (section 7).
 - **Form delivery:** cannot be tested without an endpoint; demo mode only. Test with an address you
   control, never by sending enquiries to Ethos.

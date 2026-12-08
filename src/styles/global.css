@@ -303,6 +303,59 @@ a:hover .media--zoom img, a:focus-visible .media--zoom img, button:hover .media-
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
 }
 
+/* ---------------------------------------------------------------- rails (touch sliders)
+   A row of slides that scrolls sideways with native momentum and snapping, used where a
+   vertical stack would make a phone or tablet scroll for a long time. data-rail="tablet"
+   applies below 1024 px, data-rail="phone" below 768 px; above that the same markup keeps its
+   own layout. Pure CSS (works without JavaScript); src/scripts/rail.ts adds the counter,
+   progress line, previous/next buttons, loading ahead and the drift. Each use sets --rail-w,
+   the width of a slide (the next one always shows at the edge, so it is clear there is more). */
+@media (max-width: 1023px) {
+  [data-rail='tablet'] {
+    position: relative; display: flex; gap: var(--rail-gap, 12px); align-items: stretch;
+    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter);
+    margin-inline: calc(50% - 50vw); padding-inline: var(--gutter);
+    scrollbar-width: none; list-style: none;
+  }
+  [data-rail='tablet']::-webkit-scrollbar { display: none; }
+  [data-rail='tablet'] > * { flex: 0 0 var(--rail-w, 82%); min-width: 0; margin: 0 !important; scroll-snap-align: start; scroll-snap-stop: always; }
+}
+@media (max-width: 767px) {
+  [data-rail='phone'] {
+    position: relative; display: flex; gap: var(--rail-gap, 12px); align-items: stretch;
+    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter);
+    margin-inline: calc(50% - 50vw); padding-inline: var(--gutter);
+    scrollbar-width: none; list-style: none;
+  }
+  [data-rail='phone']::-webkit-scrollbar { display: none; }
+  [data-rail='phone'] > * { flex: 0 0 var(--rail-w, 82%); min-width: 0; margin: 0 !important; scroll-snap-align: start; scroll-snap-stop: always; }
+}
+/* Drift: while a slide travels, its photograph moves the other way inside the frame. */
+@media (prefers-reduced-motion: no-preference) {
+  .is-rail[data-rail-motion] > * img { scale: 1.12; translate: calc(var(--d, 0) * -6%) 0; }
+}
+.rail-bar { display: flex; align-items: center; gap: 0.75rem; margin-top: 1.1rem; }
+.rail-bar[hidden] { display: none; }
+.rail-count { min-width: 4.6em; margin: 0; font-size: var(--step--1); font-weight: 600; letter-spacing: 0.14em; font-variant-numeric: tabular-nums; }
+.rail-count__of { opacity: 0.8; font-weight: 400; } /* set back by weight; at least 4.5:1 on white and on near-black */
+.rail-progress { position: relative; flex: 1; height: 1px; margin-right: 0.5rem; overflow: hidden; background: color-mix(in srgb, currentColor 22%, transparent); }
+.rail-progress > span {
+  position: absolute; inset: 0 auto 0 0; width: calc(100% / var(--n, 1)); background: currentColor;
+  transform: translateX(calc(var(--p, 0) * (var(--n, 1) - 1) * 100%));
+}
+.rail-btn {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent); background: none; color: inherit;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
+}
+.rail-btn--prev svg { transform: scaleX(-1); }
+.rail-btn:not(:disabled):hover { background: currentColor; }
+.rail-btn:not(:disabled):hover svg { color: var(--paper); }
+.on-dark .rail-btn:not(:disabled):hover svg { color: var(--ink); }
+.rail-btn:disabled { opacity: 0.3; cursor: default; }
+
 /* ---------------------------------------------------------------- cross-document transitions
    A short shared-element transition from a project image into the project page's opening
    photograph (browsers that support cross-document view transitions; others navigate normally). */

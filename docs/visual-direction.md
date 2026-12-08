@@ -46,10 +46,12 @@ scrolls, each next photograph opens from a central slit over the previous one, w
 slightly. Title, location, value, "01 / 03" and "View project" change with the photograph behind line masks;
 the index (01–03) shows where you are, and its buttons scroll to each project. Only the active project's text
 is reachable by keyboard (the others are inert) and the photographs are not separate tab stops, so each
-project is one link. On phones, on small or short windows and with reduced motion, the stage becomes a simple
-vertical sequence.
+project is one link. On short desktop windows and with reduced motion, the stage becomes a simple vertical
+sequence.
 
 The other three selected projects follow as one wide and two intimate plates, then the link to all twelve.
+Below 1024 px the stage and the plates give way to one touch slider of all six projects (see "Phones: less
+scrolling" below).
 
 ### 3. Construction and Joinery panels (homepage)
 
@@ -57,6 +59,12 @@ Two tall photographic panels on near-black. On hover or keyboard focus (desktop,
 panel widens from 50/50 to 60/40 and its photograph settles inside the frame; the service text sits below in
 fixed columns, so nothing reflows while the panels move. On touch screens they are two full-width
 compositions, each followed by its text. The St James Interiors copy is unchanged.
+
+Below 960 px the two panels stay side by side as a split screen: one is open (wide, with its title, link and
+text below), the other a narrow strip with its name set vertically and a small "+" at its foot. Tapping the
+strip, or swiping across the panels, opens it; the panels slide and the text changes. On a touch tablet in
+landscape (960 px and up) both panels sit side by side at full size, each with its own link. Without
+JavaScript they are two full-width compositions, each followed by its text.
 
 ## Typography
 
@@ -192,9 +200,53 @@ A third pass kept the direction above and adjusted proportions rather than addin
   below its heading on phones and tablets; the Contact page no longer stacks two section paddings on its
   dark ground.
 
+## Phones: less scrolling, and "Talk to us" everywhere (fourth pass)
+
+Prompted by feedback that the phone version scrolled for too long, and that the craftsmanship split screen
+did not work on a phone:
+
+- **Sliders instead of stacks.** Three places that stacked photographs one under another on a phone are now
+  touch sliders: Selected Work on the homepage (all six projects plus an "All 12 projects" card, below
+  1024 px, two and a bit slides at a time on a tablet), the photographs on every project page, and Selected
+  work on the Construction page (both below 768 px). They use the browser's own scrolling, momentum and
+  snapping, so they feel native and still swipe without JavaScript. The script adds what a reader needs
+  to find their way: a counter ("02 / 06"), a hairline progress line and 44 px previous/next buttons. It also
+  adds some motion tied to the finger: each photograph drifts a little inside its frame, and captions of
+  slides moving off settle back. Photographs are fetched only as they are needed: as a slider comes
+  within a screen, those of the slides on screen; once the reader starts swiping, the next one too. A
+  slider further down the page costs nothing. Gallery photographs keep their own proportions at one
+  height. With reduced motion there is no drift, and the
+  buttons jump rather than glide.
+- **Split screen on phones** (section 3 above).
+- **No repeated contact block.** On phones the enquiry block no longer repeats the address, telephone and
+  email; the footer directly beneath gives them.
+- **Measured at 390 × 844** (page height in screens): homepage 12.8 → 7.6, Harford Manor 12.4 → 9.1,
+  Construction 10.1 → 8.5. Details in the QA report, section 11.
+
+**"Talk to us"** is the call to action. The words are Ethos's own: "Talk to us / About your project" already
+closes every project page, and the contact page opens with "Contact us about your project. We would be
+delighted to hear from you…". It is warmer than "Contact", and less of a sales line than "Get a quote" or
+"Start your project", for a firm whose work comes through relationships.
+
+- On desktop (1100 px and up) it is the framed button at the end of the header, which stays on screen. Contact
+  is now an ordinary link in the navigation.
+- Below 1100 px, where the header shows only Menu, the same button floats at the bottom right of every page,
+  dark and framed like the header button, with a small speech-bubble mark. While the reader scrolls down it
+  folds to the mark alone (48 px), covering less of what they are reading; scrolling up, or reaching the top,
+  unfolds it. It steps aside while an enquiry form is on screen, while the menu or the opening sequence is
+  showing, and while a control it would cover passes beneath it: a slider's or the testimonials' buttons, the
+  craft panels' switch, the footer links. The hero and project openings leave room for it at the foot of the
+  first screen.
+- Both open one panel, a bottom sheet on phones and a side panel on larger screens, with the three ways to
+  start: telephone, email, or "Request a Call Back", which closes the panel and puts the cursor in the
+  form on the same page. It also gives the address and a link to the contact page. It is a modal dialog
+  (focus moves in and goes round inside, Escape or a tap outside closes it, focus returns to the button). Without
+  JavaScript both buttons are links to the contact page.
+
 ## Navigation
 
-- Fixed header: white logo, navigation and a framed Contact over each opening; a solid near-black band after.
+- Fixed header: white logo, navigation (About, Work, Construction, Joinery, Contact) and a framed "Talk to us"
+  over each opening; a solid near-black band after.
 - Mobile menu: a full-screen near-black panel that opens and closes like a blind, with numbered serif links
   rising behind masks and contact details beneath. Escape and the toggle close it, focus stays inside and
   returns to the toggle, and the page behind cannot scroll. Without JavaScript the toggle is replaced by a

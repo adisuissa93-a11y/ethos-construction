@@ -107,4 +107,11 @@ const logo = await getImage({ src: getAsset('ETHOS-wht.png'), width: 360, format
       grid-row: auto;
     }
   }
+  /* Phones: the footer that follows gives the same address, telephone and email a few lines
+     later (and "Talk to us" is always at hand), so they are not repeated here. */
+  @media (max-width: 767px) {
+    .callback__details {
+      display: none;
+    }
+  }
 </style>

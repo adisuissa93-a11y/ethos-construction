@@ -84,7 +84,9 @@ const synced = (s) => s.active === s.seen && s.idx === s.active && s.link === s.
       new MutationObserver((ms) => {
         for (const m of ms) {
           const el = m.target;
-          if (m.attributeName === 'class' && el.matches?.('[data-aperture].is-in') && !el.__seen) {
+          // Frames in a layout this screen does not show (the phone slider on desktop) have no box
+          // and never load; they are not part of what the reader sees.
+          if (m.attributeName === 'class' && el.matches?.('[data-aperture].is-in') && !el.__seen && el.getClientRects().length) {
             el.__seen = true;
             const img = el.querySelector('img');
             window.__opened.push({ loaded: !!img && img.complete && img.naturalWidth > 0, name: (img?.alt || '').slice(0, 30) });
@@ -164,8 +166,8 @@ const synced = (s) => s.active === s.seen && s.idx === s.active && s.link === s.
     // Before the stage arrives, all three photographs are already fetched (the group preload).
     await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), Math.round(geo.top - 900));
     await page.waitForTimeout(900);
-    const pre = await page.evaluate(() => [...document.querySelectorAll('[data-showcase] img')].map((i) => i.complete && i.naturalWidth > 0));
-    check('showcase: all three photographs loaded before the stage reaches the screen', pre.every(Boolean), JSON.stringify(pre));
+    const pre = await page.evaluate(() => [...document.querySelectorAll('[data-showcase] img')].filter((i) => i.getClientRects().length).map((i) => i.complete && i.naturalWidth > 0));
+    check('showcase: all three photographs loaded before the stage reaches the screen', pre.length === 3 && pre.every(Boolean), JSON.stringify(pre));
     // Rapid wheel scrolling down and back up through the stage, sampling as it goes.
     let ok = true;
     const notes = [];

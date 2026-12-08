@@ -23,6 +23,14 @@ const targets = [
   ['/about-us/', '.po__title', 'large'],
   ['/construction/', '.po__title', 'large'],
   ['/joinery/', '.po__title', 'large'],
+  // Construction and Joinery: the open panel's title and link, and (on phones, where the panels
+  // are a split screen) the narrow panel's vertical name.
+  ['/', '[data-craft-panel="1"] .craft__title', 'large'],
+  ['/', '[data-craft-panel="1"] .craft__go', 'small'],
+  ['/', '[data-craft-panel="2"] .craft__title', 'large'],
+  ['/', '[data-craft-panel="2"] .craft__side', 'small'],
+  // Selected Work on phones: each slide's caption (the slider is not shown on desktop).
+  ...[1, 2, 3, 4, 5, 6].map((n) => ['/', `.sw__slide:nth-child(${n}) .sw__cap`, 'small']),
   ...projects.flatMap((s) => [
     [`/portfolio/${s}/`, '.p-open__name', 'large'],
     [`/portfolio/${s}/`, '.p-open__place', 'large'],
@@ -41,7 +49,9 @@ const targets = [
     let current = null;
     for (const [route, sel, kind] of targets) {
       const inHeader = sel === '[data-header-nav]' || sel === '.logo';
-      const hideHeader = '[data-header]{visibility:hidden!important}';
+      // The header (unless its own text is measured) and the floating "Talk to us" button are hidden:
+      // they sit over the photograph but are not part of the text being measured.
+      const hideHeader = '[data-header],.ttu-dock{visibility:hidden!important}';
       if (current !== route + inHeader) {
         await page.goto(base + route, { waitUntil: 'networkidle' });
         if (!inHeader) await page.addStyleTag({ content: hideHeader });
@@ -50,6 +60,16 @@ const targets = [
       const box = await page.evaluate((sel) => {
         const el = document.querySelector(sel);
         if (!el) return null;
+        // Bring blocks further down the page into view (openings are already there), and a slide
+        // to its resting place in its slider.
+        const pre = el.getBoundingClientRect();
+        if (pre.bottom > innerHeight || pre.top < 0) el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+        const slide = el.closest('[data-rail] > *');
+        if (slide) {
+          const rail = slide.parentElement;
+          rail.style.scrollBehavior = 'auto';
+          rail.scrollLeft = slide.offsetLeft - rail.children[0].offsetLeft;
+        }
         // The colours its letters are actually drawn in (before they are hidden), so the
         // weakest one is the one measured: e.g. a muted breadcrumb, not just white links.
         const colours = new Set();
@@ -65,11 +85,20 @@ const targets = [
         el.style.setProperty('text-shadow', 'none', 'important');
         el.style.setProperty('border-color', 'transparent', 'important');
         const r = el.getBoundingClientRect();
-        return { x: r.left, y: r.top, width: r.width, height: r.height, colours: [...colours] };
+        const shown = getComputedStyle(el).visibility !== 'hidden';
+        return { x: r.left, y: r.top, width: r.width, height: r.height, colours: [...colours], shown };
       }, sel);
-      if (!box || box.width < 2 || box.height < 2) continue;
-      const file = `${w}${route.replace(/\//g, '_')}${sel.replace(/[^a-z-]/gi, '')}.png`;
-      const { colours, ...clip } = box;
+      // Not shown at this width (or its text is hidden here, like the closed craft panel's title):
+      // nothing to measure. Undo the hiding before moving on.
+      if (!box || box.width < 2 || box.height < 2 || !box.shown) {
+        if (box) {
+          await page.reload({ waitUntil: 'networkidle' });
+          if (!inHeader) await page.addStyleTag({ content: hideHeader });
+        }
+        continue;
+      }
+      const file = `${w}${route.replace(/\//g, '_')}${sel.replace(/[^a-z0-9-]/gi, '')}.png`;
+      const { colours, shown, ...clip } = box;
       await page.screenshot({ path: path.join(out, file), clip });
       // Undo, so the next selector on the same page sees the page as it is.
       await page.reload({ waitUntil: 'networkidle' });

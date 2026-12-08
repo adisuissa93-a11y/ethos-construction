@@ -27,10 +27,10 @@ const cardImage: Record<string, { image: string; focus: string }> = {
           <h2 id="construction-work" class="label">Selected work</h2>
           <a class="arrow-link" href="/work/">All projects <span class="arrow" aria-hidden="true"></span></a>
         </div>
-        <div class="related__grid">
+        <div class="related__grid" data-rail="phone" data-rail-motion data-rail-label="Selected construction work">
           {
             related.map((p) => (
-              <ProjectCard project={p} image={cardImage[p.slug]?.image} focus={cardImage[p.slug]?.focus} ratio="4 / 5" sizes="(min-width: 768px) 30vw, 100vw" />
+              <ProjectCard project={p} image={cardImage[p.slug]?.image} focus={cardImage[p.slug]?.focus} ratio="4 / 5" sizes="(min-width: 768px) 30vw, 80vw" />
             ))
           }
         </div>
@@ -48,10 +48,15 @@ const cardImage: Record<string, { image: string; focus: string }> = {
   .related__grid > :global(:nth-child(2)) {
     margin-top: var(--space-l);
   }
+  /* Phones: the three projects become a slider (data-rail="phone", see global.css), so the
+     section is one screen rather than three. Scoped styles outrank the global rail rules, so
+     the layout is restated here. */
   @media (max-width: 767px) {
     .related__grid {
-      grid-template-columns: 1fr;
-      gap: var(--space-l);
+      --rail-w: 80%;
+      --rail-gap: 10px;
+      display: flex;
+      gap: var(--rail-gap);
     }
     .related__grid > :global(:nth-child(2)) {
       margin-top: 0;

@@ -11,8 +11,7 @@ const logoMeta = getAsset('ETHOS-wht.png');
 const logo2x = await getImage({ src: logoMeta, width: 360, format: 'png' });
 
 const instagram = site.social.find((s) => s.label === 'Instagram')!;
-const primary = site.nav.filter((n) => n.href !== '/contact/');
-const contact = site.nav.find((n) => n.href === '/contact/')!;
+const primary = site.nav;
 ---
 
 <header class="site-header" data-header>
@@ -33,7 +32,9 @@ const contact = site.nav.find((n) => n.href === '/contact/')!;
           ))
         }
         <li style={`--n:${primary.length}`}>
-          <a class="nav-contact" href={contact.href} aria-current={isCurrent(contact.href) ? 'page' : undefined}>{contact.label}</a>
+          <!-- The call to action, always in the header on large screens (on smaller ones it floats:
+               src/components/TalkToUs.astro). Opens the Talk to us panel; a plain link without JavaScript. -->
+          <a class="nav-cta" href="/contact/" data-ttu-open>Talk to us</a>
         </li>
       </ul>
       <a class="social" href={instagram.href} rel="noopener" style={`--n:${primary.length + 1}`}>
@@ -145,7 +146,7 @@ const contact = site.nav.find((n) => n.href === '/contact/')!;
     text-decoration: none;
   }
   .nav-desktop a.u-reveal,
-  .nav-contact {
+  .nav-cta {
     display: inline-block;
     padding-block: 0.6rem;
     font-size: 0.8125rem;
@@ -156,14 +157,14 @@ const contact = site.nav.find((n) => n.href === '/contact/')!;
   .nav-desktop .u-reveal::after {
     bottom: 0.35rem;
   }
-  /* Contact is the header's clear second route: a framed control beside the menu. */
-  .nav-contact {
+  /* The call to action: a framed control at the end of the navigation. */
+  .nav-cta {
     padding: 0.7rem 1.15rem 0.7rem 1.35rem;
     border: 1px solid rgba(255, 255, 255, 0.55);
+    white-space: nowrap;
     transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
   }
-  .nav-contact:hover,
-  .nav-contact[aria-current='page'] {
+  .nav-cta:hover {
     background: var(--on-dark);
     color: var(--ink) !important;
     border-color: var(--on-dark);

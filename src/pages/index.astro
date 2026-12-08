@@ -150,6 +150,41 @@ const pad = (n: number) => String(n).padStart(2, '0');
           ))
         }
       </div>
+
+      <!-- Phones and tablets: all six projects in one touch slider (the stacked stages and the
+           three plates below are desktop layouts). The images are the same photographs. -->
+      <div class="sw-wrap container" data-rail-region>
+        <ol class="sw" role="list" data-rail="tablet" data-rail-motion data-rail-label="Selected projects">
+          {
+            [...featuredProjects, ...compactProjects].map(({ p, image, focus }, i) => (
+              <li class="sw__slide" style={i < 2 ? `--i:${i}` : undefined}>
+                <a class="sw__link" href={`/portfolio/${p.slug}/`}>
+                  <Img name={image} focus={focus} ratio="4 / 5" sizes="(min-width: 768px) 46vw, 84vw" aperture vtProject={`/portfolio/${p.slug}/`} />
+                  <span class="sw__shade" aria-hidden="true" />
+                  <span class="sw__num num" aria-hidden="true">{pad(i + 1)}</span>
+                  <div class="sw__cap">
+                    <h3 class="sw__name">{p.name}</h3>
+                    <span class="sw__meta">
+                      <span>{p.card.location}</span>
+                      <span class="num">{p.card.value}</span>
+                    </span>
+                    <span class="arrow-link sw__go" aria-hidden="true">
+                      View project <span class="arrow" />
+                    </span>
+                  </div>
+                </a>
+              </li>
+            ))
+          }
+          <li class="sw__slide sw__slide--all" data-rail-extra>
+            <a class="sw__all" href="/work/">
+              <span class="sw__all-num" aria-hidden="true">{projects.length}</span>
+              <span class="sw__all-text">All {projects.length} projects</span>
+              <span class="arrow-link" aria-hidden="true"><span class="arrow" /></span>
+            </a>
+          </li>
+        </ol>
+      </div>
     </div>
   </section>
 
@@ -192,16 +227,16 @@ const pad = (n: number) => String(n).padStart(2, '0');
   </section>
 
   <!-- ===================================================== craftsmanship -->
-  <section class="craft on-dark" aria-labelledby="craft-title">
+  <section class="craft on-dark" aria-labelledby="craft-title" data-craft data-active="1">
     <div class="container craft__head">
       <h2 id="craft-title" class="label">Construction and joinery</h2>
     </div>
     <div class="craft__body">
-      <div class="craft__panels">
+      <div class="craft__panels" data-craft-panels>
         {
           services.map((s, i) => (
-            <div class:list={['craft__panel', `craft__panel--${i + 1}`]} style={`--o:${i + 1}`}>
-              <Img name={s.image} focus={i === 0 ? '50% 55%' : '50% 40%'} sizes="(min-width: 960px) 60vw, 100vw" class="craft__img" />
+            <div class:list={['craft__panel', `craft__panel--${i + 1}`, { 'is-active': i === 0 }]} style={`--o:${i + 1}`} data-craft-panel={i + 1}>
+              <Img name={s.image} focus={i === 0 ? '50% 55%' : '50% 40%'} sizes="(min-width: 960px) 60vw, 70vw" class="craft__img" />
               <span class="craft__shade" aria-hidden="true" />
               <span class="craft__num num" aria-hidden="true">{pad(i + 1)}</span>
               <h3 class="craft__title">
@@ -210,6 +245,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
               <span class="arrow-link craft__go" aria-hidden="true">
                 Explore {s.title.toLowerCase()} <span class="arrow" />
               </span>
+              {/* Split screen on touch screens: the narrow panel is a control that opens it. */}
+              <span class="craft__side" aria-hidden="true">{s.title}</span>
+              <button type="button" class="craft__pick" data-craft-pick={i + 1} aria-controls={`craft-text-${i + 1}`} aria-expanded={i === 0 ? 'true' : 'false'} hidden>
+                <span class="visually-hidden">Show {s.title.toLowerCase()}</span>
+                <span class="craft__pick-icon" aria-hidden="true" />
+              </button>
             </div>
           ))
         }
@@ -217,7 +258,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       <div class="craft__copy container">
         {
           services.map((s, i) => (
-            <div class:list={['craft__text', `craft__text--${i + 1}`]} style={`--o:${i + 1}`}>
+            <div class:list={['craft__text', `craft__text--${i + 1}`, { 'is-active': i === 0 }]} style={`--o:${i + 1}`} id={`craft-text-${i + 1}`}>
               <Rich paragraphs={s.excerpt} />
               <ul role="list" class="craft__points">
                 {s.points.map((pt) => (
@@ -239,6 +280,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 <script>
   import '../scripts/intro';
   import '../scripts/showcase';
+  import '../scripts/craft';
 </script>
 
 <style>
@@ -766,6 +808,123 @@ const pad = (n: number) => String(n).padStart(2, '0');
     transform: scaleX(1);
   }
 
+  /* ---- phones and tablets: one touch slider for all six projects */
+  .sw-wrap {
+    display: none;
+  }
+  .sw {
+    --rail-w: 84%;
+    --rail-gap: 10px;
+  }
+  .sw__slide {
+    position: relative;
+  }
+  .sw__link {
+    position: relative;
+    display: block;
+    color: var(--on-dark);
+    text-decoration: none;
+  }
+  .sw__shade {
+    position: absolute;
+    inset: 0;
+    /* the caption's ground: measured with scripts/qa/text-over-image (4.5:1 at the 90th percentile) */
+    background: linear-gradient(to top, rgba(9, 9, 9, 0.9) 0%, rgba(9, 9, 9, 0.78) 30%, rgba(9, 9, 9, 0.5) 52%, rgba(9, 9, 9, 0) 72%),
+      linear-gradient(to bottom, rgba(9, 9, 9, 0.35), rgba(9, 9, 9, 0) 18%);
+    pointer-events: none;
+  }
+  .sw__num {
+    position: absolute;
+    top: 1rem;
+    left: 1.1rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+  }
+  .sw__cap {
+    position: absolute;
+    left: 1.1rem;
+    right: 1.1rem;
+    bottom: 1.1rem;
+    display: grid;
+    justify-items: start;
+    gap: 0.4rem;
+  }
+  .sw__name {
+    font-size: clamp(1.9rem, 1.2rem + 3.4vw, 2.8rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--on-dark);
+  }
+  .sw__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 1rem;
+    font-size: 0.9375rem;
+  }
+  .sw__meta .num {
+    color: var(--on-dark-muted);
+  }
+  .sw__go {
+    margin-top: 0.6rem;
+  }
+  .sw__all {
+    display: grid;
+    align-content: space-between;
+    justify-items: start;
+    height: 100%;
+    min-height: 100%;
+    aspect-ratio: 4 / 5;
+    padding: 1.1rem;
+    border: 1px solid var(--on-dark-line);
+    color: var(--on-dark);
+    text-decoration: none;
+  }
+  .sw__all-num {
+    font-family: var(--font-serif);
+    font-size: clamp(6rem, 40vw, 11rem);
+    line-height: 0.85;
+    letter-spacing: -0.04em;
+  }
+  .sw__all-text {
+    font-family: var(--font-serif);
+    font-size: clamp(1.9rem, 1.2rem + 3.4vw, 2.8rem);
+    line-height: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Captions of slides on their way out settle back a little; the current one is crisp. */
+    .sw__cap,
+    .sw__num {
+      opacity: calc(1 - min(var(--ad, 0), 1) * 0.75);
+      translate: 0 calc(min(var(--ad, 0), 1) * 14px);
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .showcase__items,
+    .trio {
+      display: none;
+    }
+    .sw-wrap {
+      display: block;
+      margin-top: var(--space-m);
+    }
+    /* The list reset (ol[role='list'] { padding: 0 }) outranks the global rail rule, so the
+       rail's side margins are restated here. */
+    .sw {
+      padding-inline: var(--gutter);
+    }
+    .showcase__head {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+  }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .sw {
+      --rail-w: calc((100% - 10px) / 2.15);
+    }
+  }
+
   /* ================================================================ the other three */
   /* Rhythm: a breath after the dark showcase, then the three plates a little closer together,
      and the section hands over to Construction and Joinery a quarter sooner (was 2xl). */
@@ -970,6 +1129,14 @@ const pad = (n: number) => String(n).padStart(2, '0');
     color: var(--on-dark);
   }
 
+  /* Tablets: "View our work" sits at the right of the hero's last row, where the floating
+     "Talk to us" button rests (it shows below 1100 px), so the row is lifted clear of it. */
+  @media (min-width: 600px) and (max-width: 1099px) {
+    .hero__content {
+      bottom: calc(66px + clamp(1rem, 2.5vh, 1.75rem));
+    }
+  }
+
   /* ================================================================ wide screens */
   @media (min-width: 1100px) {
     .hero__content {
@@ -1002,22 +1169,22 @@ const pad = (n: number) => String(n).padStart(2, '0');
     .trio__all {
       grid-column: 1 / -1;
     }
-    /* Two full-width compositions, each panel followed by its own text. */
-    .craft__body {
+    /* Without JavaScript: two full-width compositions, each panel followed by its own text. */
+    .craft:not(:global(.is-split)) .craft__body {
       display: grid;
       width: min(100% - 2 * var(--gutter), var(--max));
       margin-inline: auto;
       row-gap: var(--space-m);
     }
-    .craft__panels,
-    .craft__copy {
+    .craft:not(:global(.is-split)) :is(.craft__panels, .craft__copy) {
       display: contents;
     }
-    .craft__panel,
-    .craft__text {
+    .craft:not(:global(.is-split)) .craft__text {
       order: calc(var(--o) * 2);
+      max-width: none;
+      margin-bottom: var(--space-l);
     }
-    .craft__panel {
+    .craft:not(:global(.is-split)) .craft__panel {
       order: calc(var(--o) * 2 - 1);
       height: auto;
       aspect-ratio: 4 / 5;
@@ -1026,12 +1193,135 @@ const pad = (n: number) => String(n).padStart(2, '0');
     .craft__panel :global(.craft__img img) {
       transform: none;
     }
-    .craft__text {
-      max-width: none;
-      margin-bottom: var(--space-l);
-    }
-    .craft__title {
+    .craft:not(:global(.is-split)) .craft__title {
       font-size: clamp(2.6rem, 12vw, 4.5rem);
+    }
+
+    /* The split screen on phones and tablets: both panels side by side in one screen. The
+       open one is wide, with its title and link; the other is a narrow strip with its name
+       set vertically, and a tap (or a swipe across the panels) opens it. Its text follows. */
+    .craft:global(.is-split) .craft__panels {
+      gap: 8px;
+      height: clamp(400px, 64svh, 600px);
+      touch-action: pan-y; /* vertical scrolling stays native; a sideways swipe switches panels */
+    }
+    .craft:global(.is-split) .craft__panel {
+      transition: flex-grow 720ms var(--ease-frame);
+    }
+    .craft:global(.is-split) .craft__panel:global(.is-active) {
+      flex-grow: 3.8;
+    }
+    .craft:global(.is-split) .craft__title {
+      left: 1.1rem;
+      bottom: calc(1.1rem + 2.6rem);
+      font-size: clamp(2rem, 8.4vw, 4rem);
+    }
+    .craft:global(.is-split) .craft__go {
+      left: 1.1rem;
+      bottom: 1.1rem;
+    }
+    .craft:global(.is-split) .craft__num {
+      left: 1.1rem;
+      top: 1.1rem;
+    }
+    .craft:global(.is-split) :is(.craft__title, .craft__go) {
+      transition: opacity 420ms var(--ease) 260ms, visibility 0s linear 0s;
+    }
+    .craft:global(.is-split) .craft__panel:not(:global(.is-active)) :is(.craft__title, .craft__go) {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 200ms var(--ease), visibility 0s linear 200ms;
+    }
+    .craft:global(.is-split) .craft__panel:not(:global(.is-active)) .craft__shade {
+      opacity: 1;
+      background: linear-gradient(to top, rgba(9, 9, 9, 0.85), rgba(9, 9, 9, 0.45) 55%, rgba(9, 9, 9, 0.3));
+    }
+    .craft:global(.is-split) .craft__side {
+      display: block;
+      position: absolute;
+      left: 50%;
+      bottom: 4.25rem;
+      writing-mode: vertical-rl;
+      transform: translateX(-50%) rotate(180deg);
+      white-space: nowrap;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--on-dark);
+      opacity: 1;
+      transition: opacity 420ms var(--ease) 300ms;
+      pointer-events: none;
+    }
+    .craft:global(.is-split) .craft__panel:global(.is-active) .craft__side {
+      opacity: 0;
+      transition: opacity 160ms var(--ease);
+    }
+    .craft:global(.is-split) .craft__copy {
+      display: block;
+      margin-top: var(--space-m);
+    }
+    .craft:global(.is-split) .craft__text {
+      max-width: none;
+    }
+    .craft:global(.is-split) .craft__text:not(:global(.is-active)) {
+      display: none;
+    }
+  }
+  .craft__side {
+    display: none;
+  }
+  /* The narrow panel's control: the whole strip, with a small open mark at its foot. */
+  .craft__pick {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .craft__pick[hidden] {
+    display: none;
+  }
+  .craft__pick-icon {
+    position: absolute;
+    left: 50%;
+    bottom: 1.25rem;
+    width: 34px;
+    height: 34px;
+    translate: -50% 0;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+  }
+  .craft__pick-icon::before,
+  .craft__pick-icon::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 12px;
+    height: 1px;
+    background: var(--on-dark);
+    translate: -50% -50%;
+  }
+  .craft__pick-icon::after {
+    rotate: 90deg;
+  }
+  .craft__pick:focus-visible {
+    outline: 2px solid var(--on-dark);
+    outline-offset: -8px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .craft:global(.is-split) .craft__text:global(.is-active) {
+      animation: craft-text-in 560ms var(--ease) both;
+    }
+  }
+  @keyframes craft-text-in {
+    from {
+      opacity: 0;
+      translate: 0 10px;
     }
   }
   @media (max-width: 599px) {
