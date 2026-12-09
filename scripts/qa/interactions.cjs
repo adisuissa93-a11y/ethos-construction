@@ -835,6 +835,8 @@ const active = (page) => page.evaluate(() => {
     await page.goto(base + '/', { waitUntil: 'load' });
     const t = await page.locator('.t-slide').evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().height > 0 && getComputedStyle(e).visibility !== 'hidden').length);
     check('no-JS: every testimonial readable', t === 6, `${t} visible`);
+    const ni = await page.evaluate(() => { const i = document.querySelector('.intro-s__photo-i'); const r = i.getBoundingClientRect(); const o = i.parentElement.getBoundingClientRect(); return { transform: getComputedStyle(i).transform, inFrame: Math.abs(r.top - o.top) < 1 && r.height > 100 }; });
+    check('no-JS: the introduction\'s photograph stands in its frame below the statement', ni.transform === 'none' && ni.inFrame, JSON.stringify(ni));
     const nj = await page.evaluate(() => ({ sw: document.querySelector('.sw').scrollWidth > document.querySelector('.sw').clientWidth, craft: [...document.querySelectorAll('.craft__panel')].map((p) => Math.round(p.getBoundingClientRect().width)), float: document.querySelector('[data-ttu-float]').getAttribute('href') }));
     check('no-JS: Selected Work still swipes; craft panels stacked full width; "Talk to us" links to the contact page', nj.sw && nj.craft.every((w) => w >= 340) && nj.float === '/contact/', JSON.stringify(nj));
     await page.goto(base + '/portfolio/harford-manor/', { waitUntil: 'load' });
@@ -847,33 +849,105 @@ const active = (page) => page.evaluate(() => {
     await ctx.close();
   }
 
-  // ---------------------------------------------------------------- fifth pass: introduction, no project count
+  // ---------------------------------------------------------------- introduction (eighth pass: one photograph), no project count
+  // Reads the settled statement: its lines (words grouped by their top), the photograph set into it
+  // and where that sits against the lettering (capital height and descender line of Playfair Display).
+  const readIntro = (page) => page.evaluate(() => {
+    const h = document.querySelector('.intro-s__statement');
+    const fs = parseFloat(getComputedStyle(h).fontSize);
+    const words = [];
+    const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const t = walker.currentNode;
+      let i = 0;
+      for (const part of t.data.split(/(\s+)/)) {
+        if (part && !/^\s+$/.test(part)) {
+          const r = document.createRange(); r.setStart(t, i); r.setEnd(t, i + part.length);
+          const b = r.getBoundingClientRect();
+          words.push({ word: part, top: b.top, left: b.left, right: b.right });
+        }
+        i += part.length;
+      }
+    }
+    const lines = [];
+    for (const w of words) { const l = lines.find((x) => Math.abs(x.top - w.top) < fs * 0.3); if (l) l.words.push(w); else lines.push({ top: w.top, words: [w] }); }
+    const chips = [...h.querySelectorAll('.intro-s__chip')];
+    const chip = chips[0];
+    const shown = chip && getComputedStyle(chip).display !== 'none';
+    let fit = null;
+    if (shown) {
+      const probe = document.createElement('span'); // a zero-height inline-block's bottom is the baseline
+      probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+      chip.before(probe);
+      const baseline = probe.getBoundingClientRect().bottom;
+      probe.remove();
+      const c = chip.getBoundingClientRect();
+      // the line the photograph sits in: the one whose top is nearest the photograph's top
+      const line = lines.reduce((best, l, i) => (Math.abs(l.top - c.top) < Math.abs(lines[best].top - c.top) ? i : best), 0);
+      const before = lines[line].words.filter((w) => w.right <= c.left + 1).pop();
+      const after = lines[line].words.find((w) => w.left >= c.right - 1);
+      fit = { line, w: c.width, h: c.height, top: +(c.top - (baseline - 0.719 * fs)).toFixed(2), bottom: +(c.bottom - (baseline + 0.203 * fs)).toFixed(2), gapL: before ? +(c.left - before.right).toFixed(1) : null, gapR: after ? +(after.left - c.right).toFixed(1) : null, between: [before?.word, after?.word] };
+    }
+    const photo = document.querySelector('.intro-s__photo');
+    const ph = getComputedStyle(photo).display !== 'none' ? photo.getBoundingClientRect() : null;
+    const name = (img) => img && (img.currentSrc || img.src).split('/').pop().split('.')[0];
+    return {
+      fs,
+      text: h.textContent.replace(/\s+/g, ' ').trim(),
+      lines: lines.map((l) => l.words.map((w) => w.word).join(' ')),
+      chips: chips.length,
+      chipShown: shown,
+      fit,
+      photo: ph && { w: Math.round(ph.width), h: Math.round(ph.height), gap: Math.round(ph.top - h.getBoundingClientRect().bottom), loaded: photo.querySelector('img').complete && photo.querySelector('img').naturalWidth > 0 },
+      decorative: [chip, photo].every((el) => el.getAttribute('aria-hidden') === 'true' && el.querySelector('img').getAttribute('alt') === ''),
+      samePhoto: name(chip.querySelector('img')) === name(photo.querySelector('img')),
+      chipLoaded: !shown || (chip.querySelector('img').complete && chip.querySelector('img').naturalWidth > 0),
+      unwrapped: !h.querySelector('.w'),
+      facts: [...document.querySelectorAll('.intro-s__facts li')].map((li) => li.textContent.replace(/\s+/g, ' ').trim()),
+      more: document.querySelector('.intro-s__more').textContent.trim(),
+      height: Math.round(document.querySelector('.intro-s').getBoundingClientRect().height),
+      overflow: document.documentElement.scrollWidth - innerWidth,
+    };
+  });
+  for (const [w, h] of [[1440, 900], [1920, 1080], [1024, 768], [768, 1024]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+    const page = await ctx.newPage();
+    await page.goto(base + '/', { waitUntil: 'networkidle' });
+    await page.locator('.intro-s').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(2600); // the statement's lines rise, then their wrappers come off
+    const st = await readIntro(page);
+    const two = w >= 960;
+    const want = two ? ['Good design and', 'quality construction enriches lives.'] : ['Good design and', 'quality construction', 'enriches lives.'];
+    check(`intro@${w}: the statement reads whole, in Ethos's words, on ${want.length} lines`, st.text === 'Good design and quality construction enriches lives.' && st.lines.join(' / ') === want.join(' / '), st.lines.join(' / '));
+    check(`intro@${w}: one photograph, set into the first line between "design" and "and", decorative and loaded`, st.chips === 1 && st.chipShown && st.fit.line === 0 && st.fit.between.join() === 'design,and' && st.decorative && st.chipLoaded && st.unwrapped, JSON.stringify(st.fit));
+    check(`intro@${w}: the photograph spans capital height to descender line (±1px)`, Math.abs(st.fit.top) <= 1 && Math.abs(st.fit.bottom) <= 1, `top ${st.fit.top}, bottom ${st.fit.bottom}`);
+    check(`intro@${w}: equal space either side of the photograph, a frame not a strip`, Math.abs(st.fit.gapL - st.fit.gapR) <= 1 && st.fit.gapL >= 0.25 * st.fs && st.fit.w / st.fit.h < 1.8 && st.fit.h >= 40, `${st.fit.gapL}/${st.fit.gapR}px, ${Math.round(st.fit.w)}x${Math.round(st.fit.h)}`);
+    if (w === 1440) check('intro@1440: the statement about 12% smaller than before (99px)', st.fs >= 84 && st.fs <= 89, `${st.fs.toFixed(1)}px`);
+    check(`intro@${w}: no horizontal overflow; no photograph below the statement`, st.overflow <= 0 && !st.photo, `${st.overflow}`);
+    await ctx.close();
+  }
+  for (const [w, h] of [[390, 844], [320, 568]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    await page.goto(base + '/', { waitUntil: 'networkidle' });
+    await page.locator('.intro-s').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(2600);
+    const st = await readIntro(page);
+    check(`intro@${w}: one statement in Ethos's words, whole on three lines`, st.text === 'Good design and quality construction enriches lives.' && st.lines.join(' / ') === 'Good design and / quality construction / enriches lives.', st.lines.join(' / '));
+    check(`intro@${w}: the photograph leaves the line and follows the complete statement`, st.chips === 1 && !st.chipShown && !!st.photo && st.photo.gap >= 8 && st.photo.gap <= 40 && st.samePhoto && st.decorative, JSON.stringify(st.photo));
+    check(`intro@${w}: that photograph is a usable size (as wide as "Good design", 3:2) and loaded`, st.photo.w >= 0.5 * (w - 40) && Math.abs(st.photo.w / st.photo.h - 1.5) < 0.02 && st.photo.loaded, `${st.photo.w}x${st.photo.h}`);
+    check(`intro@${w}: three short facts and "More about us"`, st.facts.join(' | ') === 'London-based specialist main contractor | Prime residential and residential-led mixed-use projects | Three generations of construction expertise' && st.more === 'More about us', st.facts.join(' | '));
+    check(`intro@${w}: no horizontal overflow`, st.overflow <= 0, `${st.overflow}`);
+    if (w === 390) check('intro@390: the whole introduction fits in one screen', st.height <= 844, `${st.height}px`);
+    await ctx.close();
+  }
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     const page = await ctx.newPage();
     await page.goto(base + '/', { waitUntil: 'networkidle' });
-    const intro = page.locator('.intro-s');
-    await intro.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(2600); // the statement's lines rise, then their wrappers come off
-    const st = await page.evaluate(() => {
-      const h = document.querySelector('.intro-s__statement');
-      const chips = [...h.querySelectorAll('.intro-s__chip')];
-      return {
-        text: h.textContent.replace(/\s+/g, ' ').trim(),
-        chips: chips.length,
-        hidden: chips.every((c) => c.getAttribute('aria-hidden') === 'true' && c.querySelector('img').getAttribute('alt') === ''),
-        loaded: chips.map((c) => c.querySelector('img').naturalWidth > 0),
-        inLine: chips.map((c) => { const r = c.getBoundingClientRect(); return r.width > 40 && r.height > 20 && getComputedStyle(c).display === 'inline-block'; }),
-        unwrapped: !h.querySelector('.w'),
-        facts: [...document.querySelectorAll('.intro-s__facts li')].map((li) => li.textContent.replace(/\s+/g, ' ').trim()),
-        height: Math.round(document.querySelector('.intro-s').getBoundingClientRect().height),
-      };
-    });
-    check('intro@390: one statement in Ethos\'s words', st.text === 'Good design and quality construction enriches lives.', st.text);
-    check('intro@390: two photographs set into the line, hidden from assistive technology', st.chips === 2 && st.hidden && st.inLine.every(Boolean), JSON.stringify(st.inLine));
-    check('intro@390: after the lines have risen the photographs are still there and loaded', st.unwrapped && st.loaded.every(Boolean), JSON.stringify(st.loaded));
-    check('intro@390: three short facts', st.facts.join(' | ') === 'London-based specialist main contractor | Prime residential and residential-led mixed-use projects | Three generations of construction expertise', st.facts.join(' | '));
-    check('intro@390: the whole introduction fits in one screen', st.height <= 844, `${st.height}px`);
+    // Screen readers hear the sentence once, uninterrupted: the photographs are not in the tree.
+    const tree = await page.locator('#intro-title').ariaSnapshot();
+    check('intro: the heading is announced as the plain sentence', /heading "Good design and quality construction enriches lives\." \[level=2\]/.test(tree) && !/img/.test(tree), tree.replace(/\n/g, ' '));
     // The slider's closing card
     await page.locator('.sw').scrollIntoViewIfNeeded();
     await page.evaluate(() => { const r = document.querySelector('.sw'); r.scrollTo({ left: r.scrollWidth, behavior: 'instant' }); });

@@ -114,8 +114,9 @@ title rather than at the top of the photograph, where it fell on open sky.
 
 ## Page by page
 
-- **Home:** opening sequence and full-viewport hero; a white introduction: one statement with two photographs
-  set into the line, and three short facts (fifth pass); Selected Work, one slider of all six projects and
+- **Home:** opening sequence and full-viewport hero; a white introduction: one statement with one
+  photograph set into its first line (on phones, below it), and three short facts (fifth and eighth
+  passes); Selected Work, one slider of all six projects and
   a closing "View more" card (sixth pass); the Construction/Joinery panels; testimonials at a large serif scale with a
   vertical mask between quotes (full quotes, changed only by the visitor); the enquiry as a closing statement
   beside the logo on thin rules.
@@ -348,6 +349,35 @@ own composition.
   shorter on every page but Joinery (7.1 → 7.6 screens: the capabilities and the St James Interiors projects
   are now shown in full rather than as photographs with short text).
 - Before and after, desktop and phone, page by page: [screenshots/inner/](screenshots/inner/).
+
+## Eighth pass: the introduction's headline and photograph
+
+Only the homepage introduction changed; the rest of the homepage and every other page are as approved
+(checked pixel for pixel, QA report section 15). The idea of a photograph set into the sentence stays; its
+composition was the problem: two shallow strips one above the other split the statement down the middle.
+
+- **One photograph, chosen to work small.** The library at Harford Manor (Harford-14): illuminated walnut
+  shelving and two chairs, Ethos's own joinery, recognisable at the size of a word where a street corner or
+  a facade is not. It is cropped to the shelving and chairs (the pale ceiling and side wall are cut off), so
+  dark wood forms all four edges against the white page. Clean rectangular edges, no rounding.
+- **Two lines on desktop:** "Good design [photograph] and / quality construction enriches lives." The
+  second line is set across the column, which sets the size: 86.8 px at 1440 (was 99, about 12% smaller),
+  96 px at most (was 112), with a line height of 1.04. The photograph spans exactly what a letter spans,
+  from the capital height down to the descender line (0.922 em high, 1.5 em wide, about 1.63:1, a frame
+  rather than a strip), with an equal space of about 0.31 em on each side, and its line keeps its spacing.
+- **Tablets (700–959 px):** three lines, "Good design [photograph] and / quality construction / enriches
+  lives.", 51–58 px, topping out at the size the two-line setting starts with at 960 px, so narrowing the
+  window never enlarges the statement.
+- **Phones (under 700 px):** set into the line the photograph would be a fragment of about 60 × 40 px, so
+  the statement reads whole on three lines ("Good design and / quality construction / enriches lives.",
+  32–48 px) and the same photograph follows it at 3:2, as wide as "Good design" (209 × 139 px at 390). The
+  introduction still fits in one screen at 390 × 844 (776 px).
+- **Reading order:** the heading is real text, announced as the plain sentence; both photograph frames are
+  decorative (empty alternative text, hidden from screen readers).
+- **Motion unchanged in kind:** the lines rise as before and the photograph settles inside its frame as its
+  line rises; on phones it rises after the statement like a fourth line. Nothing was added, and the section
+  is composed for its settled state (screenshots are taken with motion off).
+- Before and after at 1440, 768 and 390: [screenshots/compare-home-intro.jpg](screenshots/compare-home-intro.jpg).
 
 ## Navigation
 

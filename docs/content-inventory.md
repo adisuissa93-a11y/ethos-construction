@@ -98,7 +98,7 @@ Also mapped (no page of their own): `/portfolio-category/*` (one per project) an
 | h6 | Harford Manor | present |
 | image | `Ethos-Construction-Kingstown-05.jpg` | not on this page (art direction): Homepage Selected Work slider uses Kingstown-10 (same project, the whole facade, suited to the tall frame); Kingstown-05 remains on /work/ and /portfolio/kingstown-street/ |
 | h6 | Kingstown Street | present |
-| image | `Ethos-Construction-Newspaper-09.jpg` | present |
+| image | `Ethos-Construction-Newspaper-09.jpg` | not on this page (art direction): Homepage introduction sets one photograph into its statement (eighth pass: Harford-14, a joinery interior that stays legible at the size of a word); Newspaper-09 remains on /construction/, /work/ and /portfolio/newspaper-house/ |
 | h6 | Newspaper House | present |
 | image | `Ethos-Construction-Waterloo-Rd-01.jpg` | present |
 | h6 | Waterloo Road | present |

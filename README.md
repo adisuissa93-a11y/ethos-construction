@@ -17,7 +17,7 @@ in a clearly labelled demo mode until a delivery endpoint is configured (they ne
 | [docs/source-issues.md](docs/source-issues.md) | Contradictions and gaps found in the source, unavailable assets, open integrations |
 | [docs/redirects.md](docs/redirects.md) | URL mapping from the WordPress site |
 | [docs/qa-report.md](docs/qa-report.md) | The checks that were run and their results |
-| [docs/screenshots/](docs/screenshots/) | Screenshots of the final build at 1440 px and 390 px, the opening sequence frame by frame, `compare-*.jpg` before/after images against the first preview (kept in `screenshots/v1/`), `refine/`: before/after images for the refinement pass (hero at desktop and phone sizes, homepage rhythm, phone fixes), and `phones/`: the phone sliders, the split screen and "Talk to us", and (`fifth-*.jpg`) the shorter homepage introduction and the slider's "View more" card; `compare-selected-work-slider.jpg`: the desktop's Selected Work before and after it became one slider (sixth pass) |
+| [docs/screenshots/](docs/screenshots/) | Screenshots of the final build at 1440 px and 390 px, the opening sequence frame by frame, `compare-*.jpg` before/after images against the first preview (kept in `screenshots/v1/`), `refine/`: before/after images for the refinement pass (hero at desktop and phone sizes, homepage rhythm, phone fixes), and `phones/`: the phone sliders, the split screen and "Talk to us", and (`fifth-*.jpg`) the shorter homepage introduction and the slider's "View more" card; `compare-selected-work-slider.jpg`: the desktop's Selected Work before and after it became one slider (sixth pass); `compare-home-intro.jpg`: the homepage introduction before and after it was recomposed around one photograph (eighth pass) |
 
 ## Quick start
 

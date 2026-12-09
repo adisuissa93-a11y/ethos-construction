@@ -4,7 +4,8 @@ What was checked, how, and what came out, for the second design pass ("architect
 refinement pass that followed it (pacing, image reveals, phones; section 10) and the phone pass after that
 (sliders, the split screen and "Talk to us"; section 11), the fifth pass (a shorter homepage
 introduction and no project count; section 12), the sixth pass (Selected Work as one slider at every
-width; section 13) and the seventh pass (the inner pages; section 14). Every number here comes from
+width; section 13), the seventh pass (the inner pages; section 14) and the eighth pass (the homepage
+introduction's headline and photograph; section 15). Every number here comes from
 a run against the final production build (`npm run build`, served by `npm run preview`) in a Linux
 container with headless Chromium. Results that were not measured, or could not be, are listed at the end
 rather than estimated.
@@ -14,7 +15,8 @@ Review screenshots of the final build are in [docs/screenshots/](screenshots/); 
 [docs/screenshots/refine/](screenshots/refine/), and the phone pass's in
 [docs/screenshots/phones/](screenshots/phones/) (the fifth pass's images are there too). The sixth pass's
 before/after is [docs/screenshots/compare-selected-work-slider.jpg](screenshots/compare-selected-work-slider.jpg);
-the seventh pass's page-by-page before/after sheets are in [docs/screenshots/inner/](screenshots/inner/).
+the seventh pass's page-by-page before/after sheets are in [docs/screenshots/inner/](screenshots/inner/), and
+the eighth pass's is [docs/screenshots/compare-home-intro.jpg](screenshots/compare-home-intro.jpg).
 
 ## Summary
 
@@ -22,14 +24,15 @@ the seventh pass's page-by-page before/after sheets are in [docs/screenshots/inn
 |---|---|---|
 | Type check | `astro check` | 0 errors, 0 warnings, 0 hints |
 | Build | `astro build` | 22 HTML pages (21 routes + 404), sitemap, robots.txt; 0 warnings |
-| Content fidelity | `npm run qa:coverage` | every source text block and image has a home: **0 missing** across 21 pages (2 recorded art-direction exceptions on the homepage; the homepage introduction's 2 paragraphs recorded as shortened on request, section 12) |
+| Content fidelity | `npm run qa:coverage` | every source text block and image has a home: **0 missing** across 21 pages (3 recorded art-direction exceptions on the homepage, sections 1 and 15; the homepage introduction's 2 paragraphs recorded as shortened on request, section 12) |
 | Page audit | `npm run qa:audit` | 21 routes × 5 widths (375, 390, 768, 1440, 1920): **0 issues** |
 | Accessibility scan | axe-core 4.14 in the audit, at 375, 390 and 1440 | **0 violations** (WCAG 2.0/2.1/2.2 A and AA rules plus best-practice) |
 | Internal links and anchors | audit | 93 unique internal links, **0 broken**; every `#anchor` target exists |
 | Opening sequence | `npm run qa:intro` | **42/42 passed** (now including phones at 375 and 390) |
 | Homepage unchanged by the inner-page pass | screenshots and timings against the approved build | **0 differing pixels** at 1440, 768 and 390; identical transitions and reveal sequence (section 14) |
+| Only the introduction changed (eighth pass) | screenshots against the approved build; the other 20 pages' HTML against the previous commit's build | **0 differing pixels** above and below the introduction at 390, 768, 1024, 1440 and 1920; the other 20 pages **byte-identical**, scripts unchanged (section 15) |
 | Image loading and reveals | `npm run qa:reveals` | **59/59 passed**: a throttled 5 Mbit/s connection, and on seven inner pages at 1440 and 390 no content left waiting at reading pace, after rapid scrolling either way, or on arrival at an anchor (section 14) |
-| Interactions | `npm run qa:interactions` | **200/200 passed** (seventh pass: Work views, stage index, anchors, viewer and Contact checks rewritten or added, section 14) |
+| Interactions | `npm run qa:interactions` | **229/229 passed** (seventh pass: Work views, stage index, anchors, viewer and Contact checks rewritten or added, section 14; eighth pass: the introduction at six widths, section 15) |
 | Text over photographs | `npm run qa:text-over-image` | 87 regions measured (only openings that still set type over a photograph), **0 below** WCAG contrast at the 90th percentile |
 | Phone page length | page height at 390 × 844 | homepage **12.8 → 7.6 → 6.8 screens** (sections 11, 12), Harford Manor 12.4 → 9.1 → 8.7, Construction 10.1 → 8.5 → 7.9, Work 10.4 → 7.8 (section 14) |
 | Desktop page length | page height at 1440 × 900 | homepage **10.6 → 6.9 screens**; Selected Work 4.75 screens → about 1 (section 13); inner pages: About 9.3 → 6.4, Construction 9.3 → 6.2, Work 9.6 → 7.2, Harford Manor 15.5 → 7.3 (section 14) |
@@ -45,10 +48,11 @@ page appears on the destination page.
 
 - Text: all blocks found on all 21 pages. One deliberate difference is recorded: the Disclaimer page's meta
   description (source: "Disclaimer") now uses the page's first sentence.
-- Images: all present, with three recorded homepage exceptions, each a different photograph of **the same
-  project** chosen for the new full-height stages (Victor Wharf, Kingstown Street, Newspaper House). The
-  source photographs stay on `/work/` and on each project page. Reasons are in the script and in
-  [source-issues.md](source-issues.md), 3.2.
+- Images: all present, with three recorded homepage exceptions. Two are a different photograph of **the
+  same project** chosen for the slider's tall frames (Victor Wharf, Kingstown Street); the third, Newspaper
+  House's street corner, gave way in the introduction to one photograph that stays legible at the size of a
+  word (section 15). The source photographs stay on `/work/` and on each project page. Reasons are in the
+  script and in [source-issues.md](source-issues.md), 3.2.
 - The redesign moved sections around (the showcase, the craftsmanship panels, the Work index and plates, the
   project chapters). The script checks the destination page, not the position, so "every source section
   has a home" is verified per page; the per-page mapping is in [content-inventory.md](content-inventory.md).
@@ -113,7 +117,7 @@ The sequence animates only `transform`, `clip-path` and `opacity`. An earlier ve
 animating its size and position, which Lighthouse measured as a 0.19 layout shift; it was rebuilt from
 hairlines that scale, and the homepage CLS is now 0.
 
-## 5. Interaction tests (200/200)
+## 5. Interaction tests (229/229)
 
 `scripts/qa/interactions.cjs` drives the site with Playwright:
 
@@ -124,7 +128,8 @@ hairlines that scale, and the homepage CLS is now 0.
 | Selected Work slider on desktop (18) | see section 13 |
 | Craftsmanship (4) | balanced at rest; hover expands a panel to about 60/40; the text below does not reflow; keyboard focus expands the focused panel |
 | Phone sliders, split screen, "Talk to us" (49) | see section 11 |
-| Fifth pass (9) | see section 12 |
+| Fifth pass (4) | see section 12 (its five introduction checks were replaced in the eighth pass) |
+| Homepage introduction (34) | see section 15 |
 | Work page | Gallery and Index views, at 1440 and 390: see section 14; every gallery photograph names its own project as the transition target |
 | Project pages (7) | opens at the top with its title; the opening photograph is the transition destination; the header is transparent over it; Back returns to the same place on the Work page with no opening sequence; Next and Previous follow the Work order and wrap from the last project to the first |
 | Keyboard (2) | 60 Tab stops on the homepage, none on hidden or inert content; no project link repeated in sequence |
@@ -686,7 +691,90 @@ Construction, and the five long case studies): About, Joinery and the single-pho
 - **A source label lost:** the contact lines read "Telephone" / "Email" instead of the source's "T:" / "E:";
   restored (full words kept for screen readers), and `qa:coverage` is back to 0 missing.
 
-## 15. Not done, or not possible here
+## 15. Eighth pass: the introduction's headline and photograph
+
+Requested change: keep the photograph set into the statement "Good design and quality construction enriches
+lives." but recompose it. The two shallow strips sat almost directly above each other and split the sentence
+down the middle. Use one stronger photograph in a taller crop, set the statement about 10–15% smaller and
+try it on two lines, handle tablets and phones deliberately (on phones, place the photograph below the
+statement if it would otherwise be cramped), keep the facts and "More about us", keep motion secondary, and
+leave everything else unchanged. Design notes: [visual-direction.md](visual-direction.md), "Eighth pass".
+
+### Only the introduction changed
+
+`src/pages/index.astro` is the only page source changed. Checked against the approved build and the previous
+commit (6efb747), each built and served side by side:
+
+- **The rest of the homepage.** Full-page screenshots (reduced motion, every image loaded) at 390, 768,
+  1024, 1440 and 1920, with the introduction held at the same height in both builds so that nothing below it
+  moves: **0 differing pixels** above and below the introduction at all five widths. (Compared at their
+  natural heights, the sections below shift by a fraction of a pixel and their anti-aliasing differs; holding
+  the height equal removes that.)
+- **Every other page.** The built HTML of the other 20 pages is **byte-identical** to the previous commit's
+  build, and so is every script. The only changed assets are the photograph's own image files (two sizes of
+  Harford-14 added; the sizes made only for the two strips gone).
+
+### What changed
+
+- **One photograph**, Harford-14 (the Harford Manor library: walnut shelving and two chairs), cropped to the
+  shelving and chairs so dark wood forms all four edges. It replaces Newspaper-09 and Newspaper-04, which lost
+  their subject as thin strips. Newspaper-09 stays on `/construction/`, `/work/` and the Newspaper House page,
+  and is recorded as the homepage's third art-direction exception (`scripts/qa/content-coverage.py`;
+  [source-issues.md](source-issues.md) 3.2).
+- **Desktop (960 px and wider):** two lines, "Good design [photograph] and / quality construction enriches
+  lives." Tablets (700–959): three lines with the photograph still in the first. Phones (under 700): three
+  lines without it, and the same photograph below the complete statement.
+- **Measured settled sizes** (approved → now): statement 112 → 96 px at 1920, 99 → 86.8 px at 1440 (−12%),
+  75.7 → 61.7 px at 1024, 61.4 → 54.3 px at 768, 42.9 → 39.8 px at 390; lines 3 → 2 at 1440, 4 → 3 at 390.
+  The photograph is 130 × 80 px at 1440, about 1.63:1 (was two strips of 188 × 71 px, 2.65:1), and on phones 209 × 139 px
+  at 390. Section height: 749 → 626 px at 1440, 673 → 570 px at 1024, 627 → 609 px at 768, 669 → 776 px at
+  390 (the photograph now sits below the statement; still within one 844 px screen). Homepage length at
+  1440 × 900: 6.8 → 6.7 screens; at 390 × 844: 6.8 → 7.0.
+- **No horizontal overflow** at any of 13 widths from 320 to 1920 (320, 360, 390, 430, 699, 700, 768, 834,
+  959, 960, 1024, 1440, 1920).
+- **The reveal** is the one already in place: the lines rise and the photograph settles in its frame. When
+  the line masks come off, the heading's height and everything after it stay put, and the photograph moves
+  by 0.03 px.
+
+### What the tests assert (new or rewritten in this pass)
+
+`qa:interactions` (229 in all; the fifth pass's five introduction checks were replaced by these 34):
+
+- At 1440, 1920, 1024 and 768: the statement reads whole in Ethos's words, on two lines (three at 768) with
+  the expected breaks; exactly one photograph, set into the first line between "design" and "and",
+  decorative and loaded; its top within 1 px of the capital height and its bottom within 1 px of the
+  descender line (measured from the baseline and Playfair Display's metrics); equal space on each side (at
+  least 0.25 em) and a frame rather than a strip (no wider than 1.8:1, at least 40 px high); no horizontal
+  overflow; no second photograph below. At 1440 the statement is 84–89 px.
+- At 390 and 320: three lines with the expected breaks; the photograph out of the line and placed 8–40 px
+  below the complete statement; it is the same photograph, decorative, loaded, 3:2, and at least half the
+  column wide; the three facts and "More about us" unchanged; no overflow. At 390 the introduction fits in
+  one 844 px screen.
+- The heading's accessibility tree is the plain sentence ("Good design and quality construction enriches
+  lives.", level 2), with no image in it.
+- No JavaScript: the photograph stands in its frame below the statement.
+
+`qa:intro` 42/42, `qa:reveals` 59/59, `qa:text-over-image` 87 regions with none below the threshold,
+`qa:coverage` 0 missing, `qa:audit` 0 issues on 93 internal links, `astro check` 0 / 0 / 0.
+
+### Found and fixed during this pass
+
+- **The statement grew when the window narrowed** past 960 px (58 px on two lines, then 64 px on three).
+  The tablet size now tops out at 58 px, the size the two-line setting starts at.
+- **Pale edges.** The first crop kept the white ceiling and side wall, which blurred the frame's top and
+  right edges against the white page. The photograph is now set 7.6% wider than its frame, with its right
+  edge cut off, and positioned just below the ceiling.
+
+### Noted, not changed (outside this pass)
+
+When any line-masked heading on the site finishes its reveal, its words move a few pixels to the left. Here,
+"lives." moves 4.9 px at 1440; in the approved version it moved 3.0 px. The cause is in the shared
+line-mask script (`src/scripts/lines.ts`): while each word is its own masked box, the font's kerning
+between a word's last letter and the following space is lost, and it returns when the masks come off. With
+kerning turned off, the masked and settled positions match exactly. Fixing it changes every page's
+headings, so it was left for a separate change.
+
+## 16. Not done, or not possible here
 
 - **View transitions between pages** (Work plate → project opening) use the browser's cross-document View
   Transitions API. The tests check that the names are set correctly on both pages; the animation itself was

@@ -122,10 +122,15 @@ visibly thinner than the others.
   of the source's card photographs are tight crops that do not survive that format, so the slider uses
   another photograph of the same project: **Kingstown Street** shows Kingstown-10 (the whole
   facade) instead of Kingstown-05, and **Newspaper House** shows Newspaper-07 (the balconies with the Shard)
-  instead of Newspaper-09. The source photographs remain on `/work/` and on each project page. Newspaper-09
-  still appears on the homepage, set into the introduction, so the two remaining homepage exceptions
-  (Victor Wharf and Kingstown Street) are recorded, with these reasons, in `scripts/qa/content-coverage.py`;
-  each is one line in `src/pages/index.astro`.
+  instead of Newspaper-09. The source photographs remain on `/work/` and on each project page.
+- **The homepage introduction** (eighth pass) sets one photograph into its statement: the library at
+  Harford Manor (Harford-14), dark walnut shelving that stays recognisable at the size of a word. It
+  replaces the two Newspaper House photographs that sat there before (Newspaper-09, the building on its
+  street corner, and Newspaper-04, its timber wall), which lost their subject when reduced to a thin strip.
+  Newspaper-09 therefore no longer appears on the homepage; it remains on `/construction/`, `/work/` and
+  the Newspaper House page. The three homepage exceptions (Victor Wharf, Kingstown Street and Newspaper
+  House) are recorded, with these reasons, in `scripts/qa/content-coverage.py`; each is one line in
+  `src/pages/index.astro`.
 - **Every caption names the project it shows.** Each slide of the homepage slider is one link holding its
   own photograph, name, place and value, and the QA scripts check that every Work plate and project opening
   carries its own project's name.

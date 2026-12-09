@@ -38,23 +38,29 @@ const lineA = first.slice(0, breakAt);
 const lineB = first.slice(breakAt + 1);
 if (`${lineA} ${lineB} ${second}` !== home.hero.lines.join(' ')) throw new Error('Hero headline split altered the text');
 
-// Introduction (fifth pass): the source's two paragraphs gave way to one statement in their own
-// words, with two photographs of one building set into the line beside the words they
-// illustrate: "good design" (Newspaper House from the street) and "quality construction" (its
-// end-grain timber wall, the photograph the introduction used before).
-const CHIPS = [
-  { after: 'Good design', image: 'Ethos-Construction-Newspaper-09.jpg', focus: '60% 40%' },
-  { after: 'quality construction', image: 'Ethos-Construction-Newspaper-04.jpg', focus: '75% 20%' },
-];
-const statement: { text: string; chip?: (typeof CHIPS)[number] }[] = [];
-let statementRest = home.intro.statement;
-for (const chip of CHIPS) {
-  const end = statementRest.indexOf(chip.after) + chip.after.length;
-  if (end < chip.after.length) throw new Error(`Statement has no "${chip.after}"`);
-  statement.push({ text: statementRest.slice(0, end), chip });
-  statementRest = statementRest.slice(end);
-}
-statement.push({ text: `${statementRest}.` });
+// Introduction: one statement in the source's words, with one photograph set into its first line
+// after "Good design": the library at Harford Manor, its illuminated walnut shelving (Ethos's own
+// joinery), which stays legible at the size of a word. The statement is cut only where its lines
+// may break; the pieces must join back into the source sentence exactly.
+//   desktop  Good design [photograph] and / quality construction enriches lives.
+//   tablet   Good design [photograph] and / quality construction / enriches lives.
+//   phones   Good design and / quality construction / enriches lives.  (photograph below it)
+// Both frames show the same crop of the photograph: the shelving and the chairs, without the
+// pale ceiling and side wall, so dark joinery forms all four edges against the white page. The
+// image is set 7.6% wider than its frame (its right edge is cut off) and these vertical focus
+// points start both frames just below the ceiling.
+const INTRO_PHOTO = { image: 'Ethos-Construction-Harford-14.jpg', inline: '0% 43%', below: '0% 58%' };
+const cut = (s: string, word: string) => {
+  const at = s.indexOf(word);
+  if (at < 0) throw new Error(`Statement has no "${word}"`);
+  return [s.slice(0, at), s.slice(at)];
+};
+const [, fromDesign] = cut(home.intro.statement, 'Good design');
+const [lead, fromAnd] = cut(fromDesign, ' and');
+const [and, fromQuality] = cut(fromAnd, ' quality');
+const [quality, fromEnriches] = cut(fromQuality, ' enriches');
+const statement = { lead, and, quality, last: `${fromEnriches}.` };
+if (Object.values(statement).join('') !== `${home.intro.statement}.`) throw new Error('Statement split altered the text');
 // The slider's closing card: a photograph of a project that is not among the six above, so
 // the card promises more work without counting it. It sits under a deep shade, so it is served
 // at about two thirds of the slide's width (sizes below): the softness does not show.
@@ -104,22 +110,13 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <div class="container intro-s__grid">
       <p class="label intro-s__eyebrow"><span class="intro-s__rule" data-rule aria-hidden="true"></span>{home.intro.eyebrow}</p>
       <h2 id="intro-title" class="intro-s__statement" data-lines>
-        {
-          statement.map(({ text, chip }) => (
-            <>
-              {text}
-              {chip && (
-                <>
-                  {' '}
-                  <span class="intro-s__chip" data-line-item aria-hidden="true">
-                    <Img name={chip.image} alt="" focus={chip.focus} sizes="(min-width: 960px) 12rem, 6rem" widths={[240, 400]} />
-                  </span>
-                </>
-              )}
-            </>
-          ))
-        }
+        {statement.lead}{' '}<span class="intro-s__chip" data-line-item aria-hidden="true"><Img name={INTRO_PHOTO.image} alt="" focus={INTRO_PHOTO.inline} sizes="(min-width: 960px) 10rem, 6rem" widths={[240, 400]} /></span>{statement.and}<br class="intro-s__br" />{statement.quality}<br class="intro-s__br intro-s__br--3" />{statement.last}
       </h2>
+      <div class="intro-s__photo" aria-hidden="true">
+        <div class="intro-s__photo-i">
+          <Img name={INTRO_PHOTO.image} alt="" focus={INTRO_PHOTO.below} sizes="(max-width: 699px) 64vw, 1px" widths={[400, 640]} />
+        </div>
+      </div>
       <ul role="list" class="intro-s__facts">
         {
           home.intro.facts.map(([lead, rest], i) => (
@@ -509,36 +506,65 @@ const pad = (n: number) => String(n).padStart(2, '0');
     height: 1px;
     background: var(--ink);
   }
-  /* One statement, set large, with two photographs in the line. Each photograph is the height
-     of a capital and sits on the baseline like a letter, so the line reads straight through. */
+  /* One statement with one photograph set into its first line. Desktop: two lines, the second
+     ("quality construction enriches lives.", 14.6em) set across the column, so the size follows
+     the column (about 87px at 1440, 96px at most). Breaks are fixed per width (.intro-s__br). */
   .intro-s__statement {
-    grid-column: 1 / span 11;
-    font-size: clamp(min(2.75rem, 11vw), 1.15rem + 5.6vw, 7rem);
-    line-height: 1.02;
+    grid-column: 1 / -1;
+    font-size: min(6rem, calc((100vw - 2 * var(--gutter)) / 15.2));
+    line-height: 1.04;
     letter-spacing: -0.03em;
     color: var(--ink);
     text-wrap: initial;
   }
+  /* The photograph spans what a letter spans: from the capital height (0.719em in Playfair
+     Display) down to the descender line of "design" (0.203em), a 1.63:1 frame. A negative bottom
+     margin keeps its box inside the line, so the lines keep their spacing; the extra space on
+     each side sets it apart from the words without breaking the sentence. */
   .intro-s__chip {
     display: inline-block;
-    width: 1.9em;
-    height: 0.72em;
-    margin-inline: 0.04em;
-    vertical-align: baseline;
+    overflow: hidden;
+    width: 1.5em;
+    height: 0.922em;
+    margin: 0 0.09em -0.123em;
+    vertical-align: -0.08em;
   }
-  .intro-s__chip :global(.media) {
+  .intro-s__chip :global(.media),
+  .intro-s__photo :global(.media) {
     height: 100%;
   }
-  .intro-s__chip :global(img) {
+  .intro-s__chip :global(img),
+  .intro-s__photo :global(img) {
+    width: 107.6%;
+    max-width: none;
     object-position: var(--focus);
+  }
+  /* Phones only: the same photograph below the complete statement (see the phone rules). */
+  .intro-s__photo {
+    display: none;
+  }
+  @media (min-width: 960px) {
+    .intro-s__br--3 {
+      display: none;
+    }
   }
   @media (prefers-reduced-motion: no-preference) {
     /* the photograph settles inside its frame as its line rises */
-    :global(html.js:not(.no-reveal)) .intro-s__chip :global(img) {
+    :global(html.js:not(.no-reveal)) .intro-s__chip :global(img),
+    :global(html.js:not(.no-reveal)) .intro-s__photo :global(img) {
       transform: scale(1.28);
       transition: transform 1500ms var(--ease) 220ms;
     }
-    :global(html.js:not(.no-reveal)) .intro-s__statement:global(.is-in) .intro-s__chip :global(img) {
+    :global(html.js:not(.no-reveal)) .intro-s__statement:global(.is-in) .intro-s__chip :global(img),
+    :global(html.js:not(.no-reveal)) .intro-s__statement:global(.is-in) ~ .intro-s__photo :global(img) {
+      transform: none;
+    }
+    /* on phones the photograph rises like a fourth line of the statement */
+    :global(html.js:not(.no-reveal)) .intro-s__photo-i {
+      transform: translate3d(0, 101%, 0);
+      transition: transform 820ms var(--ease) 210ms;
+    }
+    :global(html.js:not(.no-reveal)) .intro-s__statement:global(.is-in) ~ .intro-s__photo .intro-s__photo-i {
       transform: none;
     }
   }
@@ -1084,6 +1110,42 @@ const pad = (n: number) => String(n).padStart(2, '0');
     }
     .intro-s__fact {
       font-size: var(--step-1);
+    }
+  }
+
+  /* ================================================================ introduction, tablets */
+  /* Three lines, the photograph still in the first ("Good design [photograph] and", 8.9em). The
+     size tops out where the two-line setting starts at 960px (58px), so narrowing the window never
+     enlarges the statement. */
+  @media (max-width: 959px) {
+    .intro-s__statement {
+      font-size: clamp(2.5rem, 0.9rem + 5.2vw, 3.625rem);
+    }
+  }
+
+  /* ================================================================ phones */
+  /* Set into the line the photograph would be a fragment of about 60 x 40 px: the statement reads
+     whole on three lines ("quality construction", 8.5em, sized to the screen) and the photograph
+     follows it, as wide as "Good design" above it. */
+  @media (max-width: 699px) {
+    .intro-s__statement {
+      font-size: min(3rem, calc((100vw - 2 * var(--gutter)) / 8.8));
+    }
+    .intro-s__chip {
+      display: none;
+    }
+    .intro-s__photo {
+      display: block;
+      grid-column: 1 / -1;
+      justify-self: start;
+      overflow: hidden;
+      font-size: min(3rem, calc((100vw - 2 * var(--gutter)) / 8.8));
+      width: 5.25em;
+      aspect-ratio: 3 / 2;
+      margin-top: calc(0.15em - var(--space-m) + 0.75rem);
+    }
+    .intro-s__photo-i {
+      height: 100%;
     }
   }
 </style>

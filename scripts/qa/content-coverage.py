@@ -81,6 +81,10 @@ ART_DIRECTION = {
     ('/', 'Ethos-Construction-Kingstown-05.jpg'): 'Homepage Selected Work slider uses Kingstown-10 (same project, the '
                                                  'whole facade, suited to the tall frame); Kingstown-05 remains on '
                                                  '/work/ and /portfolio/kingstown-street/',
+    ('/', 'Ethos-Construction-Newspaper-09.jpg'): 'Homepage introduction sets one photograph into its statement '
+                                                 '(eighth pass: Harford-14, a joinery interior that stays legible '
+                                                 'at the size of a word); Newspaper-09 remains on /construction/, '
+                                                 '/work/ and /portfolio/newspaper-house/',
 }
 
 # Source text deliberately shortened on request (fifth pass). Each entry names where its words
