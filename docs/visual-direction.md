@@ -119,25 +119,40 @@ title rather than at the top of the photograph, where it fell on open sky.
   a closing "View more" card (sixth pass); the Construction/Joinery panels; testimonials at a large serif scale with a
   vertical mask between quotes (full quotes, changed only by the visitor); the enquiry as a closing statement
   beside the logo on thin rules.
-- **Work:** a dark opening with the title at its largest scale and an **index** of all twelve projects (one
-  ruled line each: number, name, location, value) for fast browsing. On large screens a fixed frame beside it
-  opens onto the project under the pointer or keyboard focus (it changes only when a different line is
-  entered; no pointer tracking). Then every project again as large plates in varied proportions.
-- **Project pages:** an immersive full-viewport opening (in browsers with cross-document view transitions, the
-  photograph you clicked grows into it); breadcrumb and position ("02 / 12") directly above the name; the name at display scale with
-  the place in italics; value and architect on a rule; the story on white; photographs as an edited sequence
-  (full-bleed plates, offset pairs, inset plates) opening as apertures; a dark chapter for the source's
-  numbered sections and the remaining photographs; testimonial; project team; the source's "Talk to us / About
-  your project" as a closing line; and a full-bleed **next project** passage with the previous project and all
-  projects beneath it.
-- **About:** photographic opening, standfirst, the family history in the director's words, Values on
-  near-black, wide and inset photographs between, Ethos, and an explore list. There are no team portraits, so
-  the human side is carried by the family story itself, set large, not by invented imagery.
-- **Construction and Joinery:** photographic openings; the numbered services as tall photographic panels that
-  alternate side and ground (white, near-black), each with a drawn rule and a masked heading; the sticky
-  section bar; the external St James Interiors link.
-- **Contact:** one continuous dark composition: title, the source introduction as a standfirst, the form beside
-  the address and direct lines on thin rules; the recruitment note on stone.
+- **Work** (seventh pass): a compact dark opening (title beside the source introduction) and one browsing
+  experience with two labelled views, **Gallery** (the default) and **Index**, over the same twelve projects
+  in the same order. Gallery: rows of two at one shared 3:2 proportion, with two featured projects at full
+  width (2:1, with the source tagline); each card keeps its name, location and value visible, never only on
+  hover (no project numbers: they would state a count). Index: one ruled line per project (name, location, value) beside a fixed preview
+  frame on large screens. `#index` in the address opens the index directly (and Back returns to it); without
+  JavaScript both views are shown and the buttons are hidden. The Instagram line closes the page.
+- **Project pages** (seventh pass): the full-bleed opening is kept for the five case studies with several
+  photographs, at about three quarters of the screen so the facts arrive with the first scroll; projects with
+  a single photograph open with the title beside the photograph instead. Then: a ruled row of verified facts
+  (location, value, architect, a link to all photographs); the source introduction beside a photograph; the
+  numbered chapters, each with its own one or two photographs (one wide moment where a project has a strong
+  view); "All photographs (n)", a compact grid of every image that opens the viewer at that photograph;
+  testimonial; project team; and one closing band (the source's "Talk to us / About your project", the next
+  project with its thumbnail, previous and all projects).
+- **About** (seventh pass): a typographic opening above a wide 21:9 photograph; "Who we are" beside one
+  photograph; the director's section on stone with the family history as a short sequence of dated steps
+  (only dates the source gives, [source-issues.md](source-issues.md) 1.1); Respect, Proactivity and
+  Collaboration as three large numbered rows on near-black; Ethos with two detail photographs and links on to
+  Work, Construction and Joinery. No portraits exist, so none are implied.
+- **Construction** (seventh pass): a photographic band opening; the introduction as a standfirst beside the
+  rest; the four stages (01 Project Management, 02 Quality, 03 Health & Safety, 04 Handover) as compact
+  numbered sections beside a sticky "On this page" index, each with a different arrangement of text and one
+  supporting photograph (4:3 or a 1:1 detail) captioned with the project it shows; Handover as the one wide,
+  dark moment, the text on a panel overlapping the photograph; three projects as evidence.
+- **Joinery** (seventh pass): a split opening (title and standfirst beside a joinery photograph); Workshop on
+  stone with a proportionate workshop photograph; Craftsmanship as a room photograph with a small joinery
+  detail set over its corner; Architectural, Furniture, Kitchens and Bathrooms as a readable four-column
+  list with their full descriptions; Installation on near-black; St James Interiors on stone with the
+  external link as a button and the Ethos projects it is credited on.
+- **Contact** (seventh pass): one dark two-column composition in the first screen: title, the source
+  introduction at reading size, the invitation, telephone and email, and location on the left; the enquiry
+  form in a bordered panel on the right (on phones: title, telephone and email, form, location). Recruitment
+  follows on stone as its own section.
 - **Policies and 404:** dark typographic openings; policy text on white.
 
 ## Photography and art direction
@@ -295,6 +310,44 @@ in one slider.
 - Before and after at 1440 px: [screenshots/compare-selected-work-slider.jpg](screenshots/compare-selected-work-slider.jpg);
   the slider at rest and mid-drag: `screenshots/home-selected-work-desktop.jpg` and
   `screenshots/home-selected-work-drag-desktop.jpg`.
+
+## Seventh pass: inner pages
+
+The homepage was approved and left exactly as it was (checked pixel for pixel, section below in the QA report).
+This pass recomposed About, Construction, Joinery, Work, Contact and all twelve project pages around one
+system, scoped to inner pages (`html[data-page="inner"]`, `src/styles/inner.css`), with each page given its
+own composition.
+
+- **Three image roles.** *Hero*: one opening photograph per page, kept to the opening. *Supporting*: frames of
+  at most 500 px high on desktop (340 px on phones), beside the text they illustrate, at their landscape
+  proportions (4:3, 3:2), not cropped into tall portraits. *Detail*: smaller frames of at most 300 px (260 px
+  on phones), in pairs or a compact grid. Full-width photographs are kept for one moment per page at most
+  (Construction's Handover, a project's strongest view). Every photograph on a project page is still available
+  whole, through the viewer.
+- **Project photographs are curated** (`src/lib/curation.ts`): for each case study, which photograph sits
+  beside the introduction, which one (if any) is the wide moment, and which one or two go with each numbered
+  section. The build fails if a choice is not that project's own photograph, repeats one, or repeats the
+  opening photograph. Harford Manor's photographs, previously a long run of large plates after the text (the
+  kitchen twice at close to full width), now sit beside the sections they illustrate at supporting or detail
+  size, with all thirteen in the "All photographs" grid.
+- **Scale.** Page titles at display size; section headings a clear step smaller; the source's introductions as
+  standfirsts; body copy at reading size. Ordinary paragraphs are no longer set as display text.
+- **Background tone** changes with purpose: white for reading, stone for people and relationships (the
+  director, St James Interiors, recruitment, the ending), near-black for the strongest moments (Values,
+  Installation, Handover, project chapters).
+- **Shared pieces:** `InnerOpening.astro` (band, split and strip openings), `ChapterIndex.astro` (the
+  Construction stage index). Removed: `SectionNav`, `ServiceSections`, `Gallery`, `EnquiryBand` (their content
+  now lives in the page compositions above). `PageOpening` remains for the policies and 404.
+- **Reveals on inner pages** start slightly before content enters the screen, last 520 ms with stagger capped
+  at three steps, and are skipped entirely for content the reader jumps to: a page opened at an anchor lands
+  there directly (no glide from the top) with the section already shown, as do in-page links, Back, and
+  anything scrolled past. A frame still waits for its photograph (at most 450 ms; up to 1.2 s for frames
+  already on screen while the page is loading). The homepage keeps its own timing unchanged.
+- **Less scrolling** at 1440 × 900: About 9.3 → 6.4 screens, Construction 9.3 → 6.2, Joinery 7.0 → 5.7, Work
+  9.6 → 7.2, Contact 3.1 → 2.2, Harford Manor 15.5 → 7.3, the single-photograph projects 4.9 → 3.3. Phones are
+  shorter on every page but Joinery (7.1 → 7.6 screens: the capabilities and the St James Interiors projects
+  are now shown in full rather than as photographs with short text).
+- Before and after, desktop and phone, page by page: [screenshots/inner/](screenshots/inner/).
 
 ## Navigation
 

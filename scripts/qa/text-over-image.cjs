@@ -11,18 +11,22 @@ const out = path.resolve(__dirname, '../../qa-output/text-over-image');
 fs.mkdirSync(out, { recursive: true });
 
 // [route, selector, kind]: kind "large" (display type, 3:1 needed) or "small" (4.5:1 needed).
+// Only projects whose opening sets the title over the photograph: those with a single photograph
+// open with the title beside it, on the dark ground (built pages are read to tell which).
+const dist = path.resolve(__dirname, '../../dist/portfolio');
 const projects = fs
   .readdirSync(path.resolve(__dirname, '../../src/content/projects'))
-  .map((f) => f.replace(/\.json$/, ''));
-const openings = ['/', '/about-us/', '/construction/', '/joinery/', ...projects.map((s) => `/portfolio/${s}/`)];
+  .map((f) => f.replace(/\.json$/, ''))
+  .filter((s) => !fs.readFileSync(path.join(dist, s, 'index.html'), 'utf8').includes('class="p-open p-open--single'));
+// About (title above a wide photograph) and Joinery (title beside its photograph) set no text over
+// photographs; Construction opens on a photograph band with the title over it.
+const openings = ['/', '/construction/', ...projects.map((s) => `/portfolio/${s}/`)];
 const targets = [
   // The header's own text over each opening photograph (its scrim stays in place).
   ...openings.flatMap((r) => [[r, '[data-header-nav]', 'small'], [r, '.logo', 'small']]),
   ['/', '.hero__title', 'large'],
   ['/', '.hero__foot', 'small'],
-  ['/about-us/', '.po__title', 'large'],
-  ['/construction/', '.po__title', 'large'],
-  ['/joinery/', '.po__title', 'large'],
+  ['/construction/', '.io__title', 'large'],
   // Construction and Joinery: the open panel's title and link, and (on phones, where the panels
   // are a split screen) the narrow panel's vertical name.
   ['/', '[data-craft-panel="1"] .craft__title', 'large'],

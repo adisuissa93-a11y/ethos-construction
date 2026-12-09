@@ -146,18 +146,21 @@ npm run qa:text-over-image
 - `qa:audit` loads every page at 375, 390, 768, 1440 and 1920 px: console errors, failed requests, overflow,
   headings, images, text size, touch targets, skip link, internal links and anchors, and an axe-core scan.
 - `qa:interactions` exercises the menu, header, craftsmanship panels (including the split screen on phones),
-  the sliders (the homepage's Selected Work on desktop too: mouse dragging, buttons, keyboard), the "Talk to us" button and panel, Work index, project pages
-  (Back, next/previous, view-transition names), keyboard order, testimonials, image viewer, forms, section
-  navigation, reduced motion, parallax rules and no-JavaScript behaviour, the homepage introduction, and that
-  no page states a number of projects. It never submits a form and never
-  follows a `tel:` or `mailto:` link.
+  the sliders (the homepage's Selected Work on desktop too: mouse dragging, buttons, keyboard), the "Talk to us" button and panel, the Work page's
+  Gallery and Index views (state, `#index`, reload, Back, phones), project pages (Back, next/previous,
+  view-transition names, "All photographs"), keyboard order, testimonials, image viewer (focus return),
+  forms, the Contact layout, the Construction stage index and direct anchor links (landing below the header,
+  shown at once), reduced motion, parallax rules and no-JavaScript behaviour, the homepage introduction, and
+  that no page states a number of projects. It never submits a form and never follows a `tel:` or `mailto:` link.
 - `qa:intro` checks the homepage opening sequence: first and repeat visits, skip (button, Escape, scroll),
   replay, reduced motion, a slow or failed hero image, direct links, no JavaScript, and phones at 375 and 390.
 - `qa:reveals` checks image loading and reveals on a throttled connection: every frame opens onto a loaded
-  photograph, nothing is left covered after fast scrolling, jumps or Back, the next project is prefetched,
+  photograph, nothing is left covered after fast scrolling, jumps or Back, nothing on an inner page is still
+  waiting to appear at reading pace, after rapid scrolling either way or on arrival at an anchor (1440 and
+  390), the next project is prefetched,
   and the desktop slider opens every frame it shows onto its photograph, with its counter in step, through
   rapid dragging, button presses and Back.
-- `qa:text-over-image` measures the contrast of white type over each opening photograph, the craftsmanship
+- `qa:text-over-image` measures the contrast of white type over each opening photograph that has type over it, the craftsmanship
   panels and the homepage slider's captions.
 - `qa:shots` rewrites the review screenshots in `docs/screenshots/`, the opening-sequence sheet and the
   before/after comparisons.
@@ -172,10 +175,12 @@ Results are written to `qa-output/` (git-ignored). `npm run docs:generate` refre
 src/
   pages/            routes (index, about-us, work, construction, joinery, contact, [policy], portfolio/[slug], 404, robots.txt)
   layouts/Base.astro  document shell: meta, fonts, structured data, header, callback, footer
-  components/       Header, Footer, TalkToUs, PageOpening, ProjectCard, Gallery, EnquiryBand, Viewer, SectionNav, ServiceSections, ...
+  components/       Header, Footer, TalkToUs, InnerOpening, ChapterIndex, PageOpening (policies, 404), ProjectCard, Viewer, ...
+  lib/curation.ts   which photographs sit with each part of a case study (the rest are in its full set)
   scripts/          intro (opening sequence), motion (apertures, line reveals, header state, parallax), lines, menu, viewer, forms,
                     rail (sliders: touch, mouse dragging, keyboard), craft (split screen on phones), talk ("Talk to us" button and panel)
   styles/global.css design tokens and base styles
+  styles/inner.css  the inner pages' system: image roles, section tones, type steps (imported by inner pages only)
   content/          all copy and data (JSON)
   assets/images/    original photography and logos
 public/             _redirects

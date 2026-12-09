@@ -72,7 +72,6 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 16px); background: var(--ink); }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-@media (min-width: 960px) { html:has(.section-nav) { scroll-padding-top: calc(var(--header-h) + 4.5rem); } }
 body {
   overflow-x: clip; /* full-bleed plates use 100vw; never a sideways scroll */
   margin: 0;
@@ -297,6 +296,13 @@ a:hover .media--zoom img, a:focus-visible .media--zoom img, button:hover .media-
 
   /* Content the reader has already scrolled past is shown without motion (motion.ts). */
   .is-instant, .is-instant * { transition: none !important; }
+
+  /* Inner pages (html[data-page='inner'], every page but the homepage): briefer, capped
+     staggers, so a section never sits half revealed while the reader waits for it. */
+  html[data-page='inner'].js:not(.no-reveal) [data-reveal] { transition-duration: 520ms; transition-delay: calc(min(var(--i, 0), 3) * 50ms); }
+  html[data-page='inner'].js:not(.no-reveal) [data-aperture],
+  html[data-page='inner'].js:not(.no-reveal) [data-aperture] img { transition-delay: calc(min(var(--i, 0), 2) * 60ms); }
+  html[data-page='inner'] .w__i { transition-delay: calc(min(var(--li, 0), 3) * 55ms + min(var(--i, 0), 2) * 50ms); }
 }
 
 @media (prefers-reduced-motion: reduce) {

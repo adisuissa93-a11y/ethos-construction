@@ -1,0 +1,147 @@
+---
+/**
+ * A restrained index of a page's numbered sections. From 1100 px it sits in its own column
+ * beside the content and stays in view below the header, marking the section being read; below
+ * that it is a compact two-by-two set of links at the start of the sections.
+ */
+interface Props {
+  items: { id: string; label: string }[];
+  label?: string;
+}
+const { items, label = 'On this page' } = Astro.props;
+---
+
+<nav class="ci" aria-label={label} data-chapter-index>
+  <p class="label ci__label" aria-hidden="true">{label}</p>
+  <ol role="list" class="ci__list">
+    {
+      items.map((item, i) => (
+        <li>
+          <a href={`#${item.id}`} class="ci__link" data-target={item.id}>
+            <span class="ci__num num" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <span class="ci__text">{item.label}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<script>
+  // The current section is the last whose top has passed a line a third of the way down the
+  // screen; only shown while the index stays in view beside the content (1100 px and wider).
+  document.querySelectorAll<HTMLElement>('[data-chapter-index]').forEach((nav) => {
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('[data-target]')];
+    const sections = links.map((a) => document.getElementById(a.dataset.target!));
+    const wide = window.matchMedia('(min-width: 1100px)');
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      let current = -1;
+      if (wide.matches) {
+        const line = window.innerHeight * 0.34;
+        sections.forEach((s, i) => {
+          if (s && s.getBoundingClientRect().top <= line) current = i;
+        });
+        const last = sections[sections.length - 1];
+        if (last && last.getBoundingClientRect().bottom < line * 0.5) current = -1;
+      }
+      links.forEach((a, i) => {
+        if (i === current) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      });
+    };
+    const request = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+    update();
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request, { passive: true });
+  });
+</script>
+
+<style>
+  .ci__label {
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+  .ci__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .ci__link {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    min-height: 44px;
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease);
+  }
+  .ci__num {
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+  .ci__text {
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    line-height: 1.25;
+  }
+  .ci__link::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: var(--ink);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--dur-ui) var(--ease);
+  }
+  .ci__link:hover,
+  .ci__link[aria-current] {
+    color: var(--ink);
+  }
+  .ci__link:hover::before,
+  .ci__link[aria-current]::before {
+    transform: scaleX(1);
+  }
+  @media (min-width: 1100px) {
+    .ci {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+  }
+  @media (max-width: 1099px) {
+    .ci__list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--col-gap);
+      border-top: 0;
+    }
+    .ci__link {
+      border-top: 1px solid var(--line);
+      border-bottom: 0;
+    }
+    .ci__link::before {
+      display: none;
+    }
+  }
+  @media (max-width: 359px) {
+    .ci__list {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

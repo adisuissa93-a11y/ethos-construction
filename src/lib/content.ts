@@ -40,6 +40,15 @@ export function projectImages(p: Project): string[] {
   return out;
 }
 
+/**
+ * The project a photograph belongs to (its opening, gallery or listing photograph), if any.
+ * Used to caption photographs on the service pages: an association the source itself makes,
+ * never an inferred one.
+ */
+export function projectForImage(file: string): Project | undefined {
+  return projects.find((p) => p.hero === file || p.cardImage === file || p.galleries.some((g) => g.includes(file)));
+}
+
 /** The following projects in listing order (wrapping), excluding the current one. */
 export function relatedProjects(p: Project, count = 3): Project[] {
   const i = projects.findIndex((x) => x.slug === p.slug);

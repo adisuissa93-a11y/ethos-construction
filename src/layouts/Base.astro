@@ -67,7 +67,7 @@ const crumbs = breadcrumbs && {
 ---
 
 <!doctype html>
-<html lang="en-GB">
+<html lang="en-GB" data-page={intro ? 'home' : 'inner'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -136,6 +136,14 @@ const crumbs = breadcrumbs && {
           }
           if (intro) sessionStorage.setItem(key, 'seen');
         } catch (e) {}
+        // Inner pages opened at an anchor (#handover, #photographs...) land on it directly rather
+        // than gliding down from the top; smooth scrolling resumes once the page has loaded.
+        if (!intro && location.hash.length > 1) {
+          d.style.scrollBehavior = 'auto';
+          addEventListener('load', function () {
+            setTimeout(function () { d.style.scrollBehavior = ''; }, 100);
+          }, { once: true });
+        }
       })();
     </script>
   </head>

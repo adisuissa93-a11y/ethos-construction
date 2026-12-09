@@ -3,8 +3,8 @@
 What was checked, how, and what came out, for the second design pass ("architecture revealed"), the
 refinement pass that followed it (pacing, image reveals, phones; section 10) and the phone pass after that
 (sliders, the split screen and "Talk to us"; section 11), the fifth pass (a shorter homepage
-introduction and no project count; section 12) and the sixth pass (Selected Work as one slider at every
-width; section 13). Every number here comes from
+introduction and no project count; section 12), the sixth pass (Selected Work as one slider at every
+width; section 13) and the seventh pass (the inner pages; section 14). Every number here comes from
 a run against the final production build (`npm run build`, served by `npm run preview`) in a Linux
 container with headless Chromium. Results that were not measured, or could not be, are listed at the end
 rather than estimated.
@@ -13,7 +13,8 @@ Review screenshots of the final build are in [docs/screenshots/](screenshots/); 
 [docs/screenshots/v1/](screenshots/v1/) for comparison, and the refinement pass's before/after images are in
 [docs/screenshots/refine/](screenshots/refine/), and the phone pass's in
 [docs/screenshots/phones/](screenshots/phones/) (the fifth pass's images are there too). The sixth pass's
-before/after is [docs/screenshots/compare-selected-work-slider.jpg](screenshots/compare-selected-work-slider.jpg).
+before/after is [docs/screenshots/compare-selected-work-slider.jpg](screenshots/compare-selected-work-slider.jpg);
+the seventh pass's page-by-page before/after sheets are in [docs/screenshots/inner/](screenshots/inner/).
 
 ## Summary
 
@@ -24,14 +25,15 @@ before/after is [docs/screenshots/compare-selected-work-slider.jpg](screenshots/
 | Content fidelity | `npm run qa:coverage` | every source text block and image has a home: **0 missing** across 21 pages (2 recorded art-direction exceptions on the homepage; the homepage introduction's 2 paragraphs recorded as shortened on request, section 12) |
 | Page audit | `npm run qa:audit` | 21 routes × 5 widths (375, 390, 768, 1440, 1920): **0 issues** |
 | Accessibility scan | axe-core 4.14 in the audit, at 375, 390 and 1440 | **0 violations** (WCAG 2.0/2.1/2.2 A and AA rules plus best-practice) |
-| Internal links and anchors | audit | 98 unique internal links, **0 broken**; every `#anchor` target exists |
+| Internal links and anchors | audit | 93 unique internal links, **0 broken**; every `#anchor` target exists |
 | Opening sequence | `npm run qa:intro` | **42/42 passed** (now including phones at 375 and 390) |
-| Image loading and reveals | `npm run qa:reveals` | **20/20 passed** on a throttled 5 Mbit/s connection (the desktop slider's checks replaced the showcase's, section 13) |
-| Interactions | `npm run qa:interactions` | **164/164 passed** (sixth pass: 18 desktop slider checks replaced the 6 showcase checks and 2 phone checks that no longer applied) |
-| Text over photographs | `npm run qa:text-over-image` | 174 regions measured (the slider's captions at 1440 added: 6.25:1 or more), **0 below** WCAG contrast at the 90th percentile |
-| Phone page length | page height at 390 × 844 | homepage **12.8 → 7.6 → 6.8 screens** (sections 11, 12), Harford Manor 12.4 → 9.1, Construction 10.1 → 8.5 |
-| Desktop page length | page height at 1440 × 900 | homepage **10.6 → 6.9 screens**; Selected Work 4.75 screens → about 1 (section 13) |
-| Lab performance | Lighthouse 12, mobile and desktop | Performance 98–100 mobile and 99–100 desktop on all 8 pages tested; CLS 0 everywhere; Accessibility and Best Practices 100 |
+| Homepage unchanged by the inner-page pass | screenshots and timings against the approved build | **0 differing pixels** at 1440, 768 and 390; identical transitions and reveal sequence (section 14) |
+| Image loading and reveals | `npm run qa:reveals` | **59/59 passed**: a throttled 5 Mbit/s connection, and on seven inner pages at 1440 and 390 no content left waiting at reading pace, after rapid scrolling either way, or on arrival at an anchor (section 14) |
+| Interactions | `npm run qa:interactions` | **200/200 passed** (seventh pass: Work views, stage index, anchors, viewer and Contact checks rewritten or added, section 14) |
+| Text over photographs | `npm run qa:text-over-image` | 87 regions measured (only openings that still set type over a photograph), **0 below** WCAG contrast at the 90th percentile |
+| Phone page length | page height at 390 × 844 | homepage **12.8 → 7.6 → 6.8 screens** (sections 11, 12), Harford Manor 12.4 → 9.1 → 8.7, Construction 10.1 → 8.5 → 7.9, Work 10.4 → 7.8 (section 14) |
+| Desktop page length | page height at 1440 × 900 | homepage **10.6 → 6.9 screens**; Selected Work 4.75 screens → about 1 (section 13); inner pages: About 9.3 → 6.4, Construction 9.3 → 6.2, Work 9.6 → 7.2, Harford Manor 15.5 → 7.3 (section 14) |
+| Lab performance | Lighthouse 12, mobile and desktop | Performance 98–100 mobile and 99–100 desktop on all 8 pages tested; CLS 0 everywhere; Accessibility and Best Practices 100 (measured in earlier passes; **not re-run** after the inner-page pass) |
 | External links | - | **not verified** (blocked by the build environment's network policy) |
 
 ## 1. Content fidelity
@@ -111,7 +113,7 @@ The sequence animates only `transform`, `clip-path` and `opacity`. An earlier ve
 animating its size and position, which Lighthouse measured as a 0.19 layout shift; it was rebuilt from
 hairlines that scale, and the homepage CLS is now 0.
 
-## 5. Interaction tests (164/164)
+## 5. Interaction tests (200/200)
 
 `scripts/qa/interactions.cjs` drives the site with Playwright:
 
@@ -123,17 +125,18 @@ hairlines that scale, and the homepage CLS is now 0.
 | Craftsmanship (4) | balanced at rest; hover expands a panel to about 60/40; the text below does not reflow; keyboard focus expands the focused panel |
 | Phone sliders, split screen, "Talk to us" (49) | see section 11 |
 | Fifth pass (9) | see section 12 |
-| Work page (6) | the index lists all 12 projects and the plates the same 12 in the same order; the preview frame follows the pointer and keyboard focus; it is hidden from assistive technology; every plate names its own project as the transition target |
+| Work page | Gallery and Index views, at 1440 and 390: see section 14; every gallery photograph names its own project as the transition target |
 | Project pages (7) | opens at the top with its title; the opening photograph is the transition destination; the header is transparent over it; Back returns to the same place on the Work page with no opening sequence; Next and Previous follow the Work order and wrap from the last project to the first |
 | Keyboard (2) | 60 Tab stops on the homepage, none on hidden or inert content; no project link repeated in sequence |
 | Skip link (2) | first Tab stop and visible on focus; moves focus to `main` |
 | Testimonials (6) | no auto-rotation (checked over 7 s); next/previous with wrap-around; arrow keys; one active slide with the others inert; all six quotes in the DOM with attribution |
-| Image viewer at 1440 and 390 (27) | opens as a modal; "1 / 13" count; focus on Close; image loads with alt text; arrow keys with wrap-around; Tab trapped; controls at least 44 px; swipe on mobile; Escape and Close both close it; focus returns to the opener; page scroll restored; a gallery image opens at its own position |
+| Image viewer at 1440 and 390 | opens as a modal; "1 / 13" count; focus on Close; image loads with alt text; arrow keys with wrap-around; Tab trapped; controls at least 44 px; swipe on mobile; Escape and Close both close it; focus returns to the opener; page scroll restored; a photograph in the full set or in the story opens at its own position (section 14) |
 | Forms (6) | empty submit flags all required fields and focuses the first; specific messages; invalid email and phone caught; demo mode says nothing was sent; no network request is made in demo mode |
-| Section navigation (4) | sticks below the header; an anchored section clears both bars; the current section is marked on scroll; a direct `#anchor` URL lands below the bars |
+| Stage index and anchors | the Construction stage index and four direct `#anchor` URLs: see section 14 |
+| Contact (7) | see section 14 |
 | Reduced motion (3) | all content visible immediately; no parallax; no smooth scrolling |
 | Parallax (2) | applied on a fine pointer and kept small; off on touch devices |
-| No JavaScript (7) | content visible on three page types; the menu link falls back to the footer navigation; all six testimonials readable; gallery links open the large image; Selected Work still swipes, the craft panels stack and "Talk to us" links to the contact page |
+| No JavaScript (8) | content visible on three page types; the menu link falls back to the footer navigation; all six testimonials readable; photograph links open the large image; Selected Work still swipes, the craft panels stack and "Talk to us" links to the contact page; Work shows both views without buttons |
 
 **Forms:** at no point was a real enquiry sent. The tests assert that no network request leaves the page,
 and the "Talk to us" tests that no `tel:` or `mailto:` link is followed.
@@ -559,7 +562,131 @@ screen opens onto its photograph.
   a hidden element only at the next frame, so one check failed about one run in three. Focus is now handed
   to the page's main content (where the skip link leads) without moving the view; 4 runs of 4 passed after.
 
-## 14. Not done, or not possible here
+## 14. Seventh pass: inner pages
+
+Requested change: recompose About, Construction, Joinery, Work, Contact and every project page (clearer
+hierarchy, a better balance of photographs and text, distinct compositions, less scrolling between
+meaningful content, reveals that never leave blank sections), keeping the approved homepage exactly as it is
+and every piece of source content. Design notes: [visual-direction.md](visual-direction.md), "Seventh pass".
+
+### The homepage is unchanged
+
+The changes to shared code (`Base.astro`, `motion.ts`, `global.css`) only take effect on inner pages
+(`html[data-page="inner"]`). Checked against the approved build (commit a35a34b, built and served side by
+side):
+
+- Full-page screenshots at 1440 × 900, 768 × 1024 and 390 × 844 (reduced motion, every image loaded):
+  **0 differing pixels** at all three widths, same page heights (6,158 / 5,746 / 5,773 px).
+- With motion: the opening sequence still plays on a first visit; the 17 reveal elements have identical
+  transition durations, delays and easing; scrolling through at reading pace releases the reveals in an
+  identical sequence (1440 and 390).
+- `qa:intro`: 42/42, unchanged.
+
+### What changed
+
+- **Image roles** (hero, supporting at most 500 px high on desktop, detail at most 300 px), section tones and
+  type steps shared by all inner pages (`src/styles/inner.css`); per-project curation of which photograph goes
+  with each part of a case study (`src/lib/curation.ts`, checked at build time); every photograph still
+  reachable whole in the viewer.
+- **About:** typographic opening over a wide photograph; company introduction beside one photograph; the
+  director's section with the family history as a dated sequence (only the source's dates; the 2009 / 1990s
+  conflict is flagged, not resolved: [source-issues.md](source-issues.md) 1.1); Values as three numbered rows;
+  closing Ethos section with links to the work.
+- **Construction:** the four stages as compact numbered sections beside a sticky stage index, each with one
+  supporting photograph captioned with its project; Handover as the one wide moment; three projects as evidence.
+- **Joinery:** split opening; Workshop, Craftsmanship (a room photograph with a joinery detail set over it),
+  the four capabilities as a readable list with their full descriptions, Installation, and St James Interiors
+  with its external link and the Ethos projects it is credited on.
+- **Work:** one browsing experience with Gallery (default) and Index views of the same twelve projects,
+  replacing the index followed by a second complete display of the same projects.
+- **Contact:** title, telephone, email, location and the form in the first screen (two columns on desktop);
+  the introduction at reading size; recruitment as its own section; the form still says plainly that the
+  preview sends nothing.
+- **Project pages:** shorter openings; verified facts first; the introduction beside a photograph; each
+  numbered section with its own photographs; "All photographs (n)" as a compact grid; one closing band
+  (enquiry line, next project, previous and all projects) instead of three stacked sections.
+- **Reveals on inner pages:** earlier trigger, shorter and capped stagger, and no animation for content
+  arrived at by an anchor, an in-page link, Back or a fast scroll. A page opened at an anchor now lands on it
+  directly instead of gliding down from the top.
+- **Removed components:** `SectionNav`, `ServiceSections`, `Gallery`, `EnquiryBand` (their content is in the
+  new compositions). No route, copy, credit, testimonial or source photograph was removed:
+  `qa:coverage` reports 0 missing on all 21 pages.
+
+### Measured (approved build and this one, same method)
+
+Page height in screens (height ÷ viewport height):
+
+| Page | 1440 × 900 before | after | 390 × 844 before | after |
+|---|---|---|---|---|
+| Home | 6.8 | **6.8** (unchanged) | 6.8 | **6.8** (unchanged) |
+| About | 9.3 | 6.4 | 8.5 | 7.8 |
+| Construction | 9.3 | 6.2 | 8.5 | 7.9 |
+| Joinery | 7.0 | 5.7 | 7.1 | 7.6 |
+| Work | 9.6 | 7.2 | 10.4 | 7.8 |
+| Contact | 3.1 | 2.2 | 3.4 | 3.1 |
+| Harford Manor | 15.5 | 7.3 | 9.1 | 8.7 |
+| Kingstown Street | 12.6 | 7.2 | 9.5 | 8.7 |
+| Newspaper House | 11.6 | 7.0 | 9.9 | 8.6 |
+| Victor Wharf | 13.3 | 7.2 | 8.9 | 8.5 |
+| Waterloo Road | 13.2 | 7.9 | 9.8 | 9.2 |
+| Single-photograph projects (7) | 4.8–4.9 | 3.1–3.3 | 5.1–5.2 | 3.9–4.0 |
+
+Joinery on phones is half a screen longer: the four capabilities and the St James Interiors projects are now
+shown in full. On phones the project pages show every photograph in the "All photographs" grid, where before
+they sat in sliders. Before/after sheets (both widths, every image loaded):
+[screenshots/inner/](screenshots/inner/).
+
+On Contact at 1440 × 900 the title, introduction, telephone, email and the whole form are in the first screen
+(before: the introduction at display size pushed the form below it).
+
+### What the tests assert (new or rewritten in this pass)
+
+`qa:interactions` (200 in all):
+
+- Work at 1440: Gallery is the default and the index is not rendered a second time; the gallery lists all 12;
+  rows are pairs of equal frames with occasional featured projects; every card keeps a visible label without
+  hovering; no project numbers in either view (they would state a count, section 12); the Index button swaps the views, updates `aria-pressed` and sets `#index`; both views list the
+  same projects in the same order; each line gives name, location and value; reloading `#index` reopens the
+  index; the preview frame follows pointer and focus and is hidden from assistive technology; Back from a
+  project returns to the index at the same place; Gallery clears `#index`.
+- Work at 390: a single-column gallery; index lines at least 44 px high, within the screen, names at 16 px or
+  more; no preview frame.
+- Construction stage index: the four stages in order; beside the content below the header without covering
+  it; a stage jumped to clears the header, is marked current and is shown at once. At 390: four links of at
+  least 44 px; a stage jumped to clears the header.
+- Direct anchors (`/joinery/#craftsmanship`, `/about-us/#values`, `/construction/#handover`,
+  `/portfolio/harford-manor/#photographs`): each lands just below the header with its content shown within
+  400 ms.
+- Project pages and viewer (1440 and 390): opened from "View full screen", from a photograph in the full set
+  and from a photograph in the story, at the right position; Close visible and at least 44 px; focus returns
+  to whatever opened it; "View all images" lands on the full set below the header with every photograph
+  listed. At 390 the full set is three columns of equal frames, none fetched up front.
+- Contact at 1440 and 390: the options come first in the right order; the introduction at reading size;
+  recruitment as a separate section after them.
+- No JavaScript: photograph links open the large image; Work shows both views and no buttons that cannot work.
+
+`qa:reveals` (59 in all): every frame opens onto a loaded photograph at 5 Mbit/s on About, Construction and
+Joinery as well as Harford Manor and Work; on seven inner pages at 1440 and 390, nothing on screen is still
+waiting to appear at reading pace, after rapid flicks to the end or rapid scrolling back up; arriving at
+four anchors and after Back to a page part-way down, the content on screen is shown within 150–250 ms;
+photographs shown only in a project's full set are not fetched up front.
+
+`qa:text-over-image` now measures only openings that set type over a photograph (the homepage,
+Construction, and the five long case studies): About, Joinery and the single-photograph projects no longer do.
+
+### Found and fixed during testing
+
+- **Anchor arrivals glided from the top.** A page opened at `#handover` or `#photographs` smooth-scrolled
+  for about 0.8 s from the top, passing over content on the way. Inner pages opened at an anchor now land
+  there directly; smooth scrolling resumes after load.
+- **Frames opening before their photograph on a slow connection** (Work's first featured project, one
+  Harford Manor photograph, at 5 Mbit/s): frames already on screen while an inner page is still loading now
+  wait up to 1.2 s for their photograph; elsewhere the wait stays at most 450 ms.
+- **Small caption links** (21 px high) under photographs on Construction and Joinery: now 24 px targets.
+- **A source label lost:** the contact lines read "Telephone" / "Email" instead of the source's "T:" / "E:";
+  restored (full words kept for screen readers), and `qa:coverage` is back to 0 missing.
+
+## 15. Not done, or not possible here
 
 - **View transitions between pages** (Work plate → project opening) use the browser's cross-document View
   Transitions API. The tests check that the names are set correctly on both pages; the animation itself was

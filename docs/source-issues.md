@@ -26,6 +26,15 @@ statements kept verbatim. No founding year appears anywhere else in the design (
 structured-data `foundingDate`). **Decision needed:** which date is correct, and whether the Joinery and
 Construction sentences refer to Ethos itself or to the family business.
 
+**Inner-page pass (seventh):** the About page now shows the family history as a short sequence
+(`src/pages/about-us.astro`, `lineage`). It uses only dates the source gives, each beside the source's own
+words: Vithal (grandfather, no date in the source, so none shown), Dhan (father, "founded his construction
+business in the 1970s"), Pritesh Lad ("In 2009 … established Ethos Construction") and St James Interiors
+("In 2018, our joinery division was established as a separate business", from the Joinery page). The
+sequence follows the About page's 2009; it does **not** resolve the conflict with the Joinery page's
+"founded in the 1990s", which is still shown verbatim on `/joinery/`. If Ethos confirms a different date,
+change the `lineage` entry and the source sentence together.
+
 ### 1.2 Project locations
 
 | Project | Work listing card | Project page heading | Other source text |

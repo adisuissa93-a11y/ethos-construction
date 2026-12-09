@@ -1,11 +1,16 @@
 ---
 /**
- * Contact: one continuous dark composition. The title at display scale, the source
- * introduction as a standfirst, then the enquiry form beside the address and direct lines,
- * set on thin rules; the recruitment note closes the page on stone.
+ * Contact: the ways to get in touch, all in the first screen. On desktop, one dark two-column
+ * composition: the title, the source introduction at reading size, the direct lines and the
+ * location on the left; the enquiry form on the right. On phones the same parts follow in the
+ * order a visitor needs them: title and invitation, telephone and email, the form, the
+ * location. Recruitment follows as a separate, quieter section on stone.
+ *
+ * The form is honest about the preview: unless a form endpoint is configured it says plainly
+ * that it does not send messages (src/components/EnquiryForm.astro, src/scripts/forms.ts).
  */
+import '../styles/inner.css';
 import Base from '../layouts/Base.astro';
-import PageOpening from '../components/PageOpening.astro';
 import EnquiryForm from '../components/EnquiryForm.astro';
 import page from '../content/pages/contact.json';
 import site from '../content/site.json';
@@ -15,215 +20,185 @@ const [first, ...rest] = page.intro;
 ---
 
 <Base title={page.seo.title} description={page.seo.description} showCallback={false}>
-  <PageOpening title={page.title} />
-
-  <section class="contact on-dark" aria-label="Contact details and enquiry form">
-    <div class="container contact__grid">
-      <div class="contact__intro">
-        <p class="contact__standfirst" data-reveal set:html={inline(first)} />
-        {rest.map((p) => <p class="contact__more" data-reveal style="--i:1" set:html={inline(p)} />)}
+  <section class="ct on-dark" data-opening aria-labelledby="contact-title">
+    <div class="container ct__grid">
+      <div class="ct__head">
+        <h1 class="ct__title" id="contact-title" data-lines>{page.title}</h1>
+        <p class="ip-lead ct__lead" data-reveal style="--i:1" set:html={inline(first)} />
+        {rest.map((p) => <p class="ct__invite" data-reveal style="--i:2" set:html={inline(p)} />)}
       </div>
 
-      <div class="contact__form" data-reveal style="--i:1">
+      <div class="ct__direct" data-reveal style="--i:2">
+        <h2 class="label label--muted">{page.contactLabel}</h2>
+        <dl class="ct__lines">
+          <div>
+            <dt><span aria-hidden="true">T:</span><span class="visually-hidden">Telephone</span></dt>
+            <dd><a class="u-reveal" href={site.phone.href}>{site.phone.display}</a></dd>
+          </div>
+          <div>
+            <dt><span aria-hidden="true">E:</span><span class="visually-hidden">Email</span></dt>
+            <dd><a class="u-reveal" href={`mailto:${site.email}`}>{site.email}</a></dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="ct__form" data-reveal style="--i:1">
         <EnquiryForm id="enquiry" formName="contact" fields={page.form.fields} submit={page.form.submit} requiredMarker={page.form.requiredMarker} tone="dark">
-          <h2 slot="title" id="enquiry-title" class="visually-hidden">Enquiry form</h2>
+          <h2 slot="title" id="enquiry-title" class="label label--muted ct__form-title">Enquiry form</h2>
         </EnquiryForm>
       </div>
 
-      <div class="contact__details">
-        <div class="contact__block" data-reveal style="--i:2">
-          <span class="contact__rule" data-rule aria-hidden="true"></span>
-          <h2 class="label">{page.locationLabel}</h2>
-          <address>
-            {site.address.lines.map((l) => <span class="contact__line">{l}</span>)}
-          </address>
-          <a class="arrow-link" href={site.address.mapsUrl} rel="noopener">
-            Open in Google Maps<span class="visually-hidden"> (external site)</span>
-            <span class="arrow" aria-hidden="true" />
-          </a>
-        </div>
-        <div class="contact__block" data-reveal style="--i:3">
-          <span class="contact__rule" data-rule aria-hidden="true"></span>
-          <h2 class="label">{page.contactLabel}</h2>
-          <dl class="contact__direct">
-            <div>
-              <dt><span aria-hidden="true">T:</span><span class="visually-hidden">Telephone</span></dt>
-              <dd><a class="u-reveal" href={site.phone.href}>{site.phone.display}</a></dd>
-            </div>
-            <div>
-              <dt><span aria-hidden="true">E:</span><span class="visually-hidden">Email</span></dt>
-              <dd><a class="u-reveal" href={`mailto:${site.email}`}>{site.email}</a></dd>
-            </div>
-          </dl>
-        </div>
+      <div class="ct__location" data-reveal style="--i:3">
+        <h2 class="label label--muted">{page.locationLabel}</h2>
+        <address>
+          {site.address.lines.map((l) => <span class="ct__line">{l}</span>)}
+        </address>
+        <a class="arrow-link" href={site.address.mapsUrl} rel="noopener">
+          Open in Google Maps<span class="visually-hidden"> (external site)</span>
+          <span class="arrow" aria-hidden="true"></span>
+        </a>
       </div>
     </div>
   </section>
 
-  <section class="recruit" aria-label="Working with us">
-    <div class="container recruit__grid">
-      <span class="recruit__rule" data-rule aria-hidden="true"></span>
-      <p class="recruit__text" data-reveal set:html={inline(page.recruitment)} />
+  <section class="ip-section--tight ip-section--stone ct-recruit" aria-labelledby="recruit-title">
+    <div class="container ip-grid ct-recruit__grid">
+      <h2 class="label ip-label ct-recruit__label" id="recruit-title"><span class="ip-label__rule" data-rule aria-hidden="true"></span>Working with us</h2>
+      <p class="ip-lead ct-recruit__text" data-reveal set:html={inline(page.recruitment)} />
     </div>
   </section>
 </Base>
 
 <style>
-  .contact {
+  .ct {
     background: var(--ink);
     color: var(--on-dark-muted);
-    /* The opening above is on the same near-black, so this continues it rather than starting a
-       new section: a short top padding, not a second full gap. */
-    padding-block: clamp(0.5rem, 2vw, 1.75rem) clamp(5rem, 3rem + 7vw, 10rem);
+    padding-top: calc(var(--header-h) + clamp(2rem, 1rem + 3vw, 4rem));
+    padding-bottom: var(--ip-pad);
   }
-  .contact__grid {
+  .ct__grid {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: var(--col-gap);
-    row-gap: clamp(3rem, 2rem + 4vw, 6rem);
+    row-gap: var(--space-l);
     align-items: start;
   }
-  .contact__intro {
-    grid-column: 1 / span 9;
+  .ct__head {
+    grid-column: 1 / span 5;
+    grid-row: 1;
     display: grid;
-    gap: 1.25rem;
+    gap: var(--space-m);
   }
-  .contact__standfirst {
-    font-family: var(--font-serif);
-    font-size: var(--step-3);
-    line-height: 1.18;
-    letter-spacing: -0.01em;
+  .ct__title {
+    font-size: var(--ip-title);
+    line-height: 0.95;
+    letter-spacing: -0.025em;
     color: var(--on-dark);
-    text-wrap: pretty;
   }
-  .contact__more {
-    max-width: 36rem;
+  .ct__lead {
+    max-width: 34rem;
+  }
+  .ct__invite {
+    max-width: 34rem;
     font-size: 1.0625rem;
+    line-height: 1.7;
     color: var(--on-dark-muted);
   }
-  .contact__form {
-    grid-column: 1 / span 6;
-  }
-  .contact__details {
-    grid-column: 8 / span 5;
+  .ct__direct,
+  .ct__location {
+    grid-column: 1 / span 5;
     display: grid;
-    gap: var(--space-l);
-  }
-  .contact__block {
-    position: relative;
-    display: grid;
-    gap: 1rem;
+    gap: 0.9rem;
     justify-items: start;
     padding-top: 1.1rem;
+    border-top: 1px solid var(--on-dark-line);
   }
-  .contact__rule {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 1px;
-    background: var(--on-dark-line);
-    transform-origin: left center;
+  .ct__direct {
+    grid-row: 2;
   }
-  .contact__block .label {
-    color: var(--on-dark-muted);
+  .ct__location {
+    grid-row: 3;
   }
-  .contact__block address {
-    font-style: normal;
-    font-family: var(--font-serif);
-    font-size: var(--step-2);
-    line-height: 1.3;
-    color: var(--on-dark);
-  }
-  .contact__line {
-    display: block;
-  }
-  .contact__direct {
-    margin: 0;
+  .ct__lines {
     display: grid;
     gap: 0.5rem;
+    margin: 0;
   }
-  .contact__direct div {
-    display: flex;
+  /* The source's own "T:" and "E:" labels, set small beside each line. */
+  .ct__lines div {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
     align-items: baseline;
-    gap: 1rem;
-    min-width: 0;
   }
-  .contact__direct dt {
-    flex: none;
-    width: 1.5rem;
+  .ct__lines dt {
     font-size: var(--step--1);
     font-weight: 600;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     color: var(--on-dark-muted);
   }
-  .contact__direct dd {
+  .ct__lines dd {
     margin: 0;
-    min-width: 0;
     font-family: var(--font-serif);
-    font-size: var(--step-2);
-    line-height: 1.3;
+    font-size: clamp(1.3rem, 1.05rem + 0.8vw, 1.75rem);
+    line-height: 1.2;
     overflow-wrap: anywhere;
   }
-  .contact__direct a {
+  .ct__lines a {
+    display: inline-block;
     color: var(--on-dark);
-    text-decoration: none;
+    padding-block: 0.2rem;
   }
-
-  .recruit {
-    background: var(--paper-2);
-    padding-block: clamp(4rem, 2.5rem + 6vw, 9rem);
-  }
-  .recruit__grid {
+  .ct__location address {
     display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--col-gap);
-    row-gap: var(--space-m);
+    font-style: normal;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--on-dark);
   }
-  .recruit__rule {
-    grid-column: 1 / -1;
-    height: 1px;
-    background: var(--line-strong);
-    transform-origin: left center;
+  /* The form: its own column, from the top of the page. */
+  .ct__form {
+    grid-column: 7 / -1;
+    grid-row: 1 / span 3;
+    padding: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
+    border: 1px solid var(--on-dark-line);
   }
-  .recruit__text {
-    grid-column: 3 / span 9;
-    font-family: var(--font-serif);
-    font-size: var(--step-2);
-    line-height: 1.35;
-    color: var(--ink);
-    text-wrap: pretty;
-  }
-  .recruit__text :global(a) {
-    color: inherit;
-    overflow-wrap: anywhere;
+  .ct__form-title {
+    margin-bottom: 0.25rem;
   }
 
-  @media (max-width: 1099px) {
-    .contact__intro {
-      grid-column: 1 / -1;
-    }
-    .contact__form {
-      grid-column: 1 / span 7;
-    }
-    .contact__details {
-      grid-column: 9 / span 4;
-    }
+  .ct-recruit__grid {
+    row-gap: var(--space-s);
+    align-items: baseline;
   }
-  @media (max-width: 899px) {
-    .contact__form,
-    .contact__details,
-    .recruit__text {
+  .ct-recruit__label {
+    grid-column: 1 / span 4;
+  }
+  .ct-recruit__text {
+    grid-column: 5 / -1;
+    max-width: 48rem;
+  }
+
+  @media (max-width: 959px) {
+    .ct__head,
+    .ct__direct,
+    .ct__form,
+    .ct__location,
+    .ct-recruit__label,
+    .ct-recruit__text {
       grid-column: 1 / -1;
+      grid-row: auto;
     }
-    .contact__standfirst {
-      font-size: var(--step-2);
+    .ct__grid {
+      row-gap: var(--space-m);
     }
   }
   @media (max-width: 599px) {
-    .contact__direct dd {
+    .ct__form {
+      padding: 1.25rem 1rem 1.5rem;
+      margin-inline: calc(-1 * var(--gutter) / 2);
+    }
+    .ct__lines dd {
       font-size: var(--step-1);
-      overflow-wrap: normal;
     }
   }
 </style>

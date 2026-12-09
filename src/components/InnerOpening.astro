@@ -1,0 +1,251 @@
+---
+/**
+ * The opening of an inner page: dark, so the white header reads over it, with the page title as
+ * the single H1 rising line by line. Shorter than the homepage's full-screen opening, so the
+ * first meaningful content is close at hand. Three compositions, one per kind of page:
+ *
+ *  band   a photographic band (about 60% of the screen) with the title on it (Construction)
+ *  split  the title and introduction beside a framed photograph (Joinery)
+ *  strip  the title and introduction above a wide photograph that steps down onto the white
+ *         page below (About)
+ *
+ * The default slot holds the introduction for split and strip; band pages set theirs after it.
+ */
+import Img from './Img.astro';
+
+interface Props {
+  title: string;
+  variant: 'band' | 'split' | 'strip';
+  image: string;
+  eyebrow?: string;
+  focus?: string;
+  /** Object position on narrow screens, when it should differ. */
+  focusMobile?: string;
+  /** Crop for split and strip (CSS aspect-ratio). */
+  ratio?: string;
+}
+const { title, variant, image, eyebrow, focus = '50% 50%', focusMobile, ratio = variant === 'strip' ? '21 / 9' : '4 / 3' } = Astro.props;
+---
+
+<header class:list={['io on-dark', `io--${variant}`]} data-opening style={`--io-focus-m:${focusMobile ?? focus}`}>
+  {
+    variant === 'band' ? (
+      <>
+        <div class="io__media">
+          <Img name={image} priority sizes="100vw" focus={focus} class="io__img" />
+        </div>
+        <div class="io__shade" aria-hidden="true" />
+        <div class="container io__band">
+          {eyebrow && <p class="label io__eyebrow">{eyebrow}</p>}
+          <h1 class="io__title" data-lines>
+            {title}
+          </h1>
+          <span class="io__rule" data-rule aria-hidden="true" />
+        </div>
+      </>
+    ) : (
+      <div class="container io__grid">
+        <div class="io__text">
+          {eyebrow && <p class="label io__eyebrow">{eyebrow}</p>}
+          <h1 class="io__title" data-lines>
+            {title}
+          </h1>
+          <span class="io__rule" data-rule aria-hidden="true" />
+          <div class="io__intro">
+            <slot />
+          </div>
+        </div>
+        <div class="io__figure">
+          <Img
+            name={image}
+            priority
+            ratio={ratio}
+            focus={focus}
+            class="io__img"
+            sizes={variant === 'split' ? '(min-width: 960px) 56vw, 100vw' : '(min-width: 1680px) 1680px, 100vw'}
+          />
+        </div>
+      </div>
+    )
+  }
+</header>
+
+<style>
+  .io {
+    position: relative;
+    overflow: hidden;
+    background: var(--ink);
+    color: var(--on-dark);
+  }
+  .io__eyebrow {
+    color: var(--on-dark-muted);
+  }
+  .io__title {
+    font-size: var(--ip-title);
+    line-height: 0.98;
+    letter-spacing: -0.022em;
+    color: var(--on-dark);
+    text-wrap: balance;
+  }
+  .io__rule {
+    display: block;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.3);
+    transform-origin: left center;
+  }
+  .io__intro :global(p) {
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: var(--on-dark-muted);
+  }
+  .io__intro :global(p + p) {
+    margin-top: 1em;
+  }
+  .io__intro :global(p.ip-lead) {
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--on-dark);
+  }
+  .io__intro :global(a) {
+    color: inherit;
+  }
+
+  /* ---------------------------------------------------------------- band */
+  .io--band {
+    height: clamp(400px, 60svh, 660px);
+  }
+  .io__media {
+    position: absolute;
+    inset: 0;
+  }
+  .io__media :global(.io__img) {
+    height: 100%;
+  }
+  .io__shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(to bottom, rgba(9, 9, 9, 0.55) 0%, rgba(9, 9, 9, 0) 30%),
+      linear-gradient(to top, rgba(9, 9, 9, 0.82) 0%, rgba(9, 9, 9, 0.42) 36%, rgba(9, 9, 9, 0) 64%);
+  }
+  .io__band {
+    position: relative;
+    height: 100%;
+    display: grid;
+    align-content: end;
+    gap: clamp(0.9rem, 0.5rem + 1vw, 1.5rem);
+    padding-bottom: clamp(1.5rem, 4vh, 2.75rem);
+  }
+  .io--band .io__title {
+    text-shadow: 0 2px 40px rgba(9, 9, 9, 0.3);
+  }
+
+  /* ---------------------------------------------------------------- split and strip */
+  .io--split,
+  .io--strip {
+    padding-top: calc(var(--header-h) + clamp(2rem, 1rem + 3vw, 4rem));
+  }
+  .io__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+  }
+  .io__text {
+    display: grid;
+    align-content: start;
+    gap: clamp(1rem, 0.6rem + 1vw, 1.6rem);
+  }
+  .io__figure :global(.media) {
+    width: 100%;
+    background: #1a1b1c;
+  }
+
+  .io--split {
+    padding-bottom: clamp(3rem, 2rem + 3vw, 5rem);
+  }
+  .io--split .io__text {
+    grid-column: 1 / span 5;
+    align-self: end;
+    padding-bottom: 0.25rem;
+  }
+  .io--split .io__figure {
+    grid-column: 7 / -1;
+  }
+  .io--split .io__figure :global(.media) {
+    max-height: min(600px, calc(100svh - var(--header-h) - 8rem));
+    min-height: 340px;
+  }
+
+  /* The photograph steps down out of the dark band onto the page below. */
+  .io--strip {
+    background: linear-gradient(to bottom, var(--ink) 0, var(--ink) calc(100% - clamp(80px, 9vw, 160px)), var(--paper) 0);
+  }
+  .io--strip .io__text {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    align-items: end;
+    padding-bottom: clamp(2rem, 1.25rem + 2.5vw, 3.75rem);
+  }
+  /* (no eyebrow in this composition) */
+  .io--strip .io__title {
+    grid-column: 1 / span 5;
+    grid-row: 1;
+  }
+  .io--strip .io__rule {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .io--strip .io__intro {
+    grid-column: 6 / -1;
+    grid-row: 1;
+    max-width: 46rem;
+    justify-self: end;
+  }
+  .io--strip .io__figure {
+    grid-column: 1 / -1;
+  }
+  .io--strip .io__figure :global(.media) {
+    max-height: min(620px, 62svh);
+    min-height: 260px;
+  }
+
+  @media (max-width: 959px) {
+    .io--split .io__text,
+    .io--split .io__figure {
+      grid-column: 1 / -1;
+    }
+    .io--split .io__figure {
+      margin-top: var(--space-l);
+    }
+    .io--split .io__figure :global(.media) {
+      min-height: 0;
+    }
+    .io--strip .io__title,
+    .io--strip .io__intro {
+      grid-column: 1 / -1;
+      grid-row: auto;
+      justify-self: start;
+    }
+    .io--strip .io__rule {
+      grid-row: auto;
+    }
+    .io--strip .io__intro {
+      margin-top: 0.25rem;
+    }
+  }
+  @media (max-width: 599px) {
+    .io--band {
+      height: clamp(360px, 56svh, 520px);
+    }
+    .io__media :global(.io__img img),
+    .io__figure :global(.io__img img) {
+      object-position: var(--io-focus-m) !important;
+    }
+    .io--strip .io__figure :global(.media) {
+      aspect-ratio: 4 / 3 !important;
+    }
+  }
+</style>

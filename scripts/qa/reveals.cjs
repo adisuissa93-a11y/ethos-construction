@@ -80,7 +80,7 @@ const inStep = (s) => s.settled && s.rest === s.count && s.frames >= 2 && s.allO
   };
 
   // ------------------------------------------------ fetched ahead, opened only when loaded
-  for (const route of ['/', '/portfolio/harford-manor/', '/work/']) {
+  for (const route of ['/', '/portfolio/harford-manor/', '/work/', '/about-us/', '/construction/', '/joinery/']) {
     const ctx = await context({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
     await throttled(page, 5, 80); // a modest connection, so loading takes real time
@@ -151,15 +151,92 @@ const inStep = (s) => s.settled && s.rest === s.count && s.frames >= 2 && s.allO
     await ctx.close();
   }
 
+  // ------------------------------------------------ inner pages: no blank sections, however the reader moves
+  // Everything on screen (text reveals and photograph frames) counts. A reveal is allowed its short
+  // transition; what must never happen is content on screen that has not been released at all.
+  const onScreenHidden = (page) =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('[data-reveal], [data-aperture]')]
+        .filter((e) => {
+          if (!e.getClientRects().length) return false;
+          const r = e.getBoundingClientRect();
+          const rail = e.closest('.is-rail')?.getBoundingClientRect();
+          if (rail && (r.right <= rail.left + 1 || r.left >= rail.right - 1)) return false;
+          return r.top < innerHeight - 1 && r.bottom > 1 && r.width > 0;
+        })
+        .filter((e) => !e.classList.contains('is-in'))
+        .map((e) => (e.textContent.trim() || e.querySelector('img')?.alt || e.className).slice(0, 40)),
+    );
+  const inner = ['/about-us/', '/construction/', '/joinery/', '/work/', '/contact/', '/portfolio/harford-manor/', '/portfolio/lant-street/'];
+  for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    const ctx = await context({ viewport: vp, hasTouch: vp.width < 600, isMobile: vp.width < 600 });
+    const page = await ctx.newPage();
+    for (const route of inner) {
+      await page.goto(base + route, { waitUntil: 'load' });
+      await page.waitForTimeout(500);
+      // Reading pace: content already released as it comes on screen.
+      const total = await page.evaluate(() => document.body.scrollHeight);
+      let late = [];
+      for (let y = 0; y < total; y += 300) {
+        await page.mouse.wheel(0, 300);
+        await page.waitForTimeout(120);
+        late = late.concat(await onScreenHidden(page));
+      }
+      check(`reveals@${vp.width} ${route}: at reading pace nothing on screen is still waiting to appear`, late.length === 0, late.slice(0, 4).join(' | '));
+      // Rapid flicks to the end, then rapidly back up.
+      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+      await page.waitForTimeout(200);
+      for (let i = 0; i < 12; i++) { await page.mouse.wheel(0, 1600); await page.waitForTimeout(30); }
+      await page.waitForTimeout(250);
+      const down = await onScreenHidden(page);
+      let up = [];
+      for (let i = 0; i < 14; i++) {
+        await page.mouse.wheel(0, -1100);
+        await page.waitForTimeout(160);
+        up = up.concat(await onScreenHidden(page));
+      }
+      check(`reveals@${vp.width} ${route}: rapid scrolling down and back up never leaves content hidden`, down.length === 0 && up.length === 0, [...down, ...up].slice(0, 4).join(' | '));
+    }
+    await ctx.close();
+  }
+  {
+    // Arriving through an anchor (from another page, or Back after one), the section is shown at once.
+    const ctx = await context({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    for (const target of ['/construction/#handover', '/about-us/#director', '/joinery/#installation', '/portfolio/victor-wharf/#project-team']) {
+      await page.goto(base + target, { waitUntil: 'load' });
+      await page.waitForTimeout(150);
+      const h = await onScreenHidden(page);
+      check(`anchor ${target}: the content on screen is shown at once (150ms)`, h.length === 0, h.slice(0, 4).join(' | '));
+    }
+    await page.goto(base + '/joinery/', { waitUntil: 'load' });
+    await page.evaluate(() => scrollTo({ top: document.body.scrollHeight * 0.6, behavior: 'instant' }));
+    await page.waitForTimeout(400);
+    await page.goto(base + '/work/', { waitUntil: 'load' });
+    await page.goBack({ waitUntil: 'load' });
+    await page.waitForTimeout(250);
+    const back = await onScreenHidden(page);
+    check('Back to a page part-way down: the content on screen is shown at once', back.length === 0 && (await page.evaluate(() => scrollY)) > 500, back.slice(0, 4).join(' | '));
+    await ctx.close();
+  }
+
   // ------------------------------------------------ the next project's photograph
   {
     const ctx = await context({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
-    await page.goto(base + '/portfolio/kingstown-street/', { waitUntil: 'load' });
+    await page.goto(base + '/portfolio/waterloo-road/', { waitUntil: 'load' });
     await page.waitForTimeout(3500); // idle, without scrolling
-    const next = await page.evaluate(() => { const i = document.querySelector('[data-preload="idle"] img'); return { loaded: i.complete && i.naturalWidth > 0, gallery: [...document.querySelectorAll('.gallery img')].filter((g) => g.complete && g.naturalWidth > 0).length, galleryTotal: document.querySelectorAll('.gallery img').length }; });
+    // Photographs in the full set that also appear in the story above may come from the cache;
+    // the ones shown only in the full set are what must wait until the reader comes near.
+    const next = await page.evaluate(() => {
+      const i = document.querySelector('[data-preload="idle"] img');
+      const stem = (img) => (img.getAttribute('src') || '').split('/').pop().split('.')[0];
+      const story = new Set([...document.images].filter((g) => !g.closest('.p-all, [data-preload="idle"]')).map(stem));
+      const only = [...document.querySelectorAll('.p-all__grid img')].filter((g) => !story.has(stem(g)));
+      return { loaded: i.complete && i.naturalWidth > 0, gallery: only.filter((g) => g.complete && g.naturalWidth > 0).length, galleryTotal: only.length };
+    });
     check('project page: the next project\'s photograph is fetched once the page is idle', next.loaded, JSON.stringify(next));
-    check('project page: gallery photographs far below are not all fetched up front', next.galleryTotal === 0 || next.gallery < next.galleryTotal, `${next.gallery}/${next.galleryTotal} loaded before scrolling`);
+    check('project page: photographs shown only in the full set far below are not fetched up front', next.galleryTotal > 0 && next.gallery === 0, `${next.gallery}/${next.galleryTotal} loaded before scrolling`);
     await ctx.close();
   }
 

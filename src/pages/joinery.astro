@@ -1,15 +1,400 @@
 ---
+/**
+ * Joinery: the craftsmanship page, composed differently from Construction. The title and
+ * introduction beside a framed photograph of finished joinery; the workshop on stone with a
+ * proportionate photograph; craftsmanship as a wide room paired with a smaller detail of the
+ * same project, followed by the four kinds of joinery as a readable set; installation on
+ * near-black; and the relationship with St James Interiors as its own clear passage, with the
+ * external link and the projects in which the source credits or mentions it.
+ */
+import '../styles/inner.css';
 import Base from '../layouts/Base.astro';
-import PageOpening from '../components/PageOpening.astro';
-import SectionNav from '../components/SectionNav.astro';
-import ServiceSections from '../components/ServiceSections.astro';
+import InnerOpening from '../components/InnerOpening.astro';
+import Img from '../components/Img.astro';
+import Rich from '../components/Rich.astro';
 import page from '../content/pages/joinery.json';
+import { projects, splitHeading } from '../lib/content';
+import { inline } from '../lib/inline';
+
+const [workshop, craft, install] = page.sections;
+const [firstIntro, sjiIntro] = page.intro;
+const link = install.externalLink!;
+const roman = ['i', 'ii', 'iii', 'iv'];
+
+// The finished room and its detail: both Harford Manor, whose credits list St James Interiors.
+const harford = projects.find((p) => p.slug === 'harford-manor')!;
+const harfordJoinery = harford.credits.find((c) => c.name === 'St James Interiors');
+const detail = 'Ethos-Construction-Harford-10.jpg';
+
+// Projects in which the source credits St James Interiors or names it in the project text.
+const mentions = (p: (typeof projects)[number]) => [...p.intro, ...p.sections.flatMap((s) => s.body)].some((t) => t.includes('St James Interiors'));
+const sji = projects
+  .map((p) => ({ p, credit: p.credits.find((c) => c.name === 'St James Interiors') }))
+  .filter(({ p, credit }) => credit || mentions(p));
+// Where the project credits do not name St James Interiors, what the project text says it made.
+const madeFor: Record<string, string> = { 'kingstown-street': 'bespoke open staircases' };
 ---
 
 <Base title={page.seo.title} description={page.seo.description} ogImage={page.openingImage}>
-  <div class="has-section-nav">
-    <PageOpening title={page.title} intro={page.intro} image={page.openingImage} focus="50% 48%" focusMobile="50% 50%" />
-    <SectionNav items={page.sections.map((s) => ({ id: s.id, label: s.heading }))} label="Joinery sections" />
-    <ServiceSections sections={page.sections} />
-  </div>
+  <InnerOpening variant="split" title={page.title} image={page.openingImage} focus="50% 48%" ratio="4 / 3">
+    <p class="ip-lead" data-reveal style="--i:1" set:html={inline(firstIntro)} />
+  </InnerOpening>
+
+  <!-- ============================================================ i. workshop -->
+  <section class="ip-section ip-section--stone jn-workshop" id={workshop.id} aria-labelledby="workshop-title">
+    <div class="container ip-grid jn-workshop__grid">
+      <div class="jn-workshop__text">
+        <p class="jn-num" aria-hidden="true">{roman[0]}.</p>
+        <h2 class="ip-h2" id="workshop-title" data-lines>{workshop.heading}</h2>
+        <div class="ip-copy" data-reveal style="--i:1">
+          <Rich paragraphs={workshop.body} />
+        </div>
+      </div>
+      <figure class="ip-fig ip-support jn-workshop__fig">
+        <Img name={workshop.image} ratio="3 / 2" focus="50% 55%" sizes="(min-width: 960px) 44vw, 100vw" aperture="side" />
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============================================================ ii. craftsmanship -->
+  <section class="ip-section jn-craft" id={craft.id} aria-labelledby="craft-title">
+    <div class="container ip-grid jn-craft__grid">
+      <figure class="ip-fig jn-craft__pair">
+        <div class="jn-craft__room">
+          <Img name={craft.image} ratio="3 / 2" focus="50% 50%" sizes="(min-width: 960px) 52vw, 100vw" aperture="rise" parallax />
+        </div>
+        <div class="jn-craft__detail">
+          <Img name={detail} ratio="1 / 1" focus="50% 50%" sizes="(min-width: 960px) 18vw, 40vw" widths={[360, 540, 720]} aperture="side" />
+        </div>
+        <figcaption class="ip-cap jn-craft__cap">
+          <a href={`/portfolio/${harford.slug}/`}>{harford.name}</a>
+          {harfordJoinery && <span> · {harfordJoinery.role}: {harfordJoinery.name}</span>}
+        </figcaption>
+      </figure>
+      <div class="jn-craft__text">
+        <p class="jn-num" aria-hidden="true">{roman[1]}.</p>
+        <h2 class="ip-h2" id="craft-title" data-lines>{craft.heading}</h2>
+        <div class="ip-copy" data-reveal style="--i:1">
+          <Rich paragraphs={craft.body} />
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <dl class="jn-caps">
+        {
+          craft.categories!.map((c, i) => (
+            <div class="jn-cap" data-reveal style={`--i:${i}`}>
+              <dt class="jn-cap__term">
+                <span class="ip-num jn-cap__num" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span class="ip-h3">{c.term}</span>
+              </dt>
+              <dd class="jn-cap__detail" set:html={inline(c.detail)} />
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- ============================================================ iii. installation -->
+  <section class="ip-section ip-section--dark on-dark jn-install" id={install.id} aria-labelledby="install-title">
+    <div class="container ip-grid jn-install__grid">
+      <figure class="ip-fig ip-support jn-install__fig">
+        <Img name={install.image} ratio="4 / 3" focus="50% 55%" sizes="(min-width: 960px) 46vw, 100vw" aperture="rise" />
+      </figure>
+      <div class="jn-install__text">
+        <p class="jn-num" aria-hidden="true">{roman[2]}.</p>
+        <h2 class="ip-h2" id="install-title" data-lines>{install.heading}</h2>
+        <div class="ip-copy" data-reveal style="--i:1">
+          <Rich paragraphs={install.body} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ St James Interiors -->
+  <section class="ip-section ip-section--stone jn-sji" aria-labelledby="sji-title">
+    <div class="container ip-grid jn-sji__grid">
+      <div class="jn-sji__text">
+        <p class="label ip-label"><span class="ip-label__rule" data-rule aria-hidden="true"></span>Sister company</p>
+        <h2 class="jn-sji__name" id="sji-title" data-lines>St James Interiors</h2>
+        <p class="ip-lead" data-reveal style="--i:1" set:html={inline(sjiIntro)} />
+        <a class="button jn-sji__link" href={link.href} rel="noopener" data-reveal style="--i:2">
+          {link.label}<span class="visually-hidden"> (external site)</span>
+          <span aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
+      <div class="jn-sji__projects">
+        <h3 class="label label--muted jn-sji__label">In our projects</h3>
+        <ul role="list" class="jn-sji__list">
+          {
+            sji.map(({ p, credit }) => (
+              <li>
+                <a class="jn-sji__item" href={`/portfolio/${p.slug}/`}>
+                  <Img name={p.cardImage} focus={p.cardFocus} ratio="4 / 3" sizes="120px" widths={[240, 360]} class="jn-sji__thumb" zoom />
+                  <span class="jn-sji__meta">
+                    <span class="jn-sji__project">{splitHeading(p).name}</span>
+                    <span class="jn-sji__role">{credit ? credit.role : madeFor[p.slug] ?? p.card.location}</span>
+                  </span>
+                  <span class="jn-sji__arrow" aria-hidden="true">&#8594;</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
 </Base>
+
+<style>
+  .jn-num {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--step-1);
+    line-height: 1;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+  }
+  .on-dark .jn-num {
+    color: var(--on-dark-muted);
+  }
+  .jn-workshop__text,
+  .jn-craft__text,
+  .jn-install__text {
+    display: grid;
+    align-content: start;
+    gap: var(--space-m);
+  }
+  .jn-workshop__text .jn-num,
+  .jn-craft__text .jn-num,
+  .jn-install__text .jn-num {
+    margin-bottom: -0.5rem;
+  }
+
+  /* ================================================================ workshop */
+  .jn-workshop__grid {
+    align-items: center;
+    row-gap: var(--space-l);
+  }
+  .jn-workshop__text {
+    grid-column: 1 / span 5;
+  }
+  .jn-workshop__fig {
+    grid-column: 7 / -1;
+  }
+  .jn-workshop__fig :global(.media) {
+    max-height: 440px;
+  }
+
+  /* ================================================================ craftsmanship */
+  .jn-craft__grid {
+    align-items: start;
+    row-gap: var(--space-l);
+  }
+  .jn-craft__pair {
+    grid-column: 1 / span 7;
+    position: relative;
+    padding-bottom: clamp(3rem, 2rem + 4vw, 6rem);
+  }
+  .jn-craft__room {
+    width: 86%;
+  }
+  .jn-craft__room :global(.media) {
+    max-height: 480px;
+  }
+  /* the detail sits over the corner of the room, at a third of its width */
+  .jn-craft__detail {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 34%;
+    padding: 10px 0 0 10px;
+    background: var(--paper);
+  }
+  .jn-craft__cap {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 56%;
+  }
+  .jn-craft__text {
+    grid-column: 9 / -1;
+    padding-top: var(--space-m);
+  }
+
+  .jn-caps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    row-gap: var(--space-m);
+    margin: var(--space-l) 0 0;
+  }
+  .jn-cap {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line-strong);
+  }
+  .jn-cap__term {
+    display: grid;
+    gap: 0.9rem;
+    margin: 0;
+  }
+  .jn-cap__term .ip-h3 {
+    font-family: var(--font-serif);
+  }
+  .jn-cap__detail {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--body);
+  }
+
+  /* ================================================================ installation */
+  .jn-install__grid {
+    align-items: center;
+    row-gap: var(--space-l);
+  }
+  .jn-install__fig {
+    grid-column: 1 / span 6;
+  }
+  .jn-install__text {
+    grid-column: 8 / -1;
+  }
+
+  /* ================================================================ St James Interiors */
+  .jn-sji__grid {
+    row-gap: var(--space-l);
+    align-items: start;
+  }
+  .jn-sji__text {
+    grid-column: 1 / span 6;
+    display: grid;
+    gap: var(--space-m);
+    justify-items: start;
+  }
+  .jn-sji__name {
+    font-size: var(--step-4);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .jn-sji__link {
+    gap: 0.6em;
+  }
+  .jn-sji__projects {
+    grid-column: 8 / -1;
+    padding-top: 0.3rem;
+  }
+  .jn-sji__label {
+    margin-bottom: 0.9rem;
+    font-family: var(--font-sans);
+  }
+  .jn-sji__list {
+    margin: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+  .jn-sji__item {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.1rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--line-strong);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .jn-sji__meta {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .jn-sji__project {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    line-height: 1.2;
+  }
+  .jn-sji__role {
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  .jn-sji__arrow {
+    font-size: 1.1rem;
+    transition: transform var(--dur-ui) var(--ease);
+  }
+  .jn-sji__item:hover .jn-sji__arrow,
+  .jn-sji__item:focus-visible .jn-sji__arrow {
+    transform: translateX(4px);
+  }
+  .jn-sji__item:hover .jn-sji__project {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+
+  /* ================================================================ responsive */
+  @media (max-width: 1099px) {
+    .jn-caps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .jn-craft__pair {
+      grid-column: 1 / span 7;
+    }
+    .jn-craft__text {
+      grid-column: 8 / -1;
+      padding-top: 0;
+    }
+  }
+  @media (max-width: 899px) {
+    .jn-workshop__text,
+    .jn-workshop__fig,
+    .jn-craft__pair,
+    .jn-craft__text,
+    .jn-install__fig,
+    .jn-install__text,
+    .jn-sji__text,
+    .jn-sji__projects {
+      grid-column: 1 / -1;
+    }
+    .jn-craft__text {
+      grid-row: 1;
+    }
+    .jn-install__text {
+      grid-row: 1;
+    }
+  }
+  @media (max-width: 599px) {
+    .jn-caps {
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: var(--space-l);
+    }
+    .jn-craft__room {
+      width: 100%;
+    }
+    .jn-craft__pair {
+      padding-bottom: 0;
+      display: grid;
+      grid-template-columns: 2fr 3fr;
+      gap: 0.75rem;
+    }
+    .jn-craft__room {
+      grid-column: 1 / -1;
+    }
+    .jn-craft__detail,
+    .jn-craft__cap {
+      position: static;
+      width: auto;
+      padding: 0;
+    }
+    .jn-craft__cap {
+      align-self: end;
+    }
+    .jn-sji__item {
+      grid-template-columns: 80px minmax(0, 1fr) auto;
+    }
+  }
+</style>

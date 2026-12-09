@@ -1,14 +1,41 @@
 ---
+/**
+ * About: composed around the company, its family history and its values rather than around
+ * photographs. There are no verified portraits or team photographs in the source, so people
+ * are presented through typography and the facts the source gives, and the project
+ * photographs take supporting and detail roles only.
+ *
+ *  opening      the title and the company introduction above one wide photograph
+ *  who we are   heading, copy and a supporting photograph in balance
+ *  director     the family history: three generations and the dates the source states, then
+ *               the director's own account in full
+ *  values       Respect, Proactivity, Collaboration as three ruled statements on near-black
+ *  ethos        the closing passage beside two small details, with the ways into the work
+ *
+ * Source note: this page dates the company to 2009 (Pritesh Lad established Ethos
+ * Construction); the Joinery page says it was "founded in the 1990s". The sequence below
+ * shows only what each statement says and does not reconcile them (see docs/issues).
+ */
+import '../styles/inner.css';
 import Base from '../layouts/Base.astro';
-import PageOpening from '../components/PageOpening.astro';
+import InnerOpening from '../components/InnerOpening.astro';
 import Img from '../components/Img.astro';
 import Rich from '../components/Rich.astro';
-import SectionNav from '../components/SectionNav.astro';
 import about from '../content/pages/about.json';
 import { inline } from '../lib/inline';
 
 const { images, who, values, ethos } = about;
 const [ethosFirst, ...ethosRest] = ethos.body;
+const [directorFirst, ...directorRest] = who.director.body;
+
+// The family line, in the source's own words (About: director; Joinery: introduction).
+const lineage = [
+  // No date is given for Vithal, so none is shown.
+  { mark: '', name: 'Vithal', text: 'a strong ethos of doing the right thing and looking after customers', role: 'Grandfather' },
+  { mark: '1970s', name: 'Dhan', text: 'founded his construction business', role: 'Father' },
+  { mark: '2009', name: 'Pritesh Lad', text: 'established Ethos Construction', role: 'Director' },
+  { mark: '2018', name: 'St James Interiors', text: 'our joinery division was established as a separate business', href: '/joinery/' },
+];
 const explore = [
   { label: 'Work', href: '/work/' },
   { label: 'Construction', href: '/construction/' },
@@ -17,49 +44,47 @@ const explore = [
 ---
 
 <Base title={about.seo.title} description={about.seo.description} ogImage={images.opening}>
-  <div class="has-section-nav">
-  <PageOpening title={about.title} intro={about.intro} image={images.opening} focus="50% 62%" focusMobile="36% 60%" />
+  <InnerOpening variant="strip" title={about.title} image={images.opening} focus="50% 62%" focusMobile="36% 60%" ratio="21 / 9">
+    {about.intro.map((p) => <p class="ip-lead ab-intro" data-reveal style="--i:1" set:html={inline(p)} />)}
+  </InnerOpening>
 
-  <SectionNav
-    label="About sections"
-    items={[
-      { id: who.id, label: who.heading },
-      { id: values.id, label: values.heading },
-      { id: ethos.id, label: ethos.heading },
-    ]}
-  />
-
-  <!-- Who we are, and the family history in the director's words -->
-  <section class="section who" aria-labelledby={`${who.id}-title`} id={who.id} data-anchor>
-    <div class="container grid">
-      <h2 class="who__title" id={`${who.id}-title`} data-lines>{who.heading}</h2>
-      <div class="who__body" data-reveal style="--i:1">
-        {who.body.map((p) => <p class="who__lead" set:html={inline(p)} />)}
+  <!-- ============================================================ who we are -->
+  <section class="ip-section ab-who" id={who.id} aria-labelledby={`${who.id}-title`}>
+    <div class="container ip-grid ab-who__grid">
+      <div class="ab-who__text">
+        <h2 class="ip-h2" id={`${who.id}-title`} data-lines>{who.heading}</h2>
+        {who.body.map((p) => <p class="ip-lead" data-reveal style="--i:1" set:html={inline(p)} />)}
       </div>
-      <div class="director" data-reveal style="--i:2">
-        <h3 class="label director__label">{who.director.label}</h3>
-        <Rich paragraphs={who.director.body} />
-      </div>
+      <figure class="ip-fig ip-support ab-who__fig">
+        <Img name={images.afterValues} ratio="3 / 2" focus="50% 55%" sizes="(min-width: 960px) 46vw, 100vw" aperture="side" />
+      </figure>
     </div>
   </section>
 
-  <figure class="container about-inset about-inset--right">
-    <Img name={images.afterWho} sizes="(min-width: 960px) 62vw, 92vw" aperture="side" />
-  </figure>
-
-  <!-- Values -->
-  <section class="section section--dark values" aria-labelledby={`${values.id}-title`} id={values.id} data-anchor>
+  <!-- ============================================================ the family and the director -->
+  <section class="ip-section ip-section--stone ab-family" id="director" aria-labelledby="director-title">
     <div class="container">
-      <div class="section-head">
-        <h2 id={`${values.id}-title`} class="values__title" data-lines>{values.heading}</h2>
+      <div class="ip-grid ab-family__head">
+        <h2 class="ip-h2 ab-family__title" id="director-title" data-lines>{who.director.label}</h2>
+        <div class="ip-copy ab-family__first" data-reveal style="--i:1">
+          <p class="ip-lead" set:html={inline(directorFirst)} />
+        </div>
+        <div class="ip-copy ab-family__rest" data-reveal style="--i:2">
+          {directorRest.map((p) => <p set:html={inline(p)} />)}
+        </div>
       </div>
-      <ol role="list" class="values__list">
+
+      <ol role="list" class="ab-line" aria-label="Family history">
         {
-          values.items.map((v, i) => (
-            <li class="value" data-reveal style={`--i:${i}`}>
-              <p class="value__num num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
-              <h3 class="value__name">{v.name}</h3>
-              <Rich paragraphs={v.body} />
+          lineage.map((step, i) => (
+            <li class="ab-line__step" data-reveal style={`--i:${i}`}>
+              <span class="ab-line__mark" aria-hidden={step.mark ? undefined : 'true'}>{step.mark}</span>
+              <span class="ab-line__dot" aria-hidden="true" />
+              <span class="ab-line__name">
+                {step.href ? <a href={step.href}>{step.name}</a> : step.name}
+                {step.role && <span class="ab-line__role">{step.role}</span>}
+              </span>
+              <span class="ab-line__text">{step.text}</span>
             </li>
           ))
         }
@@ -67,246 +92,352 @@ const explore = [
     </div>
   </section>
 
-  <figure class="about-wide">
-    <Img name={images.afterValues} sizes="100vw" ratio="21 / 9" focus="50% 55%" parallax aperture />
-  </figure>
-
-  <!-- Ethos -->
-  <section class="section ethos" aria-labelledby={`${ethos.id}-title`} id={ethos.id} data-anchor>
-    <div class="container grid">
-      <h2 id={`${ethos.id}-title`} class="ethos__title" data-lines>{ethos.heading}</h2>
-      <div class="ethos__body">
-        <p class="ethos__standfirst" data-reveal set:html={inline(ethosFirst)} />
-        <div class="prose ethos__rest" data-reveal style="--i:1">
-          {ethosRest.map((p) => <p set:html={inline(p)} />)}
-        </div>
-      </div>
+  <!-- ============================================================ values -->
+  <section class="ip-section ip-section--dark on-dark ab-values" id={values.id} aria-labelledby={`${values.id}-title`}>
+    <div class="container">
+      <h2 class="label ip-label ab-values__label" id={`${values.id}-title`}>
+        <span class="ip-label__rule" data-rule aria-hidden="true"></span>{values.heading}
+      </h2>
+      <ol role="list" class="ab-values__list">
+        {
+          values.items.map((v, i) => (
+            <li class="ab-value">
+              <span class="ip-num ab-value__num" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <h3 class="ab-value__name" data-lines>
+                {v.name}
+              </h3>
+              <div class="ip-copy ab-value__body" data-reveal style="--i:1">
+                <Rich paragraphs={v.body} />
+              </div>
+            </li>
+          ))
+        }
+      </ol>
     </div>
   </section>
 
-  <figure class="container about-inset about-inset--left">
-    <Img name={images.closing} sizes="(min-width: 960px) 62vw, 92vw" aperture="rise" />
-  </figure>
-  </div>
+  <!-- ============================================================ ethos, and the way into the work -->
+  <section class="ip-section ab-ethos" id={ethos.id} aria-labelledby={`${ethos.id}-title`}>
+    <div class="container ip-grid ab-ethos__grid">
+      <div class="ab-ethos__text">
+        <h2 class="ip-h2" id={`${ethos.id}-title`} data-lines>{ethos.heading}</h2>
+        <p class="ip-lead" data-reveal style="--i:1" set:html={inline(ethosFirst)} />
+        <div class="ip-copy" data-reveal style="--i:2">
+          {ethosRest.map((p) => <p set:html={inline(p)} />)}
+        </div>
+      </div>
+      <div class="ab-ethos__details">
+        <figure class="ip-fig ip-detail ab-ethos__a">
+          <Img name={images.closing} ratio="3 / 2" focus="50% 50%" sizes="(min-width: 960px) 24vw, 50vw" aperture="rise" />
+        </figure>
+        <figure class="ip-fig ip-detail ab-ethos__b">
+          <Img name={images.afterWho} ratio="4 / 3" focus="50% 50%" sizes="(min-width: 960px) 18vw, 50vw" aperture="side" />
+        </figure>
+      </div>
+    </div>
 
-  <nav class="section explore" aria-label="Explore">
-    <div class="container">
-      <p class="label explore__label" aria-hidden="true">Explore</p>
-      <ul role="list" class="explore__list">
+    <nav class="container ab-explore" aria-label="Explore">
+      <ul role="list" class="ab-explore__list">
         {
           explore.map((x, i) => (
             <li data-reveal style={`--i:${i}`}>
-              <a href={x.href} class="explore__link">
-                <span class="explore__num num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                <span class="explore__text">{x.label}</span>
-                <span class="explore__arrow" aria-hidden="true" />
+              <a href={x.href} class="ab-explore__link">
+                <span class="ip-num" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span class="ab-explore__text">{x.label}</span>
+                <span class="arrow-link" aria-hidden="true">
+                  <span class="arrow" />
+                </span>
               </a>
             </li>
           ))
         }
       </ul>
-    </div>
-  </nav>
+    </nav>
+  </section>
 </Base>
 
 <style>
-  .about-inset {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--col-gap);
-    margin-block: 0 var(--space-xl);
-  }
-  .about-inset > :global(.media) {
-    grid-column: 5 / span 8;
-  }
-  .about-inset--left > :global(.media) {
-    grid-column: 1 / span 8;
-  }
-  .about-wide {
-    margin: 0;
+  .ab-intro {
+    font-size: var(--step-1);
   }
 
-  /* Who we are */
-  .who__title,
-  .ethos__title {
-    grid-column: 1 / span 4;
-    font-size: var(--display-l);
-    line-height: 0.98;
-    letter-spacing: -0.022em;
-    color: var(--ink);
-    align-self: start;
+  /* ================================================================ who we are */
+  .ab-who {
+    padding-top: clamp(3rem, 2rem + 3vw, 5rem);
   }
-  .who__body {
-    grid-column: 6 / span 7;
+  .ab-who__grid {
+    align-items: center;
+    row-gap: var(--space-l);
   }
-  .who__lead {
-    font-family: var(--font-serif);
-    font-size: var(--step-2);
-    line-height: 1.35;
-    color: var(--ink);
-    max-width: 40rem;
-    text-wrap: pretty;
-  }
-  .director {
-    grid-column: 6 / span 6;
-    margin-top: var(--space-l);
-    display: grid;
-    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
-    gap: var(--col-gap);
-    padding-top: var(--space-m);
-    border-top: 1px solid var(--line);
-  }
-  .director__label {
-    color: var(--ink);
-    line-height: 1.6;
-  }
-
-  /* Values */
-  .values__title {
-    font-size: var(--display-l);
-    line-height: 0.98;
-    letter-spacing: -0.022em;
-  }
-  .values__list {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--col-gap);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .value {
-    display: grid;
-    align-content: start;
-    gap: 1rem;
-    padding-top: var(--space-m);
-    border-top: 1px solid var(--on-dark-line);
-  }
-  .value:nth-child(2) {
-    margin-top: var(--space-l);
-  }
-  .value:nth-child(3) {
-    margin-top: calc(var(--space-l) * 2);
-  }
-  .value__num {
-    font-size: var(--step--1);
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    color: var(--on-dark-muted);
-  }
-  .value__name {
-    font-size: var(--step-3);
-    color: var(--on-dark);
-  }
-
-  /* Ethos */
-  .ethos__body {
-    grid-column: 6 / span 7;
+  .ab-who__text {
+    grid-column: 1 / span 5;
     display: grid;
     gap: var(--space-m);
   }
-  .ethos__standfirst {
-    font-family: var(--font-serif);
-    font-size: var(--step-2);
-    line-height: 1.35;
-    color: var(--ink);
-    max-width: 40rem;
+  .ab-who__fig {
+    grid-column: 7 / -1;
   }
 
-  /* Explore */
-  .explore {
-    padding-top: 0;
+  /* ================================================================ the family */
+  .ab-family__head {
+    row-gap: var(--space-m);
+    align-items: start;
   }
-  .explore__label {
-    padding-bottom: var(--space-s);
+  .ab-family__title {
+    grid-column: 1 / -1;
   }
-  .explore__list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--ink);
+  .ab-family__first {
+    grid-column: 1 / span 6;
   }
-  .explore__link {
+  .ab-family__rest {
+    grid-column: 8 / -1;
+    padding-top: 0.3rem;
+  }
+
+  .ab-line {
+    position: relative;
     display: grid;
-    grid-template-columns: 4rem 1fr auto;
-    align-items: center;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    margin: var(--space-l) 0 0;
+    padding: 0;
+  }
+  /* the line that joins the generations */
+  .ab-line::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(var(--mark-h) + 0.9rem + 4px);
+    height: 1px;
+    background: var(--line-strong);
+  }
+  .ab-line {
+    --mark-h: clamp(2rem, 1.4rem + 1.6vw, 3.1rem);
+  }
+  .ab-line__step {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.9rem;
+  }
+  .ab-line__mark {
+    height: var(--mark-h);
+    display: flex;
+    align-items: end;
+    font-family: var(--font-serif);
+    font-size: var(--mark-h);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .ab-line__dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--ink);
+    box-shadow: 0 0 0 5px var(--paper-2);
+  }
+  .ab-line__name {
+    display: grid;
+    gap: 0.15rem;
+    font-family: var(--font-serif);
+    font-size: var(--ip-h3);
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  .ab-line__name a {
+    color: inherit;
+  }
+  .ab-line__role {
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .ab-line__text {
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--body);
+    max-width: 18rem;
+  }
+
+  /* ================================================================ values */
+  .ab-values__label {
+    margin-bottom: var(--space-m);
+  }
+  .ab-values__list {
+    margin: 0;
+    border-bottom: 1px solid var(--on-dark-line);
+  }
+  .ab-value {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    align-items: baseline;
+    padding-block: clamp(1.75rem, 1.2rem + 1.8vw, 3rem);
+    border-top: 1px solid var(--on-dark-line);
+  }
+  .ab-value__num {
+    grid-column: 1;
+  }
+  .ab-value__name {
+    grid-column: 2 / span 5;
+    font-size: var(--step-4);
+    line-height: 1;
+    letter-spacing: -0.022em;
+    color: var(--on-dark);
+  }
+  .ab-value__body {
+    grid-column: 8 / -1;
+  }
+
+  /* ================================================================ ethos */
+  .ab-ethos__grid {
+    row-gap: var(--space-l);
+    align-items: start;
+  }
+  .ab-ethos__text {
+    grid-column: 1 / span 6;
+    display: grid;
+    gap: var(--space-m);
+  }
+  .ab-ethos__details {
+    grid-column: 8 / -1;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--col-gap);
+    padding-top: 0.5rem;
+  }
+  .ab-ethos__a {
+    grid-column: 1 / -1;
+  }
+  .ab-ethos__b {
+    grid-column: 2 / -1;
+    width: 72%;
+    justify-self: end;
+  }
+  .ab-explore {
+    margin-top: var(--space-l);
+  }
+  .ab-explore__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    margin: 0;
+  }
+  .ab-explore__link {
+    display: flex;
+    align-items: baseline;
     gap: 1rem;
-    padding-block: clamp(1rem, 0.6rem + 1.4vw, 1.9rem);
-    border-bottom: 1px solid var(--line);
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--ink);
     color: var(--ink);
     text-decoration: none;
   }
-  .explore__num {
-    font-size: var(--step--1);
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    color: var(--muted);
-  }
-  .explore__text {
+  .ab-explore__text {
+    flex: 1;
     font-family: var(--font-serif);
-    font-size: var(--step-3);
+    font-size: var(--step-2);
     line-height: 1.1;
-    transition: transform var(--dur-ui) var(--ease);
   }
-  .explore__arrow {
-    width: 2.6rem;
-    height: 1px;
-    background: currentColor;
-    position: relative;
-    transition: transform var(--dur-fast) var(--ease);
+  .ab-explore__link .arrow-link {
+    min-height: 0;
   }
-  .explore__arrow::after {
-    content: '';
-    position: absolute;
-    right: 0;
-    top: -4px;
-    width: 9px;
-    height: 9px;
-    border-top: 1px solid currentColor;
-    border-right: 1px solid currentColor;
-    transform: rotate(45deg);
-  }
-  .explore__link:hover .explore__text {
-    transform: translateX(0.5rem);
-  }
-  .explore__link:hover .explore__arrow {
-    transform: translateX(4px);
+  .ab-explore__link:hover .arrow,
+  .ab-explore__link:focus-visible .arrow {
+    width: 3.1em;
   }
 
-  @media (max-width: 1099px) {
-    .who__title,
-    .ethos__title {
+  /* ================================================================ responsive */
+  @media (max-width: 959px) {
+    .ab-who__text,
+    .ab-who__fig,
+    .ab-family__first,
+    .ab-family__rest,
+    .ab-ethos__text,
+    .ab-ethos__details {
       grid-column: 1 / -1;
-      margin-bottom: var(--space-m);
     }
-    .who__body,
-    .director,
-    .ethos__body {
-      grid-column: 2 / -1;
+    .ab-family__rest {
+      padding-top: 0;
+    }
+    .ab-value__num {
+      grid-column: 1 / -1;
+      margin-bottom: 0.6rem;
+    }
+    .ab-value__name {
+      grid-column: 1 / span 5;
+    }
+    .ab-value__body {
+      grid-column: 6 / -1;
     }
   }
   @media (max-width: 767px) {
-    .who__body,
-    .director,
-    .ethos__body {
-      grid-column: 1 / -1;
+    /* the generations run down the page */
+    .ab-line {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-m);
+      padding-left: 1.75rem;
     }
-    .director {
-      grid-template-columns: 1fr;
-      gap: var(--space-s);
+    .ab-line::before {
+      left: 4px;
+      right: auto;
+      top: 0.6rem;
+      bottom: 0.6rem;
+      width: 1px;
+      height: auto;
     }
-    .about-inset > :global(.media),
-    .about-inset--left > :global(.media) {
-      grid-column: 1 / -1;
+    .ab-line__step {
+      gap: 0.35rem;
     }
-    .values__list {
-      grid-template-columns: 1fr;
-      gap: var(--space-l);
+    .ab-line__mark {
+      height: auto;
+      font-size: var(--step-2);
     }
-    .value:nth-child(n) {
-      margin-top: 0;
+    .ab-line__mark:empty {
+      display: none;
     }
-    .about-wide :global(.media) {
+    .ab-line__dot {
+      position: absolute;
+      left: calc(-1.75rem);
+      top: 0.65rem;
+    }
+    .ab-line__text {
+      max-width: none;
+    }
+    .ab-value {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0.75rem;
+    }
+    .ab-value__num,
+    .ab-value__name,
+    .ab-value__body {
+      grid-column: 1;
+    }
+    .ab-value__num {
+      margin-bottom: 0;
+    }
+    .ab-explore__list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    /* the two details side by side */
+    .ab-ethos__details {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .ab-ethos__a,
+    .ab-ethos__b {
+      grid-column: auto;
+      width: 100%;
+    }
+    .ab-ethos__details :global(.media) {
       aspect-ratio: 4 / 3 !important;
     }
   }

@@ -126,7 +126,8 @@ const active = (page) => page.evaluate(() => {
     const page = await ctx.newPage();
     await page.goto(base + '/portfolio/harford-manor/', { waitUntil: 'networkidle' });
     const total = await page.locator('dialog[data-viewer] [data-viewer-data]').evaluate((e) => JSON.parse(e.textContent).length);
-    const opener = page.locator('.p-open__all');
+    const opener = page.locator('.p-all__head [data-viewer-open]');
+    await opener.scrollIntoViewIfNeeded();
     await opener.click();
     await page.waitForTimeout(500);
     const dlg = page.locator('dialog[data-viewer]');
@@ -164,10 +165,10 @@ const active = (page) => page.evaluate(() => {
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
     check(`viewer@${vp.width}: Escape closes`, !(await dlg.evaluate((d) => d.open)));
-    check(`viewer@${vp.width}: focus restored to opener`, (await active(page)).toLowerCase().includes('view all images'), await active(page));
+    check(`viewer@${vp.width}: focus restored to opener`, (await active(page)).toLowerCase().includes('view full screen'), await active(page));
     check(`viewer@${vp.width}: page scroll restored`, (await page.evaluate(() => document.documentElement.style.overflow)) === '');
-    // open from a gallery image
-    const g = page.locator('.gallery__item').nth(2);
+    // open from a photograph in the full set
+    const g = page.locator('.p-all__item').nth(2);
     const idx = await g.getAttribute('data-viewer-index');
     await g.scrollIntoViewIfNeeded();
     await g.click();
@@ -176,6 +177,31 @@ const active = (page) => page.evaluate(() => {
     await page.locator('[data-viewer-close]').click();
     await page.waitForTimeout(200);
     check(`viewer@${vp.width}: Close button closes`, !(await dlg.evaluate((d) => d.open)));
+    check(`viewer@${vp.width}: focus returns to the photograph that opened it`, await g.evaluate((a) => a === document.activeElement), await active(page));
+    // open from a photograph inside the story: the viewer starts on that photograph
+    const inStory = page.locator('.p-ch [data-viewer-open]').first();
+    const si = Number(await inStory.getAttribute('data-viewer-index'));
+    await inStory.scrollIntoViewIfNeeded();
+    await inStory.click();
+    await page.waitForTimeout(300);
+    check(`viewer@${vp.width}: a photograph in the story opens at its own position`, (await page.locator('[data-viewer-count]').textContent()) === `${si + 1} / ${total}`);
+    const closeBox = await page.locator('[data-viewer-close]').boundingBox();
+    check(`viewer@${vp.width}: Close is visible and at least 44px`, closeBox && closeBox.width >= 44 && closeBox.height >= 44 && closeBox.y >= 0 && closeBox.y + closeBox.height <= vp.height);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(200);
+    // "View all images" in the opening goes to the full set of photographs, below the header
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await page.waitForTimeout(200);
+    await page.locator('.p-open__all').click();
+    await page.waitForTimeout(1300);
+    const ph = await page.evaluate(() => ({
+      hash: location.hash,
+      top: Math.round(document.getElementById('photographs').getBoundingClientRect().top),
+      header: Math.round(document.querySelector('[data-header]').getBoundingClientRect().bottom),
+      shown: [...document.querySelectorAll('#photographs [data-reveal]')].filter((e) => e.getBoundingClientRect().top < innerHeight).every((e) => e.classList.contains('is-in')),
+      items: document.querySelectorAll('.p-all__item').length,
+    }));
+    check(`viewer@${vp.width}: "View all images" lands on the full set below the header, shown at once, every photograph listed`, ph.hash === '#photographs' && ph.top >= ph.header - 1 && ph.top < ph.header + 80 && ph.shown && ph.items === total, JSON.stringify(ph));
     await ctx.close();
   }
 
@@ -363,14 +389,18 @@ const active = (page) => page.evaluate(() => {
     await page.waitForTimeout(300);
     check('craft@390: keyboard: Enter on the control opens the panel and moves focus to its link', (await craft.getAttribute('data-active')) === '2' && /Joinery/i.test(await active(page)), await active(page));
 
-    // Project photographs and the Construction page's selected work
+    // Project photographs (a compact grid of equal frames) and the Construction page's selected work
     await page.goto(base + '/portfolio/harford-manor/', { waitUntil: 'networkidle' });
-    const far = await page.locator('.gallery').last().evaluate((g) => [...g.querySelectorAll('img')].filter((i) => i.loading === 'eager').length);
-    check('slider@390: a slider far down the page fetches nothing yet', far === 0, `${far} fetched`);
-    const g = await page.locator('.gallery').evaluateAll((gs) => gs.map((g) => ({ rail: g.classList.contains('is-rail'), count: g.nextElementSibling?.querySelector('.rail-count')?.textContent.replace(/\s/g, ''), n: g.querySelectorAll('.gallery__item').length, h: [...g.querySelectorAll('.gallery__item')].map((i) => Math.round(i.getBoundingClientRect().height)) })));
-    check('slider@390: project galleries are sliders of equal-height photographs', g.length > 0 && g.every((x) => x.rail && x.count === `01/${String(x.n).padStart(2, '0')}` && new Set(x.h).size === 1), JSON.stringify(g));
+    const far = await page.locator('.p-all__grid').evaluate((g) => [...g.querySelectorAll('img')].filter((i) => i.loading === 'eager').length);
+    check('photographs@390: the full set far down the page fetches nothing up front', far === 0, `${far} eager`);
+    const pg = await page.locator('.p-all__grid').evaluate((g) => {
+      const items = [...g.querySelectorAll('.p-all__item')].map((i) => i.getBoundingClientRect());
+      const hs = items.map((r) => r.height);
+      return { n: items.length, cols: new Set(items.map((r) => Math.round(r.left))).size, spread: Math.round((Math.max(...hs) - Math.min(...hs)) * 10) / 10, min: Math.round(Math.min(...items.map((r) => r.width))) };
+    });
+    check('photographs@390: three columns of equal frames, each a usable touch target', pg.n > 10 && pg.cols === 3 && pg.spread <= 1 && pg.min >= 44, JSON.stringify(pg));
     await page.goto(base + '/construction/', { waitUntil: 'networkidle' });
-    const rel = await page.locator('.related__grid').evaluate((r) => ({ rail: r.classList.contains('is-rail'), n: r.children.length, tops: [...r.children].map((c) => Math.round(c.getBoundingClientRect().top)) }));
+    const rel = await page.locator('.cx-work__grid').evaluate((r) => ({ rail: r.classList.contains('is-rail'), n: r.children.length, tops: [...r.children].map((c) => Math.round(c.getBoundingClientRect().top)) }));
     check('slider@390: Construction "Selected work" is a slider', rel.rail && rel.n === 3 && new Set(rel.tops).size === 1, JSON.stringify(rel));
     await ctx.close();
   }
@@ -381,7 +411,7 @@ const active = (page) => page.evaluate(() => {
     const page = await ctx.newPage();
     await page.goto(base + '/portfolio/harford-manor/', { waitUntil: 'networkidle' });
     const d = await page.evaluate(() => ({ rails: document.querySelectorAll('.is-rail').length, bars: [...document.querySelectorAll('.rail-bar')].filter((b) => !b.hidden).length, regions: document.querySelectorAll('[aria-roledescription="carousel"]').length }));
-    check('slider@1440: a project gallery keeps its desktop layout (no slider, no carousel roles)', d.rails === 0 && d.bars === 0 && d.regions === 0, JSON.stringify(d));
+    check('slider@1440: a project page has no slider and no carousel roles on a desktop', d.rails === 0 && d.bars === 0 && d.regions === 0, JSON.stringify(d));
     await ctx.close();
   }
 
@@ -499,16 +529,34 @@ const active = (page) => page.evaluate(() => {
     await ctx.close();
   }
 
-  // ---------------------------------------------------------------- work index (1440)
+  // ---------------------------------------------------------------- work: Gallery and Index views (1440)
   {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
     await page.goto(base + '/work/', { waitUntil: 'networkidle' });
-    const rows = page.locator('.wk-row');
+    const shown = (sel) => page.locator(sel).evaluate((e) => e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none');
+    const pressed = () => page.locator('[data-work-views] [data-view]').evaluateAll((bs) => bs.map((b) => `${b.textContent.trim()}:${b.getAttribute('aria-pressed')}`).join(' '));
+    check('work: Gallery is the default view; the index is not rendered a second time below it', (await shown('#gallery')) && !(await shown('#index')) && (await pressed()) === 'Gallery:true Index:false', await pressed());
+    const cards = await page.locator('.wk-card__link').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    check('work: the gallery lists all 12 projects', cards.length === 12 && new Set(cards).size === 12);
+    const rowsInfo = await page.locator('.wk-row').evaluateAll((rs) => rs.map((r) => { const imgs = [...r.querySelectorAll('.media')].map((m) => m.getBoundingClientRect()); return { feature: r.classList.contains('wk-row--feature'), n: imgs.length, h: [...new Set(imgs.map((b) => Math.round(b.height)))] }; }));
+    check('work: gallery rows are pairs of equal frames with occasional featured projects', rowsInfo.filter((r) => r.feature).length >= 1 && rowsInfo.every((r) => r.h.length === 1 && (r.feature ? r.n === 1 : r.n <= 2)), JSON.stringify(rowsInfo));
+    const labels = await page.locator('.wk-card__meta').evaluateAll((ms) => ms.every((m) => { const r = m.getBoundingClientRect(); return r.height > 20 && getComputedStyle(m).opacity === '1' && m.textContent.trim().length > 5; }));
+    check('work: every project keeps a visible label (name, location, value) without hovering', labels);
+    await page.locator('[data-view="index"]').click();
+    await page.waitForTimeout(300);
+    check('work: Index button shows the index in place of the gallery and updates its state', (await shown('#index')) && !(await shown('#gallery')) && (await pressed()) === 'Gallery:false Index:true' && page.url().endsWith('/work/#index'), `${await pressed()} ${page.url()}`);
+    const rows = page.locator('.wk-line');
     check('work: index lists all 12 projects', (await rows.count()) === 12);
     const hrefs = await rows.evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-    const cards = await page.locator('.work__grid .card__link').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-    check('work: plates list the same 12 projects in the same order', JSON.stringify(hrefs) === JSON.stringify(cards));
+    check('work: the two views list the same 12 projects in the same order', JSON.stringify(hrefs) === JSON.stringify(cards));
+    const lineText = await rows.first().evaluate((a) => [...a.querySelectorAll('span')].map((s) => s.textContent.trim()).filter(Boolean));
+    check('work: each index line gives name, location and value', lineText.length === 3 && /£/.test(lineText[2]), JSON.stringify(lineText));
+    // No project numbers in either view (the fifth pass removed the 01–12 sequence: it states a count).
+    const numbered = await page.evaluate(() => [...document.querySelectorAll('.wk-card__link, .wk-line')].filter((a) => [...a.querySelectorAll('*')].some((e) => e.children.length === 0 && /^\d{1,2}$/.test(e.textContent.trim()))).length);
+    check('work: no project numbers in the gallery or the index', numbered === 0, `${numbered} numbered`);
+    await page.reload({ waitUntil: 'networkidle' });
+    check('work: reloading /work/#index reopens the index', (await shown('#index')) && !(await shown('#gallery')) && (await pressed()) === 'Gallery:false Index:true');
     await rows.nth(4).hover();
     await page.waitForTimeout(900);
     const pv = await page.evaluate(() => ({
@@ -522,6 +570,34 @@ const active = (page) => page.evaluate(() => {
     const pf = await page.evaluate(() => document.querySelector('[data-preview-name]').textContent.trim());
     check('work: preview frame follows keyboard focus', pf === 'Old Police Station', pf);
     check('work: preview frame hidden from assistive technology', (await page.locator('.wk-index__frame').getAttribute('aria-hidden')) === 'true');
+    // Into a project from the index and Back: still the index, at the same line.
+    const line = rows.nth(9);
+    await line.scrollIntoViewIfNeeded();
+    const ly = await page.evaluate(() => Math.round(scrollY));
+    const lh = await line.getAttribute('href');
+    await Promise.all([page.waitForURL('**' + lh), line.click()]);
+    await page.waitForLoadState('load');
+    await page.goBack({ waitUntil: 'load' });
+    await page.waitForTimeout(600);
+    const by = await page.evaluate(() => Math.round(scrollY));
+    check('work: Back from a project returns to the index at the same place', (await shown('#index')) && Math.abs(by - ly) < 40, `${ly} -> ${by}`);
+    await page.locator('[data-view="gallery"]').click();
+    await page.waitForTimeout(300);
+    check('work: Gallery button returns to the gallery and clears #index', (await shown('#gallery')) && !(await shown('#index')) && !page.url().includes('#index'), page.url());
+    await ctx.close();
+  }
+  {
+    // Phones: a single-column gallery and a readable compact index.
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    await page.goto(base + '/work/', { waitUntil: 'networkidle' });
+    const cols = await page.locator('.wk-card').evaluateAll((cs) => new Set(cs.map((c) => Math.round(c.getBoundingClientRect().left))).size);
+    check('work@390: the gallery is a single column', cols === 1, `${cols} columns`);
+    await page.locator('[data-view="index"]').click();
+    await page.waitForTimeout(300);
+    const ix = await page.locator('.wk-line').evaluateAll((ls) => ls.map((l) => { const r = l.getBoundingClientRect(); const n = l.querySelector('.wk-line__name'); return { h: Math.round(r.height), w: Math.round(r.right), fs: parseFloat(getComputedStyle(n).fontSize) }; }));
+    check('work@390: index lines fit the screen, are tall enough to tap and readable', ix.length === 12 && ix.every((l) => l.h >= 44 && l.w <= 390 && l.fs >= 16), JSON.stringify(ix.slice(0, 2)));
+    check('work@390: the preview frame is not shown on a phone', !(await page.locator('.wk-index__frame').isVisible()));
     await ctx.close();
   }
 
@@ -530,10 +606,10 @@ const active = (page) => page.evaluate(() => {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
     await page.goto(base + '/work/', { waitUntil: 'networkidle' });
-    const vt = await page.locator('.work__grid .card__link').evaluateAll((as) => as.every((a) => a.querySelector('[data-vt-project]')?.getAttribute('data-vt-project') === a.getAttribute('href')));
-    check('transition: every plate names its own project as the transition target', vt);
+    const vt = await page.locator('.wk-card__link').evaluateAll((as) => as.every((a) => a.querySelector('[data-vt-project]')?.getAttribute('data-vt-project') === a.getAttribute('href')));
+    check('transition: every gallery photograph names its own project as the transition target', vt);
     // Scroll down, open a project, come back: same place.
-    const card = page.locator('.work__grid .card__link').nth(6);
+    const card = page.locator('.wk-card__link').nth(6);
     await card.scrollIntoViewIfNeeded();
     await page.waitForTimeout(800);
     const y0 = await page.evaluate(() => Math.round(window.scrollY));
@@ -622,28 +698,79 @@ const active = (page) => page.evaluate(() => {
     await ctx.close();
   }
 
-  // ---------------------------------------------------------------- section nav (construction)
+  // ---------------------------------------------------------------- contact: the options come first
+  for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    const ctx = await browser.newContext({ viewport: vp, hasTouch: vp.width < 600, isMobile: vp.width < 600 });
+    const page = await ctx.newPage();
+    await page.goto(base + '/contact/', { waitUntil: 'networkidle' });
+    const c = await page.evaluate(() => {
+      const box = (sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { top: Math.round(r.top + scrollY), left: Math.round(r.left), bottom: Math.round(r.bottom + scrollY) }; };
+      const intro = document.querySelector('.ct .ip-lead');
+      return {
+        h1: box('h1'), form: box('.ct__form'), direct: box('.ct__direct'), location: box('.ct__location'), recruit: box('#recruit-title'),
+        tel: !!document.querySelector('.ct__direct a[href^="tel:"]'), mail: !!document.querySelector('.ct__direct a[href^="mailto:"]'),
+        introSize: parseFloat(getComputedStyle(intro).fontSize),
+      };
+    });
+    if (vp.width > 1000) {
+      check('contact@1440: title, telephone, email and the form all in the first screen', c.form.top < vp.height * 0.4 && c.direct.top < vp.height && c.tel && c.mail, JSON.stringify(c));
+      check('contact@1440: two columns (details left, form right)', c.form.left > c.direct.left + 400 && c.location.left === c.direct.left);
+    } else {
+      check('contact@390: title, then telephone and email, then the form, then location', c.h1.top < c.direct.top && c.direct.top < c.form.top && c.form.top < c.location.top && c.direct.top < vp.height * 1.1, JSON.stringify(c));
+    }
+    check(`contact@${vp.width}: the introduction is set at a reading size, not display size`, c.introSize <= 26, `${c.introSize}px`);
+    check(`contact@${vp.width}: recruitment follows as a separate section`, c.recruit.top > Math.max(c.form.bottom, c.location.bottom));
+    await ctx.close();
+  }
+
+  // ---------------------------------------------------------------- chapter index (construction) and anchors
   {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
     await page.goto(base + '/construction/', { waitUntil: 'networkidle' });
-    await page.locator('.section-nav a[href="#health-safety"]').click();
-    await page.waitForTimeout(1200);
+    const names = await page.locator('.ci__link').evaluateAll((as) => as.map((a) => [...a.children].map((c) => c.textContent.trim()).join(' ')));
+    check('chapter index: lists the four stages in order', names.join(' | ') === '01 Project Management | 02 Quality | 03 Health & Safety | 04 Handover', names.join(' | '));
+    await page.locator('.ci a[href="#health-safety"]').click();
+    await page.waitForTimeout(150);
+    const early = await page.evaluate(() => [...document.querySelectorAll('#health-safety [data-reveal]')].filter((e) => { const r = e.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }).every((e) => e.classList.contains('is-in')));
+    await page.waitForTimeout(1100);
     const r = await page.evaluate(() => ({
       headerBottom: document.querySelector('[data-header]').getBoundingClientRect().bottom,
-      navTop: document.querySelector('.section-nav').getBoundingClientRect().top,
+      ciTop: document.querySelector('.ci').getBoundingClientRect().top,
+      ciRight: document.querySelector('.ci').getBoundingClientRect().right,
+      contentLeft: document.querySelector('#health-safety').getBoundingClientRect().left,
       sectionTop: document.getElementById('health-safety').getBoundingClientRect().top,
-      navBottom: document.querySelector('.section-nav').getBoundingClientRect().bottom,
-      current: document.querySelector('.section-nav [aria-current]')?.textContent.replace(/\s+/g, ' ').trim(),
+      current: document.querySelector('.ci [aria-current]')?.textContent.replace(/\s+/g, ' ').trim(),
     }));
-    check('section nav: sticks directly below the header', Math.abs(r.navTop - r.headerBottom) <= 1, `top=${r.navTop} header=${r.headerBottom}`);
-    check('section nav: anchored section clears header and bar', r.sectionTop >= r.navBottom - 1, `section ${Math.round(r.sectionTop)} vs bar bottom ${Math.round(r.navBottom)}`);
-    check('section nav: marks the current section', (r.current || '').includes('Health'), r.current);
-    // Homepage anchor link lands on the right section
-    await page.goto(base + '/joinery/#craftsmanship', { waitUntil: 'networkidle' });
-    await page.waitForTimeout(600);
-    const top = await page.evaluate(() => document.getElementById('craftsmanship').getBoundingClientRect().top);
-    check('direct anchor URL lands on section below the bars', top >= 142 && top < 220, `top=${Math.round(top)}`);
+    check('chapter index: stays beside the content below the header, without covering it', r.ciTop >= r.headerBottom && r.ciRight <= r.contentLeft, JSON.stringify(r));
+    check('chapter index: anchored section clears the header', r.sectionTop >= r.headerBottom - 1 && r.sectionTop < r.headerBottom + 80, `section ${Math.round(r.sectionTop)} vs header ${Math.round(r.headerBottom)}`);
+    check('chapter index: marks the current section', (r.current || '').includes('Health'), r.current);
+    check('chapter index: the section jumped to is shown at once, not after its reveal', early);
+    // Direct anchor URLs land on the right section, below the header, with the section shown
+    for (const [route, id] of [['/joinery/', 'craftsmanship'], ['/about-us/', 'values'], ['/construction/', 'handover'], ['/portfolio/harford-manor/', 'photographs']]) {
+      await page.goto(base + route + '#' + id, { waitUntil: 'load' });
+      await page.waitForTimeout(400);
+      const a = await page.evaluate((id) => {
+        const s = document.getElementById(id);
+        const header = document.querySelector('[data-header]').getBoundingClientRect().bottom;
+        const hidden = [...s.querySelectorAll('[data-reveal], [data-aperture]')].filter((e) => { const b = e.getBoundingClientRect(); return b.top < innerHeight && b.bottom > 0 && !e.classList.contains('is-in'); }).length;
+        return { top: Math.round(s.getBoundingClientRect().top), header: Math.round(header), hidden };
+      }, id);
+      check(`direct anchor ${route}#${id}: lands below the header with its content shown within 400ms`, a.top >= a.header - 1 && a.top < a.header + 80 && a.hidden === 0, JSON.stringify(a));
+    }
+    await ctx.close();
+  }
+  {
+    // Phones: the index sits above the stages as a compact grid, and its links clear the header.
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    await page.goto(base + '/construction/', { waitUntil: 'networkidle' });
+    const links = await page.locator('.ci__link').evaluateAll((as) => as.map((a) => { const r = a.getBoundingClientRect(); return { h: Math.round(r.height), right: Math.round(r.right) }; }));
+    check('chapter index@390: four links in a grid, each at least 44px high and inside the screen', links.length === 4 && links.every((l) => l.h >= 44 && l.right <= 390), JSON.stringify(links));
+    await page.locator('.ci a[href="#quality"]').click();
+    await page.waitForTimeout(1200);
+    const q = await page.evaluate(() => ({ top: Math.round(document.getElementById('quality').getBoundingClientRect().top), header: Math.round(document.querySelector('[data-header]').getBoundingClientRect().bottom) }));
+    check('chapter index@390: a stage jumped to clears the header', q.top >= q.header - 1 && q.top < q.header + 80, JSON.stringify(q));
     await ctx.close();
   }
 
@@ -671,9 +798,8 @@ const active = (page) => page.evaluate(() => {
   {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
-    // The About page's wide photograph (the homepage's parallax detail became part of the
-    // introduction's statement in the fifth pass).
-    await page.goto(base + '/about-us/', { waitUntil: 'networkidle' });
+    // The Construction page's handover photograph (the one wide image on that page).
+    await page.goto(base + '/construction/', { waitUntil: 'networkidle' });
     await page.evaluate(() => document.querySelector('[data-parallax]').closest('.media').scrollIntoView({ block: 'end' }));
     await page.mouse.wheel(0, 200);
     await page.waitForTimeout(700);
@@ -682,7 +808,7 @@ const active = (page) => page.evaluate(() => {
     await ctx.close();
     const touch = await browser.newContext({ viewport: { width: 1024, height: 1366 }, hasTouch: true, isMobile: true });
     const tp = await touch.newPage();
-    await tp.goto(base + '/about-us/', { waitUntil: 'networkidle' });
+    await tp.goto(base + '/construction/', { waitUntil: 'networkidle' });
     await tp.evaluate(() => document.querySelector('[data-parallax]').closest('.media').scrollIntoView({ block: 'end' }));
     await tp.waitForTimeout(300);
     const tpy = await tp.evaluate(() => document.querySelector('[data-parallax]')?.style.getPropertyValue('--py'));
@@ -712,9 +838,12 @@ const active = (page) => page.evaluate(() => {
     const nj = await page.evaluate(() => ({ sw: document.querySelector('.sw').scrollWidth > document.querySelector('.sw').clientWidth, craft: [...document.querySelectorAll('.craft__panel')].map((p) => Math.round(p.getBoundingClientRect().width)), float: document.querySelector('[data-ttu-float]').getAttribute('href') }));
     check('no-JS: Selected Work still swipes; craft panels stacked full width; "Talk to us" links to the contact page', nj.sw && nj.craft.every((w) => w >= 340) && nj.float === '/contact/', JSON.stringify(nj));
     await page.goto(base + '/portfolio/harford-manor/', { waitUntil: 'load' });
-    const href = await page.locator('.gallery__item').first().getAttribute('href');
+    const href = await page.locator('.p-all__item').first().getAttribute('href');
     const res = await page.request.get(base + href);
-    check('no-JS: gallery links open the large image', res.ok() && /image\//.test(res.headers()['content-type'] || ''), href);
+    check('no-JS: photograph links open the large image', res.ok() && /image\//.test(res.headers()['content-type'] || ''), href);
+    await page.goto(base + '/work/', { waitUntil: 'load' });
+    const wk = await page.evaluate(() => ({ gallery: !!document.getElementById('gallery').getClientRects().length, index: !!document.getElementById('index').getClientRects().length, buttons: !!document.querySelector('[data-work-views]').getClientRects().length }));
+    check('no-JS: Work shows both the gallery and the index, without view buttons that cannot work', wk.gallery && wk.index && !wk.buttons, JSON.stringify(wk));
     await ctx.close();
   }
 
@@ -764,7 +893,7 @@ const active = (page) => page.evaluate(() => {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
     await page.goto(base + '/work/', { waitUntil: 'networkidle' });
-    const slugs = await page.locator('.wk-row').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+    const slugs = await page.locator('.wk-line').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
     const routes = ['/', '/work/', '/about-us/', '/construction/', '/joinery/', '/contact/', ...slugs];
     const counted = [];
     for (const r of routes) {
